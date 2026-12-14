@@ -86,14 +86,20 @@ src/
 - A 401 on a call with token removes the token and emits `SESSION_EXPIRED`;
   `routes/SessionExpired.tsx` logs out and goes to the login. 403 means the
   role cannot do it.
+- OData queries go to the route of the resource (`HotelOffer?$filter=...`),
+  there is no `odata/` prefix. The API rejects (400) expanding `reserves`,
+  `users` or `tourist`, and a `user` without `$select`. The free places of an
+  offer are `availability - reserved` (`offerAvailability`), and the
+  catalogs filter sold out offers and packages in the server
+  (`availableOfferFilter`, `availablePackageFilter`).
 - OData lists are paginated by the API: 50 elements without `$top`, at most
   100 with it. Every list asks for its page: `TableEntities` passes a
   `PageQuery` (`top`, `skip`, `count: true`) to `load`, which spreads it in
   the `get` and gives back `response.total` (the `X-Total-Count` header);
   other lists use `usePagination` (`src/common/pagination.ts`) and
   `ShowEntities`'s `pagination`. Search and filters go in `$filter`, never
-  filtering a page in memory (except sold out offers, which OData cannot
-  express).
+  filtering a page in memory (only the price of packages, which is computed,
+  is filtered in memory).
 - Selects over catalogs use `RemoteSelect` with `odataOptions(...)`: they
   search in the server while typing and fetch the labels of the current
   values by id. Never load a whole catalog into a Select.
@@ -121,9 +127,15 @@ src/
 - Styles are SCSS partials in `src/styles/pages`, one per area, imported in
   `styles.scss`; add new ones there. Utility classes such as `m-5` or
   `content-center` live in `base/_base.scss`.
-- The theme (colors, radius, Layout and Menu tokens) is in `src/theme.ts`,
-  passed to antd's `ConfigProvider`: change it there instead of overriding
-  antd classes in SCSS.
+- The design: the palette of the logo (Midnight `#0e1e45`, Sun `#f2b33d`,
+  Mist, Ink, Slate, Line) in `src/theme.ts` for antd and as custom
+  properties in `styles/base/_base.scss`; Bricolage Grotesque for titles and
+  prices, Public Sans for the body (Google Fonts in `index.html`). Borders
+  instead of shadows. The one bold element is the catalog's boarding pass
+  (`ShowEntities`, `.pass` in `_show.scss`): keep the rest quiet.
+- Detail views are built with `common/Showcase.tsx` (`DetailModal`,
+  `DetailSection`, `DetailFacts`, `MiniEntity`); the related entities are
+  `MiniEntity` chips, never cards inside cards. UI text is English.
 - Mobile is up to 768px: `useIsMobile()` (`src/common/responsive.ts`) in
   components and `@media (max-width: 768px)` in SCSS. On mobile the menu is a
   drawer opened from the header (`MyLayout`), tables scroll sideways

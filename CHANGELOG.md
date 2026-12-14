@@ -44,6 +44,14 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The selects of long catalogs (hotels, cities, facilities, places...) search
   in the server while typing instead of loading the whole catalog.
 - When the session expires, the app logs out and goes to the login.
+- Sold out offers and packages are left out in the server, with the places
+  each offer has reserved, so every page of the catalog is full. The
+  reserves of other people are no longer downloaded to compute them.
+- A new design: a landing with the destinations behind the title, the
+  catalog as boarding passes with the price, dates and reserve button in a
+  stub, detail views with the photo on top and the related places, hotels
+  and activities as compact chips, a split login and register screen, and
+  the admin tables in panels.
 - Agency employees see the reserves of their agency in the menu.
 - The reserve tables show the number of reserves of every page and the money
-  of the current page.
+  of the current page. The number of people of a reserve is `quantity`.
