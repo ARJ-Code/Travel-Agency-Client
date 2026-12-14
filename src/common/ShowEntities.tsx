@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { Fragment, ReactNode } from "react";
 import { Empty, List, Pagination, Typography } from "antd";
 import { Image as ApiImage } from "../types/api";
 import { useIsMobile } from "./responsive";
@@ -73,9 +73,7 @@ function ShowEntities<T>({
                 {actions && (
                   <div className="pass-actions">
                     {actions(item).map((a, i) => (
-                      <span key={i} className="pass-action">
-                        {a}
-                      </span>
+                      <Fragment key={i}>{a}</Fragment>
                     ))}
                   </div>
                 )}

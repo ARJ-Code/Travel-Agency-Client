@@ -1,4 +1,4 @@
-import { Col, message, Row, Tooltip } from "antd";
+import { Col, message, Row } from "antd";
 import { Filter } from "../../../types/odata";
 import { useContext, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
@@ -7,6 +7,7 @@ import { hotel } from "../../../api/services";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
 import { isGuid } from "../../../common/functions";
 import ShowEntities from "../../../common/ShowEntities";
+import CardAction from "../../../common/CardAction";
 import SlideCard from "../../../common/SlideCard";
 import { UserContext } from "../../../context/UserContext";
 import { HotelOfferType, ReactionState } from "../../../types/offers";
@@ -193,16 +194,13 @@ const HotelOffer = () => {
               );
             }}
             actions={(value: HotelOfferType) => [
-              <Tooltip title="Show Offer">
-                <EyeOutlined
-                  style={{ fontSize: "20px" }}
-                  onClick={() => setSelected(value)}
-                />
-              </Tooltip>,
-              <Tooltip title="Availability">
-                <TagFilled />{" "}
-                {offerAvailability(value)}
-              </Tooltip>,
+              <CardAction
+                icon={<EyeOutlined />}
+                label="Details"
+                onClick={() => setSelected(value)}
+                primary
+              />,
+              <CardAction icon={<TagFilled />} label={`${offerAvailability(value)} left`} />,
 
               <>
                 <LikeFilled

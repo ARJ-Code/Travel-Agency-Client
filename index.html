@@ -18,6 +18,15 @@
       rel="stylesheet"
     />
     <title>Travel Agency</title>
+    <script>
+      // the theme before React renders, so a dark page does not flash light
+      try {
+        var mode = localStorage.getItem("theme-mode");
+        if (mode !== "light" && mode !== "dark")
+          mode = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = mode;
+      } catch (e) {}
+    </script>
   </head>
 
   <body>

@@ -5,6 +5,7 @@ import { NavLink, useNavigate } from "react-router";
 import logo from "../assets/logo.jpg";
 import { useIsMobile } from "../common/responsive";
 import UserMenu from "./UserMenu";
+import ThemeToggle from "./ThemeToggle";
 
 // what you can book, then the catalog of the services they are made of
 const offerLinks = [
@@ -46,7 +47,10 @@ const SiteHeader: FC = () => {
           onClick={() => setOpen(true)}
         />
         {brand}
-        <UserMenu compact />
+        <div className="site-header-end">
+          <ThemeToggle />
+          <UserMenu compact />
+        </div>
         <Drawer
           placement="left"
           open={open}
@@ -103,7 +107,10 @@ const SiteHeader: FC = () => {
           </button>
         </Dropdown>
       </nav>
-      <UserMenu />
+      <div className="site-header-end">
+        <ThemeToggle />
+        <UserMenu />
+      </div>
     </header>
   );
 };

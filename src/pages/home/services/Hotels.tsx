@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { hotel } from "../../../api/services";
 import { Hotel, HotelCategory, TouristPlace } from "../../../types/services";
-import { Col, Row, Tooltip, message } from "antd";
+import { Col, Row, message } from "antd";
 import { EyeOutlined, TagFilled } from "@ant-design/icons";
 import ShowEntities from "../../../common/ShowEntities";
+import CardAction from "../../../common/CardAction";
 import { buildMessage } from "../../../common/functions";
 import ShowPlace, { ShowMiniPlace } from "../../show/services/ShowPlace";
 import ShowHotel from "../../show/services/ShowHotel";
@@ -142,18 +143,17 @@ const Hotels = () => {
               return <SlideCard data={[place]} size="4" />;
             }}
             actions={(value: Hotel) => [
-              <Tooltip title="Show Hotel">
-                <EyeOutlined
-                  style={{ fontSize: "20px" }}
-                  onClick={() => setSelected(value)}
-                />
-              </Tooltip>,
-              <Tooltip title="Show Offers">
-                <TagFilled
-                  onClick={() => navigate(`/offer/hotel?hotel=${value.id}`)}
-                  style={{ cursor: "pointer" }}
-                />
-              </Tooltip>,
+              <CardAction
+                icon={<EyeOutlined />}
+                label="Details"
+                onClick={() => setSelected(value)}
+                primary
+              />,
+              <CardAction
+                icon={<TagFilled />}
+                label="See offers"
+                onClick={() => navigate(`/offer/hotel?hotel=${value.id}`)}
+              />,
             ]}
             convert={(value: Hotel) => ({
               title: value.name,

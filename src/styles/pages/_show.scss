@@ -2,13 +2,13 @@
 
 .show-entities {
   max-width: 1120px;
-  margin: 24px auto;
-  padding: 0 24px;
+  margin: 24px auto 0;
+  padding: 0 24px 56px;
 }
 
 .pass {
   display: flex;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 18px;
   margin-bottom: 20px;
@@ -16,7 +16,7 @@
   transition: border-color 0.2s ease;
 
   &:hover {
-    border-color: #c9d0dd;
+    border-color: var(--line-strong);
   }
 }
 
@@ -53,7 +53,7 @@ h3.ant-typography.pass-title {
   margin: 0;
   font-size: 22px;
   line-height: 1.2;
-  color: var(--midnight);
+  color: var(--heading);
 }
 
 .pass-description {
@@ -79,23 +79,100 @@ h3.ant-typography.pass-title {
   gap: 8px;
 }
 
-.pass-action {
+// CardAction: what you can do with the card, and facts like places left
+.card-action {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
-  padding: 0 12px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  background: var(--mist);
+  background: var(--surface);
   color: var(--ink);
-  font-weight: 500;
+  font: inherit;
   font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
 
-  // the pages give their icons sizes of their own
   .anticon {
-    font-size: 16px !important;
-    cursor: pointer;
+    font-size: 15px;
   }
+
+  &:hover {
+    border-color: var(--heading);
+  }
+
+  &.is-primary {
+    background: var(--heading);
+    border-color: var(--heading);
+    color: var(--surface);
+  }
+
+  &.is-active {
+    background: var(--sun-soft);
+    border-color: var(--sun);
+    color: var(--gold-text);
+  }
+
+  &.is-fact {
+    cursor: default;
+    border-color: transparent;
+    background: var(--mist);
+    color: var(--slate);
+
+    &:hover {
+      border-color: transparent;
+    }
+  }
+}
+
+// the related entities of a card: compact chips that wrap
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .mini-entity {
+    padding: 4px 12px 4px 4px;
+    border-radius: 999px;
+    gap: 8px;
+  }
+
+  .mini-entity-image,
+  .mini-entity-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 14px;
+  }
+
+  .mini-entity-text {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .mini-entity-kind {
+    font-size: 12px;
+  }
+
+  .mini-entity-title {
+    font-size: 14px;
+    max-width: 28ch;
+  }
+
+  // the details are in the sheet
+  .mini-entity-subtitle {
+    display: none;
+  }
+}
+
+.chip-row-item {
+  min-width: 0;
+  max-width: 100%;
 }
 
 // the stub, torn off along a perforated line with a notch at each end
@@ -107,7 +184,7 @@ h3.ant-typography.pass-title {
   display: flex;
   align-items: center;
   border-left: 2px dashed var(--line);
-  background: linear-gradient(180deg, #fffdf8 0%, var(--sun-soft) 100%);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--sun-soft) 100%);
 
   &::before,
   &::after {
@@ -155,14 +232,14 @@ h3.ant-typography.pass-title {
   font-weight: 800;
   font-size: 32px;
   line-height: 1;
-  color: var(--midnight);
+  color: var(--heading);
 }
 
 .stub-currency {
   font-size: 18px;
   margin-right: 2px;
   vertical-align: top;
-  color: #b07a12;
+  color: var(--gold-text);
 }
 
 .stub-dates {
@@ -197,8 +274,8 @@ h3.ant-typography.pass-title {
 
 @media (max-width: 768px) {
   .show-entities {
-    margin: 12px auto;
-    padding: 0 12px;
+    margin: 12px auto 0;
+    padding: 0 12px 40px;
   }
 
   .pass {
@@ -279,7 +356,7 @@ h3.ant-typography.pass-title {
   max-width: 1072px;
   margin: 4px auto 0;
   padding: 16px 16px 0;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
 

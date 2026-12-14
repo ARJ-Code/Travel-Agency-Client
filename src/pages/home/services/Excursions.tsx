@@ -6,9 +6,10 @@ import {
   TouristActivity,
   TouristPlace,
 } from "../../../types/services";
-import { Col, Row, Tooltip, message } from "antd";
+import { Col, Row, message } from "antd";
 import { EyeOutlined, TagFilled } from "@ant-design/icons";
 import ShowEntities from "../../../common/ShowEntities";
+import CardAction from "../../../common/CardAction";
 import ShowExcursion from "../../show/services/ShowExcursion";
 import ShowPlace, { ShowMiniPlace } from "../../show/services/ShowPlace";
 import ShowTouristActivity, {
@@ -159,20 +160,17 @@ const Excursions = () => {
               return <SlideCard data={node} size="4" />;
             }}
             actions={(value: Excursion) => [
-              <Tooltip title="Show Excursion">
-                <EyeOutlined
-                  style={{ fontSize: "20px" }}
-                  onClick={() => setSelected(value)}
-                />
-              </Tooltip>,
-              <Tooltip title="Show Offers">
-                <TagFilled
-                  onClick={() =>
-                    navigate(`/offer/excursion?excursion=${value.id}`)
-                  }
-                  style={{ cursor: "pointer" }}
-                />
-              </Tooltip>,
+              <CardAction
+                icon={<EyeOutlined />}
+                label="Details"
+                onClick={() => setSelected(value)}
+                primary
+              />,
+              <CardAction
+                icon={<TagFilled />}
+                label="See offers"
+                onClick={() => navigate(`/offer/excursion?excursion=${value.id}`) }
+              />,
             ]}
             convert={(value: Excursion) => ({
               title: value.name,

@@ -1,15 +1,14 @@
-import { ConfigProvider } from "antd";
 import { UserProvider } from "./context/UserProvider";
+import { ThemeModeProvider } from "./context/ThemeModeProvider";
 import TravelAgencyRouter from "./routes/TravelAgencyRouter";
-import theme from "./theme";
 
 const TravelAgency = () => {
   return (
-    <ConfigProvider theme={theme}>
+    <ThemeModeProvider>
       <UserProvider>
         <TravelAgencyRouter />
       </UserProvider>
-    </ConfigProvider>
+    </ThemeModeProvider>
   );
 };
 

@@ -38,7 +38,7 @@
 }
 
 .table-panel {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 20px 20px 4px;
@@ -51,7 +51,7 @@
 h3.ant-typography.table-panel-title {
   margin: 0;
   font-size: 18px;
-  color: var(--midnight);
+  color: var(--heading);
 }
 
 @media (max-width: 768px) {

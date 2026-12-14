@@ -1,5 +1,6 @@
-import { Col, Row, Tooltip, message } from "antd";
+import { Col, Row, message } from "antd";
 import ShowEntities from "../../../common/ShowEntities";
+import CardAction from "../../../common/CardAction";
 import { useEffect, useState } from "react";
 import {
   ExcursionOfferType,
@@ -356,21 +357,18 @@ const PackageOffer = () => {
               );
             }}
             actions={(value: Package) => [
-              <Tooltip title="Show Package">
-                <EyeOutlined
-                  style={{ fontSize: "20px" }}
-                  onClick={() => setSelected(value)}
-                />
-              </Tooltip>,
-              <Tooltip title="Availability">
-                <TagFilled />{" "}
-                {getPackageAvailability(value)}
-              </Tooltip>,
+              <CardAction
+                icon={<EyeOutlined />}
+                label="Details"
+                onClick={() => setSelected(value)}
+                primary
+              />,
+              <CardAction icon={<TagFilled />} label={`${getPackageAvailability(value)} left`} />,
 
-              <Tooltip title="Discount">
-                <PercentageOutlined />{" "}
-                {value.discount} %
-              </Tooltip>,
+              <CardAction
+                icon={<PercentageOutlined />}
+                label={`${value.discount} % off`}
+              />,
             ]}
             convert={(value: Package) => ({
               title: value.name,

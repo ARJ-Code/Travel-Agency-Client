@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { flight, city } from "../../../api/services";
 import { City, Flight } from "../../../types/services";
-import { Tooltip, message } from "antd";
+import { message } from "antd";
 import { EyeOutlined, TagFilled } from "@ant-design/icons";
 import ShowEntities from "../../../common/ShowEntities";
+import CardAction from "../../../common/CardAction";
 import SlideCard from "../../../common/SlideCard";
 import ShowFlight from "../../show/services/ShowFlight";
 import { buildDuration } from "../../../common/format";
@@ -132,20 +133,17 @@ const Flights = () => {
           return <SlideCard data={places} size="4" />;
         }}
         actions={(value: Flight) => [
-          <Tooltip title="Show Flight">
-            <EyeOutlined
-              style={{ fontSize: "20px" }}
-              onClick={() => setSelected(value)}
-            />
-          </Tooltip>,
-          <Tooltip title="Show Offers">
-          <TagFilled
-            onClick={() =>
-              navigate(`/offer/flight?flight=${value.id}`)
-            }
-            style={{ cursor: "pointer" }}
-          />
-        </Tooltip>,
+          <CardAction
+                icon={<EyeOutlined />}
+                label="Details"
+                onClick={() => setSelected(value)}
+                primary
+              />,
+          <CardAction
+                icon={<TagFilled />}
+                label="See offers"
+                onClick={() => navigate(`/offer/flight?flight=${value.id}`) }
+              />,
         ]}
         convert={(value: Flight) => ({
           title: value.company,

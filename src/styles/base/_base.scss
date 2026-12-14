@@ -8,6 +8,11 @@
   --ink: #1b2236;
   --slate: #5d667a;
   --line: #e3e7ef;
+  --line-strong: #c9d0dd;
+  --surface: #ffffff; // cards, panels, bars
+  --heading: #0e1e45; // titles: the navy of the logo
+  --gold-text: #8a5d00; // gold that reads as text on light backgrounds
+  --header-bg: rgba(255, 255, 255, 0.94);
   --display: "Bricolage Grotesque", "Public Sans", sans-serif;
   --body: "Public Sans", Helvetica, Arial, sans-serif;
 }
@@ -36,6 +41,21 @@ h3.ant-typography,
 .ant-modal-title {
   font-family: var(--display);
   letter-spacing: -0.01em;
+}
+
+// dark mode: the night sky behind the same sun (ThemeModeProvider sets it)
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --mist: #0a1024;
+  --surface: #121a33;
+  --ink: #e4e8f2;
+  --slate: #9aa4bb;
+  --line: #243056;
+  --line-strong: #34426f;
+  --heading: #f3f5fb;
+  --gold-text: #f2c062;
+  --sun-soft: rgba(242, 179, 61, 0.14);
+  --header-bg: rgba(18, 26, 51, 0.92);
 }
 
 :focus-visible {

@@ -134,6 +134,15 @@ src/
   prices, Public Sans for the body (Google Fonts in `index.html`). Borders
   instead of shadows. The one bold element is the catalog's boarding pass
   (`ShowEntities`, `.pass` in `_show.scss`): keep the rest quiet.
+- Light and dark modes: `ThemeModeProvider` picks `theme` or `darkTheme`
+  (`src/theme.ts`) and sets `data-theme` on `<html>`, which switches the
+  custom properties of `_base.scss` (`--surface`, `--heading`, `--ink`,
+  `--slate`, `--line`, `--gold-text`...). In SCSS use those variables, never
+  `white` or a hex, so both modes work; `--midnight` is only for brand
+  backgrounds that stay dark.
+- Catalog cards: related entities go through `SlideCard` (chips that wrap,
+  no slider) and actions are `CardAction` (icon and label; without onClick a
+  fact like places left).
 - Detail views are built with `common/Showcase.tsx` (`DetailModal`,
   `DetailSection`, `DetailFacts`, `MiniEntity`); the related entities are
   `MiniEntity` chips, never cards inside cards. UI text is English.

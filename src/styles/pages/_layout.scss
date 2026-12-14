@@ -108,7 +108,7 @@
   display: flex;
   align-items: center;
   gap: 32px;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--header-bg);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
@@ -117,7 +117,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--midnight);
+  color: var(--heading);
   font-family: var(--display);
   font-weight: 800;
   font-size: 20px;
@@ -125,7 +125,7 @@
   white-space: nowrap;
 
   &:hover {
-    color: var(--midnight);
+    color: var(--heading);
   }
 
   img {
@@ -161,12 +161,12 @@
   }
 
   &:hover {
-    color: var(--midnight);
+    color: var(--heading);
     background: var(--mist);
   }
 
   &.is-active {
-    color: var(--midnight);
+    color: var(--heading);
     background: var(--sun-soft);
   }
 }
@@ -181,13 +181,13 @@
   padding: 4px 12px 4px 4px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: white;
+  background: var(--surface);
   font: inherit;
   color: var(--ink);
   cursor: pointer;
 
   &:hover {
-    border-color: var(--midnight);
+    border-color: var(--heading);
   }
 }
 
@@ -232,7 +232,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--midnight);
+  color: var(--heading);
 }
 
 .sider-title small {
@@ -255,4 +255,10 @@
     height: 38px;
     padding: 2px;
   }
+}
+
+.site-header-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }

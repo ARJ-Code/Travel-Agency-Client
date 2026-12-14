@@ -4,6 +4,7 @@ import { Button, Typography } from "antd";
 import { UserContext } from "../context/UserContext";
 import { panelOf } from "../common/roles";
 import UserMenu from "./UserMenu";
+import ThemeToggle from "./ThemeToggle";
 
 interface MyHeaderProps {
   isMobile: boolean;
@@ -28,7 +29,10 @@ const MyHeader: FC<MyHeaderProps> = ({ isMobile, openMenu }) => {
         )}
         <Typography.Text strong>{panel?.name}</Typography.Text>
       </div>
-      <UserMenu compact={isMobile} />
+      <div className="site-header-end">
+        <ThemeToggle />
+        <UserMenu compact={isMobile} />
+      </div>
     </div>
   );
 };

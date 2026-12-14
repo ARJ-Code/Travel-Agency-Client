@@ -1,5 +1,6 @@
-import { Col, Row, Tooltip, message } from "antd";
+import { Col, Row, message } from "antd";
 import ShowEntities from "../../../common/ShowEntities";
+import CardAction from "../../../common/CardAction";
 import { useEffect, useState } from "react";
 import { ExcursionOfferType, ReactionState } from "../../../types/offers";
 import SlideCard from "../../../common/SlideCard";
@@ -213,20 +214,13 @@ const ExcursionOffer = () => {
               );
             }}
             actions={(value: ExcursionOfferType) => [
-              <Tooltip title="Show Offer">
-                <EyeOutlined
-                  style={{ fontSize: "20px" }}
-                  onClick={() => setSelected(value)}
-                />
-              </Tooltip>,
-              <Tooltip title="Availability">
-                <Row gutter={2}>
-                  <Col>
-                    <TagFilled />
-                  </Col>
-                  <Col>{offerAvailability(value)}</Col>
-                </Row>
-              </Tooltip>,
+              <CardAction
+                icon={<EyeOutlined />}
+                label="Details"
+                onClick={() => setSelected(value)}
+                primary
+              />,
+              <CardAction icon={<TagFilled />} label={`${offerAvailability(value)} left`} />,
               <>
                 <LikeFilled
                   style={

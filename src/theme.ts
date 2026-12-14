@@ -1,3 +1,4 @@
+import { theme as antdTheme } from "antd";
 import type { ThemeConfig } from "antd";
 
 // The palette of the logo: a gold sun over a navy mountain. Keep in sync with
@@ -55,6 +56,46 @@ const theme: ThemeConfig = {
     },
     Modal: {
       titleFontSize: 20,
+    },
+  },
+};
+
+// the night version: the sun becomes the primary color, with navy text on it
+export const darkTheme: ThemeConfig = {
+  algorithm: antdTheme.darkAlgorithm,
+  token: {
+    ...theme.token,
+    colorPrimary: SUN,
+    colorLink: "#f2c062",
+    colorText: "#e4e8f2",
+    colorTextSecondary: "#9aa4bb",
+    colorBorder: "#243056",
+    colorBorderSecondary: "#243056",
+    colorBgLayout: "#0a1024",
+    colorBgContainer: "#121a33",
+    colorBgElevated: "#18213f",
+  },
+  components: {
+    ...theme.components,
+    Button: {
+      primaryColor: MIDNIGHT,
+    },
+    Layout: {
+      ...theme.components?.Layout,
+      siderBg: "#070c1c",
+      triggerBg: "#050914",
+      headerBg: "#121a33",
+      bodyBg: "#0a1024",
+    },
+    Menu: {
+      ...theme.components?.Menu,
+      darkItemBg: "#070c1c",
+      darkSubMenuItemBg: "#050914",
+    },
+    Table: {
+      headerBg: "#18213f",
+      headerColor: "#9aa4bb",
+      rowHoverBg: "#18213f",
     },
   },
 };

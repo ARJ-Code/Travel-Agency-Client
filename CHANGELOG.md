@@ -52,6 +52,11 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   stub, detail views with the photo on top and the related places, hotels
   and activities as compact chips, a split login and register screen, and
   the admin tables in panels.
+- Dark mode, from a button in the top bar; the first time it follows the
+  system.
+- The catalog cards show their places, activities and hotels as chips with
+  their whole names, and their actions with a label (Details, See offers,
+  places left, reactions).
 - The public site has a top bar with what you can book and the account menu;
   the side menu is only in the agency and admin panels, which the account
   menu opens.
