@@ -6,10 +6,10 @@ import {
   endDate,
   availablePackageFilter,
   getPackageAvailability,
-  getPackagePrice,
   startDate,
 } from "../../common/packages/functions";
 import { packageOffer } from "../../api/offers";
+import { formatMoney } from "../../common/format";
 import TableEntities, { TableEntitiesRef } from "../../common/TableEntities";
 import { UserContext } from "../../context/UserContext";
 import { UserAgencyContext, UserIdentityForm } from "../../types/auth";
@@ -36,6 +36,7 @@ const offerFields = {
     "availability",
     "reserved",
     "price",
+    "currency",
     "type",
     "startDate",
     "endDate",
@@ -81,7 +82,7 @@ const TicketAgency = () => {
 
     const response = await get({
       ...page,
-      select: ["id", "description", "name", "discount", "isSingleOffer"],
+      select: ["id", "description", "name", "discount", "price", "currency", "isSingleOffer"],
       expand: Object.fromEntries(
         offerKinds.map(({ key }) => [key, offerFields])
       ),
@@ -172,7 +173,7 @@ const TicketAgency = () => {
             {
               title: "Price",
               key: "price",
-              render: (v: Package) => `$ ${getPackagePrice(v).toFixed(2)}`,
+              render: (v: Package) => formatMoney(v.price, v.currency),
             },
             {
               title: "Actions",

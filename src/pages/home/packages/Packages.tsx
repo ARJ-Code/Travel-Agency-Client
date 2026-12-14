@@ -16,7 +16,6 @@ import {
   packageOffer,
 } from "../../../api/offers";
 import ShowExcursionOffer from "../../show/offers/ShowExcursionOffer";
-import { useSearchParams } from "react-router";
 import { QueryOptions } from "odata-query";
 import { Filter } from "../../../types/odata";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
@@ -31,7 +30,6 @@ import {
   availablePackageFilter,
   endDate,
   getPackageAvailability,
-  getPackagePrice,
   startDate,
 } from "../../../common/packages/functions";
 import OfferFooterImage from "../../../common/OfferFooterImage";
@@ -84,8 +82,6 @@ const packageDatesFilter = (params: URLSearchParams): Filter[] => {
 const PackageOffer = () => {
   const { get } = packageOffer();
 
-  const [searchParams] = useSearchParams();
-
   const [selected, setSelected] = useState<Package>();
 
   const [selectedHotelOffer, setSelectedHotelOffer] =
@@ -95,16 +91,6 @@ const PackageOffer = () => {
   const [selectedFlightOffer, setSelectedFlightOffer] =
     useState<FlightOfferType>();
 
-  // the price (the sum of the offers minus the discount) cannot be filtered in
-  // the server, so a page may show fewer packages than its size
-  const minPrice = Number(searchParams.get("minPrice"));
-  const maxPrice = Number(searchParams.get("maxPrice"));
-  const inPriceRange = (x: Package) => {
-    if (!(minPrice > 0 && maxPrice > 0)) return true;
-    const price = getPackagePrice(x);
-    return price >= minPrice && price <= maxPrice;
-  };
-
   // the packages of several offers whose offers have not started and that
   // still have places
   const { data, loading, setLoading, reload, pagination } = useCatalog<Package>(
@@ -113,7 +99,7 @@ const PackageOffer = () => {
 
       return get({
         ...page,
-        select: ["id", "description", "name", "discount"],
+        select: ["id", "description", "name", "discount", "price", "currency"],
         expand: {
           flightOffers: {
             select: [
@@ -191,7 +177,7 @@ const PackageOffer = () => {
             ...containsOfferFilter(params, "excursionOffer", "excursionOffers"),
             ...containsOfferFilter(params, "hotelOffer", "hotelOffers"),
             ...containsOfferFilter(params, "flightOffer", "flightOffers"),
-            ...searchParamsFilters(params),
+            ...searchParamsFilters(params, { price: true }),
             ...packageDatesFilter(params),
             availablePackageFilter,
             { isSingleOffer: { eq: false } },
@@ -203,8 +189,7 @@ const PackageOffer = () => {
           ],
         },
       });
-    },
-    inPriceRange
+    }
   );
 
   const filterExcursionOffer: FilterItem = {
@@ -312,7 +297,8 @@ const PackageOffer = () => {
                       availability={getPackageAvailability(value)}
                     />
                   }
-                  price={getPackagePrice(value)}
+                  price={value.price}
+                  currency={value.currency}
                   startDate={startDate(value)}
                   endDate={endDate(value)}
                 />

@@ -11,6 +11,7 @@ import { ApiResponse, PageQuery } from "../../types/api";
 import { Filter } from "../../types/odata";
 import { Payment, Reserve } from "../../types/reserves";
 import ShowUsersInReserve from "./ShowUsersReserve";
+import { formatTotals, formatMoney } from "../../common/format";
 
 type ReserveWithPayment = Reserve & { payment: Payment };
 
@@ -85,7 +86,7 @@ function ReservesTable<R extends ReserveWithPayment>({
   withCityFilter = true,
 }: ReservesTableProps<R>) {
   const [loading, setLoading] = useState(false);
-  const [prices, setPrices] = useState<number[]>([]);
+  const [payments, setPayments] = useState<Payment[]>([]);
   const [total, setTotal] = useState(0);
   const [selected, setSelected] = useState<R>();
 
@@ -108,7 +109,7 @@ function ReservesTable<R extends ReserveWithPayment>({
     if (response.ok) {
       const reserves = response.value ?? [];
       setDataValue(reserves, response.total);
-      setPrices(reserves.map((x) => x.payment.price));
+      setPayments(reserves.map((x) => x.payment));
       setTotal(response.total ?? reserves.length);
     } else message.error(response.message);
     setLoading(false);
@@ -118,7 +119,7 @@ function ReservesTable<R extends ReserveWithPayment>({
     <Space size="large">
       <Typography.Text strong>{`${total} reserves`}</Typography.Text>
       <Typography.Text strong>
-        {`This page: $ ${prices.reduce((a, b) => a + b, 0).toFixed(2)}`}
+        {`This page: ${formatTotals(payments)}`}
       </Typography.Text>
     </Space>
   );
@@ -136,7 +137,7 @@ function ReservesTable<R extends ReserveWithPayment>({
           {
             title: "Price",
             key: "price",
-            render: (v: R) => `$ ${v.payment.price.toFixed(2)}`,
+            render: (v: R) => formatMoney(v.payment.price, v.payment.currency),
           },
           {
             title: "Type",

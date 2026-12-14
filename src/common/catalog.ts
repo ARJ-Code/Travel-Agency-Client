@@ -48,10 +48,9 @@ export const idParamFilter = (
 
 // The state of a page of the public catalog: the filters are in the url and
 // changing them goes back to the first page. fetchPage asks the API for a page
-// with the current params; keep (optional) drops what the server cannot filter.
+// with the current params.
 export function useCatalog<T>(
-  fetchPage: (params: URLSearchParams, page: PageQuery) => Promise<ApiResponse<T[]>>,
-  keep?: (value: T) => boolean
+  fetchPage: (params: URLSearchParams, page: PageQuery) => Promise<ApiResponse<T[]>>
 ) {
   const [searchParams] = useSearchParams();
   const pagination = usePagination(10, searchParams.toString());
@@ -64,7 +63,7 @@ export function useCatalog<T>(
 
     if (response.ok) {
       const page = response.value ?? [];
-      setData(keep ? page.filter(keep) : page);
+      setData(page);
       pagination.onLoaded(page.length, response.total ?? page.length);
     } else message.error(response.message);
 

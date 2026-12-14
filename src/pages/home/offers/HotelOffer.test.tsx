@@ -13,6 +13,7 @@ const ritzOffer = {
   availability: 10,
   reserved: 3,
   price: 1200,
+  currency: "USD",
   startDate: Date.now() + 86400000,
   endDate: Date.now() + 8 * 86400000,
   image,
@@ -64,7 +65,7 @@ describe("the catalog of hotel offers", () => {
 
     expect(await screen.findByText("Summer at the Ritz")).toBeInTheDocument();
     expect(screen.getByText("7 left")).toBeInTheDocument();
-    expect(screen.getByText("1200.00")).toBeInTheDocument();
+    expect(screen.getByText("1,200.00")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Details/ }));
 

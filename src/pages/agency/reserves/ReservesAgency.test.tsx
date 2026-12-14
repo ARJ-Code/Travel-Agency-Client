@@ -23,7 +23,7 @@ describe("the reserves of an agency", () => {
             {
               ...reserve,
               user: { name: "Ana", email: "ana@mail.com" },
-              payment: { price: 450.5, creditCard: "4111111111111111" },
+              payment: { price: 450.5, currency: "USD", creditCard: "4111111111111111" },
             },
           ],
           total: 12,
@@ -35,7 +35,7 @@ describe("the reserves of an agency", () => {
 
     expect(await screen.findByText("Caribbean week")).toBeInTheDocument();
     expect(screen.getByText("12 reserves")).toBeInTheDocument();
-    expect(screen.getByText("This page: $ 450.50")).toBeInTheDocument();
+    expect(screen.getByText("This page: $450.50")).toBeInTheDocument();
     expect(screen.getByText("•••• 1111")).toBeInTheDocument();
     expect(screen.queryByText("4111111111111111")).not.toBeInTheDocument();
   });

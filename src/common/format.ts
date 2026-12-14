@@ -7,6 +7,36 @@ dayjs.extend(duration);
 
 // how the entities are written in the UI
 
+const currencyFormat = (currency: string) =>
+  new Intl.NumberFormat(undefined, { style: "currency", currency });
+
+// amounts come from the API with their currency (ISO 4217): format them, and
+// take totals from the API instead of adding prices up here
+export const formatMoney = (amount: number, currency: string) =>
+  currencyFormat(currency).format(amount);
+
+// the symbol of the currency and the amount without it, written apart
+export const moneyParts = (amount: number, currency: string) => {
+  const parts = currencyFormat(currency).formatToParts(amount);
+  return {
+    symbol: parts.filter((p) => p.type === "currency").map((p) => p.value).join(""),
+    amount: parts
+      .filter((p) => p.type !== "currency" && p.type !== "literal")
+      .map((p) => p.value)
+      .join(""),
+  };
+};
+
+// the totals of amounts by currency, added up in cents: "$1,200.50 + €80.00"
+export const formatTotals = (amounts: { price: number; currency: string }[]) => {
+  const cents = new Map<string, number>();
+  for (const { price, currency } of amounts)
+    cents.set(currency, (cents.get(currency) ?? 0) + Math.round(price * 100));
+
+  if (cents.size === 0) return formatMoney(0, "USD");
+  return [...cents].map(([currency, total]) => formatMoney(total / 100, currency)).join(" + ");
+};
+
 export const buildDuration = (flight: Flight) => {
   const duration = dayjs.duration(flight.duration);
   let r = `${duration.hours()} hours`;

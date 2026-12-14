@@ -5,7 +5,6 @@ import {
   HomeOutlined,
   SendOutlined,
 } from "@ant-design/icons";
-import { getPackagePrice } from "../../../common/packages/functions";
 import { Package } from "../../../types/packages";
 import ShowMiniOffer from "./ShowMiniOffer";
 import {
@@ -15,7 +14,7 @@ import {
   MiniEntityList,
 } from "../../../common/Showcase";
 import { Offer } from "../../../types/offers";
-import { packageImage } from "../../../common/format";
+import { formatMoney, packageImage } from "../../../common/format";
 
 export interface ShowPackageProps {
   open: boolean;
@@ -43,7 +42,7 @@ const ShowPackage: FC<ShowPackageProps> = ({ open, onOk, packageOffer }) => (
       facts={[
         {
           label: "Price",
-          value: `$ ${getPackagePrice(packageOffer).toFixed(2)}`,
+          value: formatMoney(packageOffer.price, packageOffer.currency),
         },
         { label: "Discount", value: `${packageOffer.discount} %` },
       ]}

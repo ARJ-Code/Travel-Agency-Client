@@ -118,7 +118,7 @@ const ExcursionOfferForm: FC<ExcursionOfferFormProps> = ({
           min="0.01"
           step="0.01"
           stringMode
-          prefix="$"
+          precision={2}
           placeholder="80.00"
         />
       </Form.Item>

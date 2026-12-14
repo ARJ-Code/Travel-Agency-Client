@@ -5,6 +5,17 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Requires the API with money as decimal** (ARJ-Code/Travel-Agency#13):
+  prices, payments and packages come with their `currency`, and every amount
+  is written with it (`Intl.NumberFormat`) instead of a fixed `$`.
+- The price of a package is the one the API calculates (`price`), not a sum
+  made in the browser, and the catalog filters packages by price in the
+  server, so every page is full.
+- The totals of the reserve tables add up in cents, one per currency.
+- Prices and discounts are typed with at most 2 decimals.
+
 ## [2.0.0] - 2026-12-14
 
 ### Changed

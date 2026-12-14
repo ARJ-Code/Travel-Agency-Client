@@ -123,6 +123,7 @@ export const PackageForm: FC<PackageFormProps> = ({
       >
         <InputNumber
           placeholder="0 to 100"
+          precision={2}
           suffix="%"
           min={0}
           max={100}

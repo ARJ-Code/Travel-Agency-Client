@@ -118,7 +118,7 @@ const HotelOfferForm: FC<HotelFormProps> = ({
           min="0.01"
           step="0.01"
           stringMode
-          prefix="$"
+          precision={2}
           placeholder="120.00"
         />
       </Form.Item>
