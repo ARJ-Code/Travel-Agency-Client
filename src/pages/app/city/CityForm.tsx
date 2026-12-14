@@ -1,80 +1,67 @@
 import { FC, useEffect, useState } from "react";
+import { Form, Input, message } from "antd";
 import { CityFormType } from "../../../types/services";
-import { Form, Input, Modal, Typography, message } from "antd";
-import Title from "antd/es/typography/Title";
 import UploadImage from "../../../common/UploadImage";
 import { Image } from "../../../types/api";
+import FormModal from "../../../common/FormModal";
+import { EntityFormProps } from "../../../common/CrudPage";
 
 export interface CityFormData {
   name: string;
   country: string;
   image: Image;
 }
-export interface CityFormProps {
-  onOk: (form: CityFormType) => void;
-  onCancel: () => void;
-  values?: CityFormData;
-  open: boolean;
-}
+
+export type CityFormProps = EntityFormProps<CityFormType, CityFormData>;
 
 const CityForm: FC<CityFormProps> = ({ onOk, onCancel, values, open }) => {
   const [form] = Form.useForm<CityFormData>();
-
-  useEffect(() => {
-    if (open) form.resetFields();
-    if (values) {
-      form.setFieldsValue({ ...values });
-      setImage(values.image);
-    } else setImage(undefined);
-  }, [open, form, values]);
-
   const [image, setImage] = useState<Image>();
 
-  return (
-    <Modal
-      open={open}
-      title={
-        <Typography>
-          <Title level={3}>City</Title>
-        </Typography>
-      }
-      onOk={form.submit}
-      onCancel={onCancel}
-    >
-      <Form
-        layout="vertical"
-        style={{ marginTop: "20px" }}
-        form={form}
-        onFinish={(values: CityFormData) => {
-          if (image)
-            onOk({
-              name: values.name,
-              country: values.country,
-              imageId: image.id,
-            });
-          else {
-            message.error("You must upload an image");
-          }
-        }}
-      >
-        <Form.Item
-          name="name"
-          label="Name"
-          rules={[{ required: true, message: "Introduce the name" }]}
-        >
-          <Input placeholder="Introduce the name" />
-        </Form.Item>
-        <Form.Item
-          name="country"
-          label="Country"
-          rules={[{ required: true, message: "Introduce the country" }]}
-        >
-          <Input placeholder="Introduce the country" />
-        </Form.Item>
+  useEffect(() => {
+    if (!open) return;
+    form.resetFields();
+    if (values) form.setFieldsValue(values);
+    setImage(values?.image);
+  }, [open, form, values]);
 
+  return (
+    <FormModal
+      open={open}
+      title={values ? "Edit city" : "New city"}
+      form={form}
+      onCancel={onCancel}
+      okText={values ? "Save changes" : "Create city"}
+      onFinish={async (values) => {
+        if (!image) {
+          message.error("Upload an image of the city");
+          return;
+        }
+        return onOk({
+          name: values.name,
+          country: values.country,
+          imageId: image.id,
+        });
+      }}
+    >
+      <Form.Item
+        name="name"
+        label="Name"
+        rules={[{ required: true, message: "Introduce the name" }]}
+      >
+        <Input placeholder="Havana" />
+      </Form.Item>
+      <Form.Item
+        name="country"
+        label="Country"
+        rules={[{ required: true, message: "Introduce the country" }]}
+      >
+        <Input placeholder="Cuba" />
+      </Form.Item>
+      <Form.Item label="Image" required className="span-2">
         <UploadImage setImage={setImage} image={image} />
-      </Form>
-    </Modal>
+      </Form.Item>
+    </FormModal>
   );
 };
 

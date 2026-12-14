@@ -4,6 +4,9 @@ export interface ApiResponse<T> {
   value?: T;
   // lists asked with $count=true: the number of elements of every page
   total?: number;
+  // validation errors by field path ("email", "userIdentity.name",
+  // "userIdentities[0].name"), as the API sends them
+  errors?: Record<string, string[]>;
 }
 
 // a page of an OData list: $top, $skip and $count=true for the total

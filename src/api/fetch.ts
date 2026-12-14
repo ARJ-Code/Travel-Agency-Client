@@ -75,6 +75,7 @@ async function toApiResponse<T>(resp: Response): Promise<ApiResponse<T>> {
   return {
     ok: false,
     message: problem?.detail ?? problem?.title ?? resp.statusText,
+    errors: problem?.errors,
   };
 }
 

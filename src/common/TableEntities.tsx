@@ -206,4 +206,7 @@ const TableEntities = <T extends object>(
   );
 };
 
-export default forwardRef(TableEntities);
+// forwardRef loses the type parameter: give it back to the callers
+export default forwardRef(TableEntities) as <T extends object>(
+  props: TableEntitiesProps<T> & { ref?: React.Ref<TableEntitiesRef> }
+) => React.ReactElement;

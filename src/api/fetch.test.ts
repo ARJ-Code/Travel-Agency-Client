@@ -47,7 +47,10 @@ describe("API 2.0 responses", () => {
 
     const response = await apiNoToken("Package", {});
 
-    expect(response).toEqual({ ok: false, message: "There is no availability" });
+    expect(response).toMatchObject({
+      ok: false,
+      message: "There is no availability",
+    });
   });
 
   it("takes title when there is no detail, as in a 429", async () => {
@@ -63,7 +66,7 @@ describe("API 2.0 responses", () => {
 
     const response = await apiNoToken("City", {});
 
-    expect(response).toEqual({ ok: false, message: "Connection error" });
+    expect(response).toMatchObject({ ok: false, message: "Connection error" });
   });
 
   it("drops the token and announces it when a call with token gets a 401", async () => {
