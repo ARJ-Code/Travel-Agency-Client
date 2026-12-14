@@ -1,11 +1,14 @@
 import { UserProvider } from "./context/UserProvider";
+import { ThemeModeProvider } from "./context/ThemeModeProvider";
 import TravelAgencyRouter from "./routes/TravelAgencyRouter";
 
 const TravelAgency = () => {
   return (
-    <UserProvider>
-      <TravelAgencyRouter />
-    </UserProvider>
+    <ThemeModeProvider>
+      <UserProvider>
+        <TravelAgencyRouter />
+      </UserProvider>
+    </ThemeModeProvider>
   );
 };
 

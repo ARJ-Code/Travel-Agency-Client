@@ -1,5 +1,348 @@
+// ShowEntities: the catalog as boarding passes
+
+.show-entities {
+  max-width: 1120px;
+  margin: 24px auto 0;
+  padding: 0 24px 56px;
+}
+
+.pass {
+  display: flex;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  margin-bottom: 20px;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+
+  &:hover {
+    border-color: var(--line-strong);
+  }
+}
+
+.pass-media {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--mist);
+
+  img {
+    width: 100%;
+    height: 100%;
+    min-height: 200px;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.pass-main {
+  flex: 1;
+  min-width: 0;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pass-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+h3.ant-typography.pass-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--heading);
+}
+
+.pass-description {
+  color: var(--slate);
+  line-height: 1.55;
+  max-width: 68ch;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pass-content {
+  .mini-entity {
+    cursor: pointer;
+  }
+}
+
+.pass-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+// CardAction: what you can do with the card, and facts like places left
+.card-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+
+  .anticon {
+    font-size: 15px;
+  }
+
+  &:hover {
+    border-color: var(--heading);
+  }
+
+  &.is-primary {
+    background: var(--heading);
+    border-color: var(--heading);
+    color: var(--surface);
+  }
+
+  &.is-active {
+    background: var(--sun-soft);
+    border-color: var(--sun);
+    color: var(--gold-text);
+  }
+
+  &.is-fact {
+    cursor: default;
+    border-color: transparent;
+    background: var(--mist);
+    color: var(--slate);
+
+    &:hover {
+      border-color: transparent;
+    }
+  }
+}
+
+// the related entities of a card: compact chips that wrap
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .mini-entity {
+    padding: 4px 12px 4px 4px;
+    border-radius: 999px;
+    gap: 8px;
+  }
+
+  .mini-entity-image,
+  .mini-entity-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 14px;
+  }
+
+  .mini-entity-text {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .mini-entity-kind {
+    font-size: 12px;
+  }
+
+  .mini-entity-title {
+    font-size: 14px;
+    max-width: 28ch;
+  }
+
+  // the details are in the sheet
+  .mini-entity-subtitle {
+    display: none;
+  }
+}
+
+.chip-row-item {
+  min-width: 0;
+  max-width: 100%;
+}
+
+// the stub, torn off along a perforated line with a notch at each end
+.pass-stub {
+  position: relative;
+  width: 220px;
+  flex-shrink: 0;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  border-left: 2px dashed var(--line);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--sun-soft) 100%);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: -12px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--mist);
+    border: 1px solid var(--line);
+  }
+
+  &::before {
+    top: -12px;
+  }
+
+  &::after {
+    bottom: -12px;
+  }
+}
+
+.stub {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  .ant-btn {
+    width: 100%;
+  }
+
+  // ReserveOnline centers its button with these utilities
+  .center-content {
+    display: block;
+  }
+
+  .mt-5 {
+    margin-top: 0;
+  }
+}
+
+.stub-price {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 32px;
+  line-height: 1;
+  color: var(--heading);
+}
+
+.stub-currency {
+  font-size: 18px;
+  margin-right: 2px;
+  vertical-align: top;
+  color: var(--gold-text);
+}
+
+.stub-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+
+  dt {
+    font-size: 12px;
+    color: var(--slate);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--ink);
+
+    span {
+      display: block;
+      font-weight: 400;
+      color: var(--slate);
+    }
+  }
+}
+
+.show-entities-pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+@media (max-width: 768px) {
+  .show-entities {
+    margin: 12px auto 0;
+    padding: 0 12px 40px;
+  }
+
+  .pass {
+    flex-direction: column;
+    border-radius: 16px;
+  }
+
+  .pass-media {
+    width: 100%;
+
+    img {
+      min-height: 0;
+      aspect-ratio: 16 / 9;
+    }
+  }
+
+  .pass-main {
+    padding: 16px;
+  }
+
+  h3.ant-typography.pass-title {
+    font-size: 19px;
+  }
+
+  // on phones the stub is torn off below
+  .pass-stub {
+    width: 100%;
+    box-sizing: border-box;
+    border-left: none;
+    border-top: 2px dashed var(--line);
+    padding: 16px;
+
+    &::before,
+    &::after {
+      top: -12px;
+      bottom: auto;
+    }
+
+    &::before {
+      left: -12px;
+    }
+
+    &::after {
+      left: auto;
+      right: -12px;
+    }
+  }
+
+  .stub {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 12px 16px;
+
+    .stub-dates {
+      justify-self: end;
+    }
+
+    > :last-child {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+// the old detail images (still used by forms and tables)
 .show-image {
-  max-width: 300px;
+  max-width: 100%;
   max-height: 300px;
 }
 
@@ -8,7 +351,16 @@
   max-height: 150px;
 }
 
-.show-card {
-  padding-top: 8px;
-  height: 80px;
+// the filters of the catalog, aligned with the passes below
+.filter-bar {
+  max-width: 1072px;
+  margin: 4px auto 0;
+  padding: 16px 16px 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+
+  .ant-form-item {
+    margin-bottom: 16px;
+  }
 }

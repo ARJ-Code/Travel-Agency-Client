@@ -8,7 +8,7 @@ export interface Reserve {
   paymentId: string;
   package: Package;
   userIdentities: UserIdentity[];
-  cant: number;
+  quantity: number;
   offers: Offer[];
 }
 
@@ -22,7 +22,7 @@ export interface PaymentOnline extends Payment {
   creditCard: string;
 }
 
-export interface PaymentTicket extends Payment {}
+export type PaymentTicket = Payment;
 
 export interface ReserveOnline extends Reserve {
   creditCard: string;
@@ -46,4 +46,4 @@ export interface ReserveOnlineForm extends ReserveFormType {
   creditCard: string;
 }
 
-export interface ReserveTicketForm extends ReserveFormType {}
+export type ReserveTicketForm = ReserveFormType;

@@ -16,7 +16,7 @@ export const endDate = (v: Package) => {
 };
 
 export const getPackagePrice = (x: Package) => {
-  var sum: number = 0;
+  let sum: number = 0;
   x.hotelOffers.forEach((offer) => {
     sum += offer.price;
   });
@@ -31,13 +31,18 @@ export const getPackagePrice = (x: Package) => {
   return sum - (x.discount / 100) * sum;
 };
 
+// $filter of the packages whose offers all still have places
+export const availablePackageFilter = ["hotelOffers", "excursionOffers", "flightOffers"]
+  .map((offers) => `${offers}/all(o: o/availability sub o/reserved gt 0)`)
+  .join(" and ");
+
 export const getPackageAvailability = (x: Package) => {
   const minHotel =
     x.hotelOffers.length === 0
       ? Number.MAX_SAFE_INTEGER
       : Math.min(
           ...x.hotelOffers.map(
-            (e) => e.availability - e.reserves.reduce((a, b) => a + b.cant, 0)
+            (e) => e.availability - e.reserved
           )
         );
 
@@ -46,7 +51,7 @@ export const getPackageAvailability = (x: Package) => {
       ? Number.MAX_SAFE_INTEGER
       : Math.min(
           ...x.flightOffers.map(
-            (e) => e.availability - e.reserves.reduce((a, b) => a + b.cant, 0)
+            (e) => e.availability - e.reserved
           )
         );
 
@@ -55,7 +60,7 @@ export const getPackageAvailability = (x: Package) => {
       ? Number.MAX_SAFE_INTEGER
       : Math.min(
           ...x.excursionOffers.map(
-            (e) => e.availability - e.reserves.reduce((a, b) => a + b.cant, 0)
+            (e) => e.availability - e.reserved
           )
         );
 

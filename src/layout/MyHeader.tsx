@@ -1,47 +1,37 @@
-import { LoginOutlined, LogoutOutlined } from "@ant-design/icons";
+import { MenuOutlined } from "@ant-design/icons";
 import { FC, useContext } from "react";
-import { UserContext } from "../context/UserProvider";
-import { Image } from "antd";
-import logo from "../assets/logo.jpg";
-import { useNavigate } from "react-router-dom";
+import { Button, Typography } from "antd";
+import { UserContext } from "../context/UserContext";
+import { panelOf } from "../common/roles";
+import UserMenu from "./UserMenu";
+import ThemeToggle from "./ThemeToggle";
 
 interface MyHeaderProps {
-  showSidebar: boolean;
-  setShowSidebar: (value: boolean) => void;
+  isMobile: boolean;
+  openMenu: () => void;
 }
 
-const MyHeader: FC<MyHeaderProps> = ({ showSidebar, setShowSidebar }) => {
-  const { user, logout } = useContext(UserContext);
-  const navigate = useNavigate();
+// the bar of the agency and admin panels
+const MyHeader: FC<MyHeaderProps> = ({ isMobile, openMenu }) => {
+  const { user } = useContext(UserContext);
+  const panel = panelOf(user?.role);
 
   return (
     <div className="layout-header-content">
-      {!showSidebar ? (
-        <div className="m-1" onClick={() => setShowSidebar(!showSidebar)}>
-          <Image
-            className="layout-logo logo"
-            width={50}
-            height={50}
-            src={logo}
-            preview={false}
+      <div className="panel-header-title">
+        {isMobile && (
+          <Button
+            type="text"
+            aria-label="Open menu"
+            icon={<MenuOutlined />}
+            onClick={openMenu}
           />
-        </div>
-      ) : (
-        <div />
-      )}
-      <div
-        className="layout-header-effect mr-20"
-        onClick={user ? logout : () => navigate("/auth/login")}
-      >
-        {user ? (
-          <>
-            logout <LogoutOutlined />
-          </>
-        ) : (
-          <>
-            login <LoginOutlined />
-          </>
         )}
+        <Typography.Text strong>{panel?.name}</Typography.Text>
+      </div>
+      <div className="site-header-end">
+        <ThemeToggle />
+        <UserMenu compact={isMobile} />
       </div>
     </div>
   );

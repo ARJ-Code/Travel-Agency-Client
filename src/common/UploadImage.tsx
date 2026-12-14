@@ -39,10 +39,13 @@ const UploadImage: FC<{
         }
         if (info.file.status === "done") {
           message.success(`${info.file.name} file uploaded successfully`);
-          setImage(info.file.response.value);
+          // 201 with the image itself
+          setImage(info.file.response);
         }
         if (info.file.status === "error") {
-          message.error(`${info.file.response.message}`);
+          // ProblemDetails
+          const problem = info.file.response;
+          message.error(problem?.detail ?? problem?.title ?? "Upload failed");
           setFileList([info.file]);
         }
       } catch {

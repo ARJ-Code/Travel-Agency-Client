@@ -1,16 +1,29 @@
 import { FC, useEffect, useState } from "react";
-import {
-  ExcursionFormType,
-  Hotel,
-  TouristActivity,
-  TouristPlace,
-} from "../../../types/services";
-import { Form, Input, Modal, Select, Typography, message } from "antd";
-import Title from "antd/es/typography/Title";
+import { Form, Input, message } from "antd";
+import { ExcursionFormType } from "../../../types/services";
 import { hotel, touristActivity, touristPlace } from "../../../api/services";
-import { buildMessage } from "../../../common/functions";
 import { Image } from "../../../types/api";
 import UploadImage from "../../../common/UploadImage";
+import RemoteSelect from "../../../common/RemoteSelect";
+import { odataOptions } from "../../../common/odataOptions";
+import FormModal from "../../../common/FormModal";
+import { EntityFormProps } from "../../../common/CrudPage";
+
+// catalogs searched in the server while typing
+const placeOptions = odataOptions(touristPlace().get, {
+  select: ["id", "name"],
+  label: (x) => x.name,
+});
+
+const activityOptions = odataOptions(touristActivity().get, {
+  select: ["id", "name"],
+  label: (x) => x.name,
+});
+
+const hotelOptions = odataOptions(hotel().get, {
+  select: ["id", "name"],
+  label: (x) => x.name,
+});
 
 export interface ExcursionFormData {
   name: string;
@@ -19,164 +32,95 @@ export interface ExcursionFormData {
   hotels: string[];
   image: Image;
 }
-export interface ExcursionFormProps {
-  onOk: (form: ExcursionFormType) => void;
-  onCancel: () => void;
-  values?: ExcursionFormData;
-  open: boolean;
-}
+
+export type ExcursionFormProps = EntityFormProps<
+  ExcursionFormType,
+  ExcursionFormData
+>;
 
 const ExcursionForm: FC<ExcursionFormProps> = ({
+  onOk,
   onCancel,
   values,
   open,
-  onOk,
 }) => {
   const [form] = Form.useForm<ExcursionFormData>();
-
-  const [places, setPlaces] = useState<TouristPlace[]>([]);
-  const [activities, setActivities] = useState<TouristActivity[]>([]);
-  const [hotels, setHotels] = useState<Hotel[]>([]);
-
   const [image, setImage] = useState<Image>();
 
-  const load = async () => {
-    const responsePlaces = await touristPlace().get({ select: ["id", "name"] });
-    const responseActivities = await touristActivity().get({
-      select: ["id", "name"],
-    });
-    const responseHotels = await hotel().get({
-      select: ["id", "name"],
-    });
-
-    if (responsePlaces.ok && responseActivities.ok && responseActivities.ok) {
-      setPlaces(responsePlaces.value!);
-      setActivities(responseActivities.value!);
-      setHotels(responseHotels.value!);
-    } else {
-      message.error(
-        buildMessage([responseActivities, responseHotels, responsePlaces])
-      );
-    }
-  };
-
   useEffect(() => {
-    load();
-  }, []);
-
-  useEffect(() => {
-    if (open) form.resetFields();
-    if (values) {
-      form.setFieldsValue({ ...values });
-      setImage(values.image);
-    } else setImage(undefined);
+    if (!open) return;
+    form.resetFields();
+    if (values) form.setFieldsValue(values);
+    setImage(values?.image);
   }, [open, form, values]);
 
   return (
-    <Modal
+    <FormModal
       open={open}
-      title={
-        <Typography>
-          <Title level={3}>Excursion</Title>
-        </Typography>
-      }
-      onOk={form.submit}
+      title={values ? "Edit excursion" : "New excursion"}
+      form={form}
       onCancel={onCancel}
+      okText={values ? "Save changes" : "Create excursion"}
+      onFinish={async (values) => {
+        if (!image) {
+          message.error("Upload an image of the excursion");
+          return;
+        }
+        return onOk({
+          name: values.name,
+          places: values.places,
+          activities: values.activities,
+          hotels: values.hotels ?? [],
+          imageId: image.id,
+        });
+      }}
     >
-      <Form
-        layout="vertical"
-        style={{ marginTop: "20px" }}
-        form={form}
-        onFinish={(values: ExcursionFormData) => {
-          if (image) {
-            onOk({
-              name: values.name,
-              places: values.places,
-              activities: values.activities,
-              hotels: values.hotels ?? [],
-              imageId: image?.id,
-            });
-          } else message.error("You must upload an image");
-        }}
+      <Form.Item
+        name="name"
+        label="Name"
+        className="span-2"
+        rules={[{ required: true, message: "Introduce the name" }]}
       >
-        <Form.Item
-          name="name"
-          label="Name"
-          rules={[{ required: true, message: "Introduce the name" }]}
-        >
-          <Input placeholder="Introduce the name" />
-        </Form.Item>
-
-        <Form.Item label="Hotels" name="hotels">
-          <Select
-            mode="multiple"
-            showSearch
-            allowClear
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={hotels.map((x) => ({
-              value: x.id,
-              label: x.name,
-              key: x.id,
-            }))}
-            placeholder="Select the hotels"
-          />
-        </Form.Item>
-
-        <Form.Item
-          name="places"
-          label="Places"
-          rules={[{ required: true, message: "Select the places" }]}
-        >
-          <Select
-            mode="multiple"
-            allowClear
-            showSearch
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={places.map((x) => ({
-              value: x.id,
-              label: x.name,
-              key: x.id,
-            }))}
-            placeholder="Select the places"
-          />
-        </Form.Item>
-
-        <Form.Item
-          name="activities"
-          label="Activities"
-          rules={[{ required: true, message: "Select the activities" }]}
-        >
-          <Select
-            mode="multiple"
-            allowClear
-            showSearch
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={activities.map((x) => ({
-              value: x.id,
-              label: x.name,
-              key: x.id,
-            }))}
-            placeholder="Select the activities"
-          />
-        </Form.Item>
-        <UploadImage image={image} setImage={setImage} />
-      </Form>
-    </Modal>
+        <Input placeholder="Old Havana tour" />
+      </Form.Item>
+      <Form.Item
+        name="places"
+        label="Places"
+        className="span-2"
+        rules={[{ required: true, message: "Select the places" }]}
+      >
+        <RemoteSelect
+          fetchOptions={placeOptions}
+          mode="multiple"
+          allowClear
+          placeholder="Search places by name"
+        />
+      </Form.Item>
+      <Form.Item
+        name="activities"
+        label="Activities"
+        className="span-2"
+        rules={[{ required: true, message: "Select the activities" }]}
+      >
+        <RemoteSelect
+          fetchOptions={activityOptions}
+          mode="multiple"
+          allowClear
+          placeholder="Search activities by name"
+        />
+      </Form.Item>
+      <Form.Item name="hotels" label="Hotels" className="span-2">
+        <RemoteSelect
+          fetchOptions={hotelOptions}
+          mode="multiple"
+          allowClear
+          placeholder="Optional, search hotels by name"
+        />
+      </Form.Item>
+      <Form.Item label="Image" required className="span-2">
+        <UploadImage setImage={setImage} image={image} />
+      </Form.Item>
+    </FormModal>
   );
 };
 

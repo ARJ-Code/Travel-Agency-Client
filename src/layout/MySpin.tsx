@@ -29,7 +29,7 @@ const MySpin: FC<{ loading: boolean; initial?: boolean }> = ({
                   </Title>
                 </Typography>
               </div>
-              <Spin className="center-content mt-5" tip="aaaaa" size="large" />
+              <Spin className="center-content mt-5" size="large" />
             </div>
           </div>
         ) : (

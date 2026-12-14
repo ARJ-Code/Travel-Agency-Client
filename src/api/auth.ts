@@ -27,7 +27,7 @@ export const authService = () => {
   const registerTourist = (data: TouristRegisterForm) =>
     method<TouristRegisterForm>(data, "register/tourist");
   const renew = () =>
-    apiWithToken<{}, User>("auth/renew", {}, HttpMethods.POST);
+    apiWithToken<unknown, User>("auth/renew", {}, HttpMethods.POST);
 
   return { login, registerAgency, registerTourist, renew };
 };

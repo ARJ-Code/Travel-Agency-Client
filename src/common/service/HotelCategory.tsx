@@ -8,7 +8,7 @@ export const HotelCategoryComp: FC<{
   styles?: CSSProperties;
 }> = ({ x, styles }) => {
   const renderStars = (n: number) => {
-    let stars = [];
+    const stars = [];
     for (let i = 0; i < n; i++) {
       stars.push(i);
     }

@@ -1,4 +1,4 @@
-import { Filter } from "odata-query";
+import { Filter } from "../../types/odata";
 import { FilterItem } from "../FilterSearch";
 
 export const anyOfferPackage: FilterItem = {

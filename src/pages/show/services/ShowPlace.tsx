@@ -1,7 +1,8 @@
-import { Avatar, Badge, Card, Col, Image, Modal, Row, Typography } from "antd";
 import { FC } from "react";
+import { EnvironmentOutlined, FileTextOutlined } from "@ant-design/icons";
 import { TouristPlace } from "../../../types/services";
-import Title from "antd/es/typography/Title";
+import { DetailModal, DetailSection, MiniEntity } from "../../../common/Showcase";
+import { placeAddress } from "../../../common/format";
 
 export interface ShowPlaceProps {
   open: boolean;
@@ -15,63 +16,32 @@ export interface ShowMiniPlaceProps {
 }
 
 export const ShowMiniPlace: FC<ShowMiniPlaceProps> = ({ place, ribbon }) => (
-  <Badge.Ribbon text={ribbon ?? "Place"}>
-    <Card hoverable>
-      <Card.Meta
-        className="show-card"
-        avatar={<Avatar size={50} src={place.image.url} />}
-        title={place.name}
-        description={place.description}
-      />
-    </Card>
-  </Badge.Ribbon>
+  <MiniEntity
+    kind={ribbon ?? "Place"}
+    title={place.name}
+    subtitle={place.description}
+    image={place.image.url}
+  />
 );
 
-const ShowPlace: FC<ShowPlaceProps> = ({ open, onOk, place }) => {
-  return (
-    <Modal
-      width={800}
-      title={
-        <Typography>
-          <Title level={2}>{place.name}</Title>
-        </Typography>
-      }
-      open={open}
-      onOk={onOk}
-      onCancel={onOk}
-      cancelButtonProps={{ style: { display: "none" } }}
-      okText="Cerrar"
-    >
-      <Row className="m-5">
-        <Col span={24}>
-          <Card className="center-content" hoverable>
-            <Image
-              src={place.image.url}
-              className="show-image"
-              preview={false}
-            />
-          </Card>
-        </Col>
-      </Row>
-      <Row className="m-5">
-        <Col span={24}>
-          <Card hoverable>
-            <Card.Meta title="Description" description={place.description} />
-          </Card>
-        </Col>
-      </Row>
-      <Row className="m-5">
-        <Col span={24}>
-          <Card hoverable>
-            <Card.Meta
-              title="Address"
-              description={`${place.address}, ${place.city.name}, ${place.city.country}`}
-            />
-          </Card>
-        </Col>
-      </Row>
-    </Modal>
-  );
-};
+
+const ShowPlace: FC<ShowPlaceProps> = ({ open, onOk, place }) => (
+  <DetailModal
+    open={open}
+    onClose={onOk}
+    kind="Place"
+    title={place.name}
+    image={place.image.url}
+  >
+    <DetailSection title="About" icon={<FileTextOutlined />}>
+      {place.description}
+    </DetailSection>
+    {place.city && (
+      <DetailSection title="Address" icon={<EnvironmentOutlined />}>
+        {placeAddress(place)}
+      </DetailSection>
+    )}
+  </DetailModal>
+);
 
 export default ShowPlace;

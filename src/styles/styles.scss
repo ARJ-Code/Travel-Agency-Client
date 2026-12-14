@@ -1,9 +1,10 @@
-@import "./base/base";
+@use "./base/base";
 
-@import "./pages/auth";
-@import "./pages/layout";
-@import "./pages/offer";
-@import "./pages/home";
-@import "./pages/app";
-@import "./pages/show";
-@import "./pages/table";
+@use "./pages/auth";
+@use "./pages/layout";
+@use "./pages/offer";
+@use "./pages/home";
+@use "./pages/app";
+@use "./pages/show";
+@use "./pages/detail";
+@use "./pages/table";

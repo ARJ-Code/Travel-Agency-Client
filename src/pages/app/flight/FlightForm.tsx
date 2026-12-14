@@ -1,23 +1,21 @@
 import { FC, useEffect, useState } from "react";
-import { FlightFormType, City } from "../../../types/services";
-import {
-  Form,
-  Input,
-  Modal,
-  Typography,
-  message,
-  Select,
-  Row,
-  Col,
-  InputNumber,
-} from "antd";
-import Title from "antd/es/typography/Title";
-import { city } from "../../../api/services";
-import { ApiResponse } from "../../../types/api";
+import { Col, Form, Input, InputNumber, Row, message } from "antd";
 import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
+import { FlightFormType } from "../../../types/services";
+import { city } from "../../../api/services";
+import RemoteSelect from "../../../common/RemoteSelect";
+import { odataOptions } from "../../../common/odataOptions";
+import FormModal from "../../../common/FormModal";
+import { EntityFormProps } from "../../../common/CrudPage";
 
 dayjs.extend(duration);
+
+// catalog searched in the server while typing
+const cityOptions = odataOptions(city().get, {
+  select: ["id", "name", "country"],
+  label: (x) => `${x.name}, ${x.country}`,
+});
 
 export interface FlightFormData {
   company: string;
@@ -26,177 +24,104 @@ export interface FlightFormData {
   destinationId: string;
 }
 
-export interface FlightFormProps {
-  onOk: (form: FlightFormType) => void;
-  onCancel: () => void;
-  values?: FlightFormData;
-  open: boolean;
-}
+export type FlightFormProps = EntityFormProps<FlightFormType, FlightFormData>;
 
 const FlightForm: FC<FlightFormProps> = ({ onOk, onCancel, values, open }) => {
-  const [cities, setCities] = useState<City[]>([]);
-
   const [form] = Form.useForm<FlightFormData>();
-
   const [hours, setHours] = useState<number>(0);
   const [minutes, setMinutes] = useState<number>(0);
 
   useEffect(() => {
-    if (open) form.resetFields();
-    if (values) {
-      form.setFieldsValue({ ...values });
-      const duration = dayjs.duration(values.duration);
-      setHours(duration.hours());
-      setMinutes(duration.minutes());
-    } else {
-      setHours(0);
-      setMinutes(0);
-    }
+    if (!open) return;
+    form.resetFields();
+    if (values) form.setFieldsValue(values);
+    const duration = dayjs.duration(values?.duration ?? 0);
+    setHours(duration.hours());
+    setMinutes(duration.minutes());
   }, [open, form, values]);
 
-  const load = async () => {
-    const responsePlace = await city().get({
-      select: ["id", "name", "country"],
-    });
-
-    if (responsePlace.ok) {
-      setCities(responsePlace.value!);
-    } else {
-      let msg = "";
-
-      const aux = (response: ApiResponse<any>) => {
-        if (!responsePlace.ok) {
-          if (msg.length === 0) msg = response.message;
-          else msg = `${message}, ${response.message}`;
-        }
-      };
-
-      aux(responsePlace);
-
-      message.error(msg);
-    }
-  };
-
-  useEffect(() => {
-    load();
-  }, []);
-
   return (
-    <Modal
+    <FormModal
       open={open}
-      title={
-        <Typography>
-          <Title level={3}>Flight</Title>
-        </Typography>
-      }
-      onOk={form.submit}
+      title={values ? "Edit flight" : "New flight"}
+      form={form}
       onCancel={onCancel}
+      okText={values ? "Save changes" : "Create flight"}
+      onFinish={async (values) => {
+        const duration = dayjs.duration({ hours, minutes });
+
+        if (duration.asMilliseconds() === 0) {
+          message.error("You must introduce a duration");
+          return;
+        }
+
+        if (values.originId === values.destinationId) {
+          message.error("Origin and destination must be different");
+          return;
+        }
+
+        return onOk({
+          company: values.company,
+          originId: values.originId,
+          destinationId: values.destinationId,
+          duration: duration.asMilliseconds(),
+        });
+      }}
     >
-      <Form
-        layout="vertical"
-        style={{ marginTop: "20px" }}
-        form={form}
-        onFinish={(values: FlightFormData) => {
-          const duration = dayjs.duration({ hours: hours, minutes: minutes });
-
-          if (duration.asMilliseconds() === 0) {
-            message.error("You must introduce a duration");
-            return;
-          }
-
-          if (values.originId === values.destinationId) {
-            message.error("Origin and destination must be different");
-            return;
-          }
-          
-          onOk({
-            company: values.company,
-            originId: values.originId,
-            destinationId: values.destinationId,
-            duration: duration.asMilliseconds(),
-          });
-        }}
+      <Form.Item
+        name="company"
+        label="Company"
+        rules={[{ required: true, message: "Introduce the company" }]}
       >
-        <Form.Item
-          name="company"
-          label="Company"
-          rules={[{ required: true, message: "Introduce the company" }]}
-        >
-          <Input placeholder="Introduce the company" />
-        </Form.Item>
-
-        <Form.Item name="duration" label="Duration">
-          <Row gutter={8}>
-            <Col>
-              <InputNumber
-                value={hours}
-                min={0}
-                max={23}
-                placeholder="Hours"
-                onChange={(v) => setHours(v ?? 0)}
-              />{" "}
-              Hours
-            </Col>
-            <Col>
-              <InputNumber
-                value={minutes}
-                min={0}
-                max={59}
-                placeholder="Minutes"
-                onChange={(v) => setMinutes(v ?? 0)}
-              />{" "}
-              Minutes
-            </Col>
-          </Row>
-        </Form.Item>
-
-        <Form.Item
-          name="originId"
-          label="Origin"
-          rules={[{ required: true, message: "Select the origin" }]}
-        >
-          <Select
-            allowClear
-            showSearch
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={cities.map((x) => ({
-              value: x.id,
-              label: `${x.name}, ${x.country}`,
-              key: x.id,
-            }))}
-            placeholder="Select the origin"
-          />
-        </Form.Item>
-
-        <Form.Item
-          name="destinationId"
-          label="Destination"
-          rules={[{ required: true, message: "Select the destination" }]}
-        >
-          <Select
-            allowClear
-            showSearch
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={cities.map((x) => ({
-              value: x.id,
-              label: `${x.name}, ${x.country}`,
-              key: x.id,
-            }))}
-            placeholder="Select the destination"
-          />
-        </Form.Item>
-      </Form>
-    </Modal>
+        <Input placeholder="Cubana de Aviación" />
+      </Form.Item>
+      <Form.Item name="duration" label="Duration" required>
+        <Row gutter={8}>
+          <Col>
+            <InputNumber
+              value={hours}
+              min={0}
+              max={23}
+              placeholder="Hours"
+              onChange={(v) => setHours(v ?? 0)}
+            />{" "}
+            Hours
+          </Col>
+          <Col>
+            <InputNumber
+              value={minutes}
+              min={0}
+              max={59}
+              placeholder="Minutes"
+              onChange={(v) => setMinutes(v ?? 0)}
+            />{" "}
+            Minutes
+          </Col>
+        </Row>
+      </Form.Item>
+      <Form.Item
+        name="originId"
+        label="Origin"
+        rules={[{ required: true, message: "Select the origin" }]}
+      >
+        <RemoteSelect
+          fetchOptions={cityOptions}
+          allowClear
+          placeholder="Search a city"
+        />
+      </Form.Item>
+      <Form.Item
+        name="destinationId"
+        label="Destination"
+        rules={[{ required: true, message: "Select the destination" }]}
+      >
+        <RemoteSelect
+          fetchOptions={cityOptions}
+          allowClear
+          placeholder="Search a city"
+        />
+      </Form.Item>
+    </FormModal>
   );
 };
 

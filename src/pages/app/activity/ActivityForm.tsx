@@ -1,9 +1,10 @@
 import { FC, useEffect, useState } from "react";
+import { Form, Input, message } from "antd";
 import { TouristActivityFormType } from "../../../types/services";
-import { Form, Input, Modal, Typography, message } from "antd";
-import Title from "antd/es/typography/Title";
 import { Image } from "../../../types/api";
 import UploadImage from "../../../common/UploadImage";
+import FormModal from "../../../common/FormModal";
+import { EntityFormProps } from "../../../common/CrudPage";
 
 export interface TouristActivityFormData {
   name: string;
@@ -11,12 +12,10 @@ export interface TouristActivityFormData {
   image: Image;
 }
 
-export interface TouristActivityFormProps {
-  onOk: (form: TouristActivityFormType) => void;
-  onCancel: () => void;
-  values?: TouristActivityFormData;
-  open: boolean;
-}
+export type TouristActivityFormProps = EntityFormProps<
+  TouristActivityFormType,
+  TouristActivityFormData
+>;
 
 const TouristActivityForm: FC<TouristActivityFormProps> = ({
   onOk,
@@ -25,64 +24,56 @@ const TouristActivityForm: FC<TouristActivityFormProps> = ({
   open,
 }) => {
   const [form] = Form.useForm<TouristActivityFormData>();
-
-  useEffect(() => {
-    if (open) form.resetFields();
-    if (values) {
-      form.setFieldsValue({ ...values });
-      setImage(values.image);
-    } else {
-      setImage(undefined);
-    }
-  }, [open, form, values]);
   const [image, setImage] = useState<Image>();
 
+  useEffect(() => {
+    if (!open) return;
+    form.resetFields();
+    if (values) form.setFieldsValue(values);
+    setImage(values?.image);
+  }, [open, form, values]);
+
   return (
-    <Modal
+    <FormModal
       open={open}
-      title={
-        <Typography>
-          <Title level={3}>Tourist Activity</Title>
-        </Typography>
-      }
-      onOk={form.submit}
+      title={values ? "Edit tourist activity" : "New tourist activity"}
+      form={form}
       onCancel={onCancel}
+      okText={values ? "Save changes" : "Create tourist activity"}
+      onFinish={async (values) => {
+        if (!image) {
+          message.error("Upload an image of the activity");
+          return;
+        }
+        return onOk({
+          name: values.name,
+          description: values.description,
+          imageId: image.id,
+        });
+      }}
     >
-      <Form
-        layout="vertical"
-        style={{ marginTop: "20px" }}
-        form={form}
-        onFinish={(values: TouristActivityFormData) => {
-          if (image)
-            onOk({
-              name: values.name,
-              description: values.description,
-              imageId: image.id,
-            });
-          else {
-            message.error("You must upload an image");
-          }
-        }}
+      <Form.Item
+        name="name"
+        label="Name"
+        rules={[{ required: true, message: "Introduce the name" }]}
       >
-        <Form.Item
-          name="name"
-          label="Name"
-          rules={[{ required: true, message: "Introduce the name" }]}
-        >
-          <Input placeholder="Introduce the name" />
-        </Form.Item>
-
-        <Form.Item
-          name="description"
-          label="Description"
-          rules={[{ required: true, message: "Select the description" }]}
-        >
-          <Input.TextArea placeholder="Introduce the description" />
-        </Form.Item>
-
+        <Input placeholder="Snorkeling" />
+      </Form.Item>
+      <Form.Item
+        name="description"
+        label="Description"
+        className="span-2"
+        rules={[{ required: true, message: "Introduce the description" }]}
+      >
+        <Input.TextArea
+          rows={3}
+          placeholder="What the activity is about, its duration, what to bring..."
+        />
+      </Form.Item>
+      <Form.Item label="Image" required className="span-2">
         <UploadImage setImage={setImage} image={image} />
-      </Form>
-    </Modal>
+      </Form.Item>
+    </FormModal>
   );
 };
 

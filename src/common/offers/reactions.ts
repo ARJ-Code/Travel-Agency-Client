@@ -13,7 +13,7 @@ export const reactionLogic = async (
     if (user?.role !== "Tourist")
       return message.error("Only tourists can react to offers");
   
-    const touristId = user?.id!;
+    const touristId = user.id;
   
     const reactionV = offer.reactions?.find((x) => x.touristId === touristId);
     let changed = false;
@@ -28,14 +28,10 @@ export const reactionLogic = async (
     }
   
     if (!reactionV) {
-      const result = await create({
-        offerId: offer.id,
-        reactionState,
-        touristId,
-      });
+      const result = await create({ offerId: offer.id, reactionState });
       if (result.ok) {
         offer.reactions.push({
-          id: (result.value as any).id,
+          id: (result.value as { id: string }).id,
           reactionState,
           touristId,
           offerId: offer.id,
@@ -45,10 +41,7 @@ export const reactionLogic = async (
     }
   
     if (reactionV && reactionV.reactionState !== reactionState) {
-      const result = await edit(
-        { reactionState, touristId, offerId: offer.id },
-        reactionV.id
-      );
+      const result = await edit({ reactionState, offerId: offer.id }, reactionV.id);
       if (result.ok) {
         offer.reactions = offer.reactions?.map((x) =>
           x.id === reactionV.id ? { ...x, reactionState } : x
@@ -66,7 +59,7 @@ export const reactionLogic = async (
     reactionState: ReactionState
   ) => {
     if (user?.role !== "Tourist") return false;
-    const touristId = user?.id!;
+    const touristId = user.id;
   
     const reaction = offer.reactions?.find((x) => x.touristId === touristId);
   

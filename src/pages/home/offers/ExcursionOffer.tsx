@@ -1,185 +1,105 @@
-import { Col, Row, Tooltip, message } from "antd";
+import { Col, Row } from "antd";
 import ShowEntities from "../../../common/ShowEntities";
-import { useEffect, useState } from "react";
+import CardAction from "../../../common/CardAction";
+import { useState } from "react";
 import { ExcursionOfferType, ReactionState } from "../../../types/offers";
 import SlideCard from "../../../common/SlideCard";
 import ShowExcursion, {
   ShowMiniExcursion,
 } from "../../show/services/ShowExcursion";
-import { EyeOutlined, LikeFilled, DislikeFilled } from "@ant-design/icons";
+import { DislikeFilled, EyeOutlined, LikeFilled, TagFilled } from "@ant-design/icons";
 import { excursionOffer } from "../../../api/offers";
 import ShowExcursionOffer from "../../show/offers/ShowExcursionOffer";
 import { Excursion } from "../../../types/services";
-import { useSearchParams } from "react-router-dom";
-import { Filter } from "odata-query";
 import { excursion } from "../../../api/services";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
-import { UserContext } from "../../../context/UserProvider";
+import { UserContext } from "../../../context/UserContext";
 import { useContext } from "react";
-import { isGuid } from "../../../common/functions";
+import { selectedReaction } from "../../../common/offers/reactions";
 import {
-  reactionLogic,
-  selectedReaction,
-} from "../../../common/offers/reactions";
-import LocalOfferIcon from "@mui/icons-material/LocalOffer";
-import dayjs from "dayjs";
-import { offerAvailability } from "../../../common/offers/functions";
+  availableOfferFilter,
+  offerAvailability,
+} from "../../../common/offers/functions";
 import OfferFooterImage from "../../../common/OfferFooterImage";
 import ReserveOnline from "../../../common/ReserveOnline";
+import {
+  idParamFilter,
+  searchParamsFilters,
+  useCatalog,
+  useReactions,
+} from "../../../common/catalog";
+import { odataOptions } from "../../../common/odataOptions";
+
+const excursionOptions = odataOptions(excursion().get, {
+  select: ["id", "name"],
+  label: (x) => x.name,
+});
 
 const ExcursionOffer = () => {
   const { get } = excursionOffer();
-  const { get: getExcursion } = excursion();
 
-  const [searchParams] = useSearchParams();
   const { user } = useContext(UserContext);
-
-  const [loading, setLoading] = useState<boolean>(false);
   const [selected, setSelected] = useState<ExcursionOfferType>();
   const [selectedExcursion, setSelectedExcursion] = useState<Excursion>();
-  const [data, setData] = useState<ExcursionOfferType[]>([]);
 
-  const [excursions, setExcursions] = useState<Excursion[]>([]);
-
-  const buildFilter = (): Filter => {
-    const f: Filter[] = [];
-
-    const excursion = searchParams.get("excursion");
-    if (excursion && isGuid(excursion)) {
-      f.push({ excursion: { id: { eq: { type: "guid", value: excursion } } } });
-    }
-
-    const search = searchParams.get("search");
-    if (search) f.push({ name: { contains: search } });
-
-    const start = searchParams.get("start");
-    const end = searchParams.get("end");
-
-    if (start && end) {
-      const a = parseInt(start);
-      const b = parseInt(end);
-      if (dayjs(a).isValid() && dayjs(b).isValid())
-        f.push({
-          and: [{ startDate: { ge: a } }, { endDate: { le: b } }],
-        });
-    }
-
-    const minPrice = searchParams.get("minPrice");
-    const maxPrice = searchParams.get("maxPrice");
-
-    if (minPrice && maxPrice) {
-      const a = parseInt(minPrice);
-      const b = parseInt(maxPrice);
-      if (a > 0 && b > 0)
-        f.push({
-          and: [{ price: { ge: a } }, { price: { le: b } }],
-        });
-    }
-
-    return { and: f };
-  };
-
-  const reactionFunc = (
-    offer: ExcursionOfferType,
-    reactionState: ReactionState
-  ) => {
-    reactionLogic(
-      offer,
-      (offer) =>
-        setData(
-          data.map((x) =>
-            x.id === offer.id ? (offer as ExcursionOfferType) : x
-          )
-        ),
-      user,
-      reactionState
-    );
-  };
-
-  const load = async (filter: Filter) => {
-    setLoading(true);
-
-    const toDate = dayjs().toDate().valueOf();
-    const finalFilter = { and: [filter, { startDate: { ge: toDate } }] };
-
-    const result = await get({
-      select: [
-        "id",
-        "availability",
-        "name",
-        "description",
-        "startDate",
-        "endDate",
-        "price",
-      ],
-      expand: {
-        image: { select: ["id", "name", "url"] },
-        excursion: {
-          select: ["id", "name"],
-          expand: {
-            image: { select: ["id", "name", "url"] },
-            places: {
-              select: ["id", "name"],
-              expand: {
-                image: { select: ["id", "name", "url"] },
+  // the offers that have not started and still have places
+  const { data, setData, loading, setLoading, reload, pagination } =
+    useCatalog<ExcursionOfferType>((params, page) =>
+      get({
+        ...page,
+        select: [
+          "id",
+          "availability",
+          "reserved",
+          "name",
+          "description",
+          "startDate",
+          "endDate",
+          "price",
+        ],
+        expand: {
+          image: { select: ["id", "name", "url"] },
+          excursion: {
+            select: ["id", "name"],
+            expand: {
+              image: { select: ["id", "name", "url"] },
+              places: {
+                select: ["id", "name"],
+                expand: {
+                  image: { select: ["id", "name", "url"] },
+                },
               },
-            },
-            activities: {
-              select: ["id", "name"],
-              expand: {
-                image: { select: ["id", "name", "url"] },
+              activities: {
+                select: ["id", "name"],
+                expand: {
+                  image: { select: ["id", "name", "url"] },
+                },
               },
-            },
-            hotels: {
-              select: ["id", "name"],
-              expand: {
-                image: { select: ["id", "name", "url"] },
+              hotels: {
+                select: ["id", "name"],
+                expand: {
+                  image: { select: ["id", "name", "url"] },
+                },
               },
             },
           },
+          reactions: { select: ["reactionState", "touristId", "id"] },
+          facilities: { select: ["id", "name"] },
         },
-        reactions: { select: ["reactionState", "touristId", "id"] },
-        facilities: { select: ["id", "name"] },
-        reserves: { select: ["cant"] },
-      },
-      filter: finalFilter,
-    });
-
-    if (result.ok)
-      setData((result.value || []).filter((x) => offerAvailability(x) > 0));
-    else message.error(result.message);
-
-    setLoading(false);
-  };
-
-  const loadExcursion = async () => {
-    setLoading(true);
-
-    const result = await getExcursion({
-      select: ["id", "name"],
-    });
-
-    if (result.ok) setExcursions(result.value || []);
-    else message.error(result.message);
-
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    loadExcursion();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    load(buildFilter());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+        filter: {
+          and: [
+            ...idParamFilter(params, "excursion", "excursion"),
+            ...searchParamsFilters(params, { dates: true, price: true }),
+            { startDate: { ge: Date.now() } },
+            availableOfferFilter,
+          ],
+        },
+      })
+    );
+  const react = useReactions<ExcursionOfferType>(setData);
 
   const filterExcursion: FilterItem = {
-    options: excursions.map((x) => ({
-      label: x.name,
-      value: x.id,
-    })),
+    fetchOptions: excursionOptions,
     name: "Excursion",
     search: true,
     styles: { width: "200px" },
@@ -201,6 +121,7 @@ const ExcursionOffer = () => {
           <ShowEntities
             loading={loading}
             data={data}
+            pagination={pagination}
             content={(value: ExcursionOfferType) => {
               return (
                 <SlideCard
@@ -214,23 +135,13 @@ const ExcursionOffer = () => {
               );
             }}
             actions={(value: ExcursionOfferType) => [
-              <Tooltip title="Show Offer">
-                <EyeOutlined
-                  style={{ fontSize: "20px" }}
-                  onClick={() => setSelected(value)}
-                />
-              </Tooltip>,
-              <Tooltip title="Availability">
-                <Row gutter={2}>
-                  <Col>
-                    <LocalOfferIcon
-                      style={{ paddingTop: "3px" }}
-                      fontSize="small"
-                    />
-                  </Col>
-                  <Col>{offerAvailability(value)}</Col>
-                </Row>
-              </Tooltip>,
+              <CardAction
+                icon={<EyeOutlined />}
+                label="Details"
+                onClick={() => setSelected(value)}
+                primary
+              />,
+              <CardAction icon={<TagFilled />} label={`${offerAvailability(value)} left`} />,
               <>
                 <LikeFilled
                   style={
@@ -238,7 +149,7 @@ const ExcursionOffer = () => {
                       ? { color: "gold", fontSize: "20px" }
                       : { fontSize: "20px" }
                   }
-                  onClick={() => reactionFunc(value, ReactionState.Like)}
+                  onClick={() => react(value, ReactionState.Like)}
                 />{" "}
                 {
                   value.reactions?.filter(
@@ -253,7 +164,7 @@ const ExcursionOffer = () => {
                       ? { color: "gold", fontSize: "20px" }
                       : { fontSize: "20px" }
                   }
-                  onClick={() => reactionFunc(value, ReactionState.Dislike)}
+                  onClick={() => react(value, ReactionState.Dislike)}
                 />{" "}
                 {
                   value.reactions?.filter(
@@ -270,7 +181,7 @@ const ExcursionOffer = () => {
                 <OfferFooterImage
                   reserveBtn={
                     <ReserveOnline
-                      reload={() => load(buildFilter())}
+                      reload={() => reload()}
                       isSingleOffer={true}
                       loading={loading}
                       setLoading={setLoading}

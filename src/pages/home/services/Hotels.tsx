@@ -1,51 +1,40 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { hotel } from "../../../api/services";
 import { Hotel, HotelCategory, TouristPlace } from "../../../types/services";
-import { Col, Row, Tooltip, message } from "antd";
-import { EyeOutlined } from "@ant-design/icons";
+import { Col, Row } from "antd";
+import { EyeOutlined, TagFilled } from "@ant-design/icons";
 import ShowEntities from "../../../common/ShowEntities";
-import { buildMessage } from "../../../common/functions";
+import CardAction from "../../../common/CardAction";
 import ShowPlace, { ShowMiniPlace } from "../../show/services/ShowPlace";
 import ShowHotel from "../../show/services/ShowHotel";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { Filter } from "odata-query";
+import { useNavigate } from "react-router";
+import { Filter } from "../../../types/odata";
 import SlideCard from "../../../common/SlideCard";
 import { HotelCategoryComp } from "../../../common/service/HotelCategory";
-import LocalOfferIcon from "@mui/icons-material/LocalOffer";
+import { searchParamsFilters, useCatalog } from "../../../common/catalog";
+
+// ?category=<index of HotelCategory>
+const categoryFilter = (params: URLSearchParams): Filter[] => {
+  const category = params.get("category");
+  if (!category) return [];
+  const categoryValue = Number(category);
+  return Number.isInteger(categoryValue)
+    ? [{ category: HotelCategory[categoryValue] }]
+    : [];
+};
 
 const Hotels = () => {
   const { get } = hotel();
 
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const [data, setData] = useState<Hotel[]>([]);
   const [selected, setSelected] = useState<Hotel>();
   const [selectedPlace, setSelectedPlace] = useState<TouristPlace>();
 
-  const [loading, setLoading] = useState<boolean>(false);
-
-  const buildFilter = (): Filter => {
-    const f: Filter[] = [];
-
-    const search = searchParams.get("search");
-    if (search) f.push({ name: { contains: search } });
-
-    const category = searchParams.get("category");
-    if (category) {
-      const categoryValue = Number(category);
-      if (Number.isInteger(categoryValue)) {
-        f.push({ category: HotelCategory[categoryValue] });
-      }
-    }
-
-    return { and: f };
-  };
-
-  const load = async (filter: Filter) => {
-    setLoading(true);
-    const result = await get({
+  const { data, loading, pagination } = useCatalog<Hotel>((params, page) =>
+    get({
+      ...page,
       select: ["id", "name", "category"],
       expand: {
         image: {
@@ -61,20 +50,9 @@ const Hotels = () => {
           },
         },
       },
-      filter: { and: [filter] },
-    });
-
-    if (result.ok) {
-      setData(result.value!);
-    } else message.error(buildMessage([result]));
-
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    load(buildFilter());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+      filter: { and: [...searchParamsFilters(params), ...categoryFilter(params)] },
+    })
+  );
 
   const filterItem: FilterItem = {
     options: [
@@ -120,6 +98,7 @@ const Hotels = () => {
           <ShowEntities
             loading={loading}
             data={data}
+            pagination={pagination}
             content={(value: Hotel) => {
               const place = (
                 <div onClick={() => setSelectedPlace(value.touristPlace)}>
@@ -130,19 +109,17 @@ const Hotels = () => {
               return <SlideCard data={[place]} size="4" />;
             }}
             actions={(value: Hotel) => [
-              <Tooltip title="Show Hotel">
-                <EyeOutlined
-                  style={{ fontSize: "20px" }}
-                  onClick={() => setSelected(value)}
-                />
-              </Tooltip>,
-              <Tooltip title="Show Offers">
-                <LocalOfferIcon
-                  onClick={() => navigate(`/offer/hotel?hotel=${value.id}`)}
-                  style={{ paddingTop: "3px" }}
-                  fontSize="small"
-                />
-              </Tooltip>,
+              <CardAction
+                icon={<EyeOutlined />}
+                label="Details"
+                onClick={() => setSelected(value)}
+                primary
+              />,
+              <CardAction
+                icon={<TagFilled />}
+                label="See offers"
+                onClick={() => navigate(`/offer/hotel?hotel=${value.id}`)}
+              />,
             ]}
             convert={(value: Hotel) => ({
               title: value.name,

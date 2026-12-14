@@ -1,23 +1,29 @@
-import { Excursion, Facility, FacilityType } from "../../../../types/services";
 import { FC, useState, useEffect } from "react";
-import {
-  Form,
-  Input,
-  InputNumber,
-  DatePicker,
-  Modal,
-  Select,
-  Typography,
-  message,
-} from "antd";
+import { DatePicker, Form, Input, InputNumber, message } from "antd";
+import dayjs from "dayjs";
+import { FacilityType } from "../../../../types/services";
 import { excursion } from "../../../../api/services";
 import { Image } from "../../../../types/api";
-import Title from "antd/es/typography/Title";
 import UploadImage from "../../../../common/UploadImage";
-import dayjs from "dayjs";
 import { ExcursionOfferFormType } from "../../../../types/offers";
 import { facility } from "../../../../api/services";
-import { buildMessage } from "../../../../common/functions";
+import RemoteSelect from "../../../../common/RemoteSelect";
+import { odataOptions } from "../../../../common/odataOptions";
+import FormModal from "../../../../common/FormModal";
+import { EntityFormProps } from "../../../../common/CrudPage";
+import { dateFormat, disabledPast, endDateRule } from "../offerRules";
+
+// catalogs searched in the server while typing
+const excursionOptions = odataOptions(excursion().get, {
+  select: ["id", "name"],
+  label: (x) => x.name,
+});
+
+const excursionFacilityOptions = odataOptions(facility().get, {
+  select: ["id", "name"],
+  label: (x) => x.name,
+  filter: { type: FacilityType[FacilityType.Excursion] },
+});
 
 export interface ExcursionOfferFormData {
   name: string;
@@ -31,232 +37,160 @@ export interface ExcursionOfferFormData {
   image: Image;
 }
 
-export interface FlightOfferFormProps {
-  onOk: (form: ExcursionOfferFormType) => void;
-  onCancel: () => void;
-  values?: ExcursionOfferFormData;
-  open: boolean;
-}
+export type ExcursionOfferFormProps = EntityFormProps<
+  ExcursionOfferFormType,
+  ExcursionOfferFormData
+>;
 
-const FlightOfferForm: FC<FlightOfferFormProps> = ({
+const ExcursionOfferForm: FC<ExcursionOfferFormProps> = ({
   onOk,
   onCancel,
   values,
   open,
 }) => {
-  const [excursions, setExcursions] = useState<Excursion[]>([]);
-  const [excursionFacilities, setExcursionFacilities] = useState<Facility[]>(
-    []
-  );
   const [form] = Form.useForm<ExcursionOfferFormData>();
-
   const [image, setImage] = useState<Image>();
 
   useEffect(() => {
-    if (open) form.resetFields();
-    if (values) {
-      form.setFieldsValue({ ...values });
-      setImage(values.image);
-    } else {
-      form.setFieldsValue({ price: 0.01, availability: 1 });
-      setImage(undefined);
-    }
+    if (!open) return;
+    form.resetFields();
+    form.setFieldsValue(values ?? { price: 0.01, availability: 1 });
+    setImage(values?.image);
   }, [open, form, values]);
-
-  const dateFormat = "YYYY-MM-DD HH:mm";
-
-  const load = async () => {
-    const responseExcursion = await excursion().get({
-      select: ["id", "name"],
-    });
-
-    const responseExcursionFacilities = await facility().get({
-      select: ["id", "name"],
-      filter: { type: FacilityType[FacilityType.Excursion] },
-    });
-
-    if (responseExcursion.ok && responseExcursionFacilities.ok) {
-      setExcursions(responseExcursion.value!);
-      setExcursionFacilities(responseExcursionFacilities.value!);
-    } else {
-      message.error(
-        buildMessage([responseExcursion, responseExcursionFacilities])
-      );
-    }
-  };
-
-  const disabledDateStart = (current: dayjs.Dayjs) => {
-    return current && current < dayjs();
-  };
 
   const disableEndDate = (current: dayjs.Dayjs) => {
     const startDate = form.getFieldValue("startDate");
     return current && current < startDate;
   };
 
-  useEffect(() => {
-    load();
-  }, []);
-
   return (
-    <Modal
+    <FormModal
       open={open}
-      title={
-        <Typography>
-          <Title level={3}>Excursion Offer</Title>
-        </Typography>
-      }
-      onOk={form.submit}
+      title={values ? "Edit excursion offer" : "New excursion offer"}
+      form={form}
       onCancel={onCancel}
+      okText={values ? "Save changes" : "Create excursion offer"}
+      size="lg"
+      onFinish={async (values) => {
+        if (!image) {
+          message.error("Upload an image of the offer");
+          return;
+        }
+        return onOk({
+          name: values.name,
+          excursionId: values.excursionId,
+          availability: values.availability,
+          description: values.description,
+          price: values.price,
+          startDate: values.startDate.valueOf(),
+          endDate: values.endDate.valueOf(),
+          facilities: values.facilities ?? [],
+          imageId: image.id,
+        });
+      }}
     >
-      <Form
-        layout="vertical"
-        style={{ marginTop: "20px" }}
-        form={form}
-        onFinish={(values: ExcursionOfferFormData) => {
-          if (image)
-            onOk({
-              name: values.name,
-              excursionId: values.excursionId,
-              availability: values.availability,
-              description: values.description,
-              price: values.price,
-              startDate: values.startDate.valueOf(),
-              endDate: values.endDate.valueOf(),
-              facilities: values.facilities ?? [],
-              imageId: image.id,
-            });
-          else message.error("You must upload an image");
-        }}
+      <Form.Item
+        name="name"
+        label="Name"
+        rules={[{ required: true, message: "Introduce the name" }]}
       >
-        <Form.Item
-          name="name"
-          label="Name"
-          rules={[{ required: true, message: "Introduce the name" }]}
-        >
-          <Input placeholder="Introduce the name" />
-        </Form.Item>
+        <Input placeholder="Viñales day trip" />
+      </Form.Item>
 
-        <Form.Item
-          name="excursionId"
-          label="Excursion"
-          rules={[{ required: true, message: "Select the excursion" }]}
-        >
-          <Select
-            style={{ width: "100%" }}
-            showSearch
-            allowClear
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={excursions.map((x) => ({
-              value: x.id,
-              label: `${x.name}`,
-              key: x.id,
-            }))}
-            placeholder="Select the excursion"
-          />
-        </Form.Item>
+      <Form.Item
+        name="excursionId"
+        label="Excursion"
+        rules={[{ required: true, message: "Select the excursion" }]}
+      >
+        <RemoteSelect
+          fetchOptions={excursionOptions}
+          allowClear
+          placeholder="Search an excursion"
+        />
+      </Form.Item>
 
-        <Form.Item
-          name="availability"
-          label="Availability"
-          rules={[{ required: true, message: "Introduce the availability" }]}
-        >
-          <InputNumber
-            placeholder="Introduce the availability"
-            min={1}
-            max={999}
-            defaultValue={1}
-          />
-        </Form.Item>
+      <Form.Item
+        name="price"
+        label="Price"
+        rules={[{ required: true, message: "Introduce the price" }]}
+      >
+        <InputNumber<string>
+          min="0.01"
+          step="0.01"
+          stringMode
+          prefix="$"
+          placeholder="80.00"
+        />
+      </Form.Item>
 
-        <Form.Item
-          name="description"
-          label="Description"
-          rules={[{ required: true, message: "Introduce the description" }]}
-        >
-          <Input.TextArea placeholder="Introduce the description" />
-        </Form.Item>
+      <Form.Item
+        name="availability"
+        label="Availability"
+        rules={[{ required: true, message: "Introduce the availability" }]}
+      >
+        <InputNumber
+          placeholder="Places, 1 to 999"
+          min={1}
+          max={999}
+        />
+      </Form.Item>
 
-        <Form.Item
-          name="price"
-          label="Price"
-          rules={[{ required: true, message: "Introduce the price" }]}
-        >
-          <InputNumber<string>
-            style={{ width: 200 }}
-            defaultValue="0.01"
-            min="0.01"
-            step="0.01"
-            stringMode
-            placeholder="Introduce the price"
-          />
-        </Form.Item>
+      <Form.Item
+        name="startDate"
+        label="Start date"
+        rules={[{ required: true, message: "Introduce the start date" }]}
+      >
+        <DatePicker
+          showTime
+          placeholder="When it starts"
+          format={dateFormat}
+          disabledDate={disabledPast}
+        />
+      </Form.Item>
 
-        <Form.Item
-          name="startDate"
-          label="Initial Date"
-          rules={[
-            {
-              required: true,
-              message: "Introduce the initial date",
-            },
-          ]}
-        >
-          <DatePicker
-            showTime
-            placeholder="Introduce the initial date"
-            format={dateFormat}
-            disabledDate={disabledDateStart}
-          />
-        </Form.Item>
+      <Form.Item
+        name="endDate"
+        label="End date"
+        dependencies={["startDate"]}
+        rules={[
+          { required: true, message: "Introduce the end date" },
+          endDateRule,
+        ]}
+      >
+        <DatePicker
+          showTime
+          placeholder="When it ends"
+          format={dateFormat}
+          disabledDate={disableEndDate}
+        />
+      </Form.Item>
 
-        <Form.Item
-          name="endDate"
-          label="Final Date"
-          rules={[
-            {
-              required: true,
-              message: "Introduce the final date",
-            },
-          ]}
-        >
-          <DatePicker
-            showTime
-            placeholder="Introduce the final date"
-            format={dateFormat}
-            disabledDate={disableEndDate}
-          />
-        </Form.Item>
+      <Form.Item
+        name="description"
+        label="Description"
+        className="span-2"
+        rules={[{ required: true, message: "Introduce the description" }]}
+      >
+        <Input.TextArea
+          rows={3}
+          placeholder="The itinerary, the guide, what to bring..."
+        />
+      </Form.Item>
 
-        <Form.Item name="facilities" label="Facilities">
-          <Select
-            mode="multiple"
-            showSearch
-            allowClear
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={excursionFacilities.map((x) => ({
-              value: x.id,
-              label: x.name,
-              key: x.id,
-            }))}
-            placeholder="Select the facilities"
-          />
-        </Form.Item>
+      <Form.Item name="facilities" label="Facilities" className="span-2">
+        <RemoteSelect
+          fetchOptions={excursionFacilityOptions}
+          mode="multiple"
+          allowClear
+          placeholder="Transport, lunch..."
+        />
+      </Form.Item>
 
+      <Form.Item label="Image" required className="span-2">
         <UploadImage setImage={setImage} image={image} />
-      </Form>
-    </Modal>
+      </Form.Item>
+    </FormModal>
   );
 };
 
-export default FlightOfferForm;
+export default ExcursionOfferForm;

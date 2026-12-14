@@ -1,12 +1,75 @@
+// the palette of src/theme.ts, for the styles that antd does not cover
+:root {
+  --midnight: #0e1e45;
+  --midnight-soft: #1a2c5c;
+  --sun: #f2b33d;
+  --sun-soft: #fdf1d8;
+  --mist: #f2f4f8;
+  --ink: #1b2236;
+  --slate: #5d667a;
+  --line: #e3e7ef;
+  --line-strong: #c9d0dd;
+  --surface: #ffffff; // cards, panels, bars
+  --heading: #0e1e45; // titles: the navy of the logo
+  --gold-text: #8a5d00; // gold that reads as text on light backgrounds
+  --header-bg: rgba(255, 255, 255, 0.94);
+  --display: "Bricolage Grotesque", "Public Sans", sans-serif;
+  --body: "Public Sans", Helvetica, Arial, sans-serif;
+}
+
 * {
-  font-family: Helvetica, Arial, sans-serif;
   margin: 0px;
 }
 
 html,
 body {
-  height: 100vh;
-  width: 100vw;
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  font-family: var(--body);
+  color: var(--ink);
+  background: var(--mist);
+  -webkit-font-smoothing: antialiased;
+}
+
+// titles and prices carry the brand: the display face
+h1.ant-typography,
+h2.ant-typography,
+h3.ant-typography,
+.ant-modal-title {
+  font-family: var(--display);
+  letter-spacing: -0.01em;
+}
+
+// dark mode: the night sky behind the same sun (ThemeModeProvider sets it)
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --mist: #0a1024;
+  --surface: #121a33;
+  --ink: #e4e8f2;
+  --slate: #9aa4bb;
+  --line: #243056;
+  --line-strong: #34426f;
+  --heading: #f3f5fb;
+  --gold-text: #f2c062;
+  --sun-soft: rgba(242, 179, 61, 0.14);
+  --header-bg: rgba(18, 26, 51, 0.92);
+}
+
+:focus-visible {
+  outline: 2px solid var(--sun);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 main {
@@ -62,7 +125,7 @@ main {
 }
 
 .m-10 {
-  margin: 50px;
+  margin: 20px 0;
 }
 
 .center-content {
@@ -84,6 +147,13 @@ main {
   border-radius: 15px;
 }
 
-.ant-btn-primary {
-  background-color: rgb(4, 21, 77);
+// pages use m-5 as their padding: less of it on phones
+@media (max-width: 768px) {
+  .m-5 {
+    margin: 12px;
+  }
+
+  .m-10 {
+    margin: 12px 0;
+  }
 }

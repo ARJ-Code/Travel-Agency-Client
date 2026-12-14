@@ -1,59 +1,37 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { flight, city } from "../../../api/services";
 import { City, Flight } from "../../../types/services";
-import { Tooltip, message } from "antd";
-import { EyeOutlined } from "@ant-design/icons";
+import { EyeOutlined, TagFilled } from "@ant-design/icons";
 import ShowEntities from "../../../common/ShowEntities";
+import CardAction from "../../../common/CardAction";
 import SlideCard from "../../../common/SlideCard";
-import ShowFlight, { buildDuration } from "../../show/services/ShowFlight";
+import ShowFlight from "../../show/services/ShowFlight";
+import { buildDuration } from "../../../common/format";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
-import { Filter } from "odata-query";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { isGuid } from "../../../common/functions";
+import { useNavigate } from "react-router";
 import ShowCity, { ShowMiniCity } from "../../show/services/ShowCity";
-import LocalOfferIcon from "@mui/icons-material/LocalOffer";
+import { idParamFilter, useCatalog } from "../../../common/catalog";
+import { odataOptions } from "../../../common/odataOptions";
 
+const cityOptions = odataOptions(city().get, {
+  select: ["id", "name", "country"],
+  label: (p) => `${p.name}, ${p.country}`,
+});
 
 const Flights = () => {
   const { get } = flight();
-  const { get: getCities } = city();
 
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const [data, setData] = useState<Flight[]>([]);
   const [selected, setSelected] = useState<Flight>();
-  const [cities, setCities] = useState<City[]>([]);
   const [selectedCity, setSelectedCity] = useState<City>();
 
-  const [loading, setLoading] = useState<boolean>(false);
+  const { data, loading, pagination } = useCatalog<Flight>((params, page) => {
+    // the flights have no name: the search is on the company
+    const search = params.get("search");
 
-  const buildFilter = (): Filter => {
-    const f: Filter[] = [];
-
-    const search = searchParams.get("search");
-    if (search) f.push({ company: { contains: search } });
-
-    const origin = searchParams.get("origin");
-    if (origin && isGuid(origin)) {
-      f.push({
-        origin: { id: { eq: { type: "guid", value: origin } } },
-      });
-    }
-
-    const destination = searchParams.get("destination");
-    if (destination && isGuid(destination)) {
-      f.push({
-        destination: { id: { eq: { type: "guid", value: destination } } },
-      });
-    }
-
-    return { and: f };
-  };
-
-  const load = async (filter: Filter) => {
-    setLoading(true);
-    const result = await get({
+    return get({
+      ...page,
       select: ["id", "company", "duration"],
       expand: {
         origin: {
@@ -65,53 +43,26 @@ const Flights = () => {
           expand: { image: { select: ["id", "name", "url"] } },
         },
       },
-      filter: filter,
+      filter: {
+        and: [
+          ...(search ? [{ company: { contains: search } }] : []),
+          ...idParamFilter(params, "origin", "origin"),
+          ...idParamFilter(params, "destination", "destination"),
+        ],
+      },
     });
-
-    if (result.ok) setData(result.value!);
-    else message.error(result.message);
-
-    setLoading(false);
-  };
-
-  const loadCities = async () => {
-    setLoading(true);
-    const result = await getCities({ select: ["id", "name", "country"] });
-
-    if (result.ok) setCities(result.value!);
-    else message.error(result.message);
-
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    loadCities();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    load(buildFilter());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+  });
 
   const originFilter: FilterItem = {
     name: "Origin",
-    options: cities.map((p, idx) => ({
-      key: idx,
-      label: `${p.name}, ${p.country}`,
-      value: p.id,
-    })),
+    fetchOptions: cityOptions,
     search: true,
     styles: { width: "150px" },
   };
 
   const destinationFilter: FilterItem = {
     name: "Destination",
-    options: cities.map((p, idx) => ({
-      key: idx,
-      label: `${p.name}, ${p.country}`,
-      value: p.id,
-    })),
+    fetchOptions: cityOptions,
     search: true,
     styles: { width: "150px" },
   };
@@ -125,6 +76,7 @@ const Flights = () => {
       <ShowEntities
         loading={loading}
         data={data}
+        pagination={pagination}
         content={(value: Flight) => {
           const places = [
             <div onClick={() => setSelectedCity(value.origin)}>
@@ -138,21 +90,17 @@ const Flights = () => {
           return <SlideCard data={places} size="4" />;
         }}
         actions={(value: Flight) => [
-          <Tooltip title="Show Flight">
-            <EyeOutlined
-              style={{ fontSize: "20px" }}
-              onClick={() => setSelected(value)}
-            />
-          </Tooltip>,
-          <Tooltip title="Show Offers">
-          <LocalOfferIcon
-            onClick={() =>
-              navigate(`/offer/flight?flight=${value.id}`)
-            }
-            style={{ paddingTop: "3px" }}
-            fontSize="small"
-          />
-        </Tooltip>,
+          <CardAction
+                icon={<EyeOutlined />}
+                label="Details"
+                onClick={() => setSelected(value)}
+                primary
+              />,
+          <CardAction
+                icon={<TagFilled />}
+                label="See offers"
+                onClick={() => navigate(`/offer/flight?flight=${value.id}`) }
+              />,
         ]}
         convert={(value: Flight) => ({
           title: value.company,

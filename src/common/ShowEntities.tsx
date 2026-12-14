@@ -1,13 +1,21 @@
-import { ReactNode } from "react";
-import { Avatar, Card, Divider, Flex, Image, List } from "antd";
-import logo from "../assets/logo.jpg";
+import { Fragment, ReactNode } from "react";
+import { Empty, List, Pagination, Typography } from "antd";
 import { Image as ApiImage } from "../types/api";
-import { useMediaQuery } from "react-responsive";
-import Title from "antd/es/typography/Title";
+import { useIsMobile } from "./responsive";
+import { PAGE_SIZE_OPTIONS } from "./pagination";
+
+export interface ShowEntitiesPagination {
+  current: number;
+  pageSize: number;
+  total: number;
+  onChange: (page: number, pageSize: number) => void;
+}
 
 export interface ShowEntitiesProps<T> {
   data: T[];
   loading: boolean;
+  // the page of data in the server (usePagination)
+  pagination?: ShowEntitiesPagination;
   actions?: (value: T) => ReactNode[];
   content: (value: T) => ReactNode;
   convert: (value: T) => {
@@ -19,133 +27,74 @@ export interface ShowEntitiesProps<T> {
   };
 }
 
+// The catalog: every entity is a pass, with its photo, what it is and what it
+// includes, and, for offers, a stub with the price, the dates and the reserve
+// button, torn off along a perforated line (beside it on desktop, under it on
+// phones).
 function ShowEntities<T>({
   data,
   actions,
   content,
   convert,
   loading,
+  pagination,
 }: ShowEntitiesProps<T>) {
-  const isSmallScreen = useMediaQuery({ query: "(max-width: 600px)" });
+  const isMobile = useIsMobile();
 
   return (
-    <div
-      style={{
-        margin: isSmallScreen ? -10 : 40,
-      }}
-    >
+    <div className="show-entities">
       <List
         loading={loading}
-        itemLayout="vertical"
-        size="small"
         dataSource={data}
+        split={false}
+        locale={{
+          emptyText: (
+            <Empty description="Nothing matches these filters. Try others or clear them." />
+          ),
+        }}
         renderItem={(item, idx) => {
           const entity = convert(item);
           return (
-            <Card
-              bodyStyle={{ padding: isSmallScreen ? 10 : undefined }}
-              hoverable
-              key={idx}
-              style={{
-                marginBottom: isSmallScreen ? 10 : 50,
-                padding: isSmallScreen ? 0 : undefined,
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  width: "100%",
-                }}
-              >
-                <div
-                  style={{
-                    width: "80%",
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      marginBottom: 10,
-                    }}
-                  >
-                    <div>
-                      {entity.avatar ? (
-                        entity.avatar
-                      ) : (
-                        <Avatar
-                          size={isSmallScreen ? 30 : 40}
-                          src={logo}
-                          style={{ borderRadius: isSmallScreen ? 5 : 10 }}
-                        />
-                      )}
-                    </div>
-                    <div>
-                      <Title
-                        style={{
-                          fontSize: 16,
-                          marginLeft: 10,
-                          marginRight: 10,
-                        }}
-                      >
-                        {entity.title}
-                      </Title>
-                    </div>
-                  </div>
-                  <div style={{ marginBottom: 10 }}>
-                    {content ? content(item) : undefined}
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center" }}>
-                    {actions
-                      ? actions(item).map((a) => (
-                          <>
-                            {a}
-                            <Divider
-                              type="vertical"
-                              style={{
-                                height: "80%",
-                                // marginTop: 5,
-                                // marginBottom: 5,
-                              }}
-                            />
-                          </>
-                        ))
-                      : undefined}
-                  </div>
-                </div>
-                <div style={{ width: "20%" }}>
-                  <Image
-                    preview={false}
-                    className="show-mini-image"
-                    alt={entity.image.name}
-                    src={entity.image.url}
-                    style={{
-                      maxWidth: "100%", // Limita la imagen al 100% del contenedor
-                      maxHeight: "100%", // Limita la altura al 100% del contenedor
-                      objectFit: "cover", // La imagen cubre completamente el contenedor
-                      borderRadius: isSmallScreen ? 5 : 10,
-                    }}
-                  />
-
-                  {entity.footerImage && (
-                    <div
-                      className="center-content mt-5"
-                      style={{
-                        marginTop: isSmallScreen ? 5 : 10,
-                      }}
-                    >
-                      {entity.footerImage}
-                    </div>
-                  )}
-                </div>
+            <article key={idx} className="pass">
+              <div className="pass-media">
+                <img src={entity.image.url} alt={entity.image.name} />
               </div>
-            </Card>
+              <div className="pass-main">
+                <div className="pass-heading">
+                  {entity.avatar}
+                  <Typography.Title level={3} className="pass-title">
+                    {entity.title}
+                  </Typography.Title>
+                </div>
+                {entity.description && (
+                  <p className="pass-description">{entity.description}</p>
+                )}
+                <div className="pass-content">{content(item)}</div>
+                {actions && (
+                  <div className="pass-actions">
+                    {actions(item).map((a, i) => (
+                      <Fragment key={i}>{a}</Fragment>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {entity.footerImage && (
+                <div className="pass-stub">{entity.footerImage}</div>
+              )}
+            </article>
           );
         }}
       />
+      {pagination && pagination.total > 0 && (
+        <div className="show-entities-pagination">
+          <Pagination
+            {...pagination}
+            pageSizeOptions={PAGE_SIZE_OPTIONS}
+            showSizeChanger={!isMobile}
+            simple={isMobile}
+          />
+        </div>
+      )}
     </div>
   );
 }

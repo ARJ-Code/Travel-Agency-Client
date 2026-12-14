@@ -1,241 +1,128 @@
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router";
 import logo from "../assets/logo.jpg";
-import HotelOutlinedIcon from "@mui/icons-material/HotelOutlined";
-import FlightOutlinedIcon from "@mui/icons-material/FlightOutlined";
-import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
-import BusinessCenterOutlinedIcon from "@mui/icons-material/BusinessCenterOutlined";
-import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
-import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined";
-import AddShoppingCartOutlinedIcon from "@mui/icons-material/AddShoppingCartOutlined";
-import AirplaneTicketOutlinedIcon from "@mui/icons-material/AirplaneTicketOutlined";
-import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
-import PoolOutlinedIcon from "@mui/icons-material/PoolOutlined";
-import BeachAccessOutlinedIcon from "@mui/icons-material/BeachAccessOutlined";
-import AccessibilityNewOutlinedIcon from "@mui/icons-material/AccessibilityNewOutlined";
-import LocationCityOutlinedIcon from "@mui/icons-material/LocationCityOutlined";
-import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
+import {
+  ApartmentOutlined,
+  BankOutlined,
+  CompassOutlined,
+  CreditCardOutlined,
+  EnvironmentOutlined,
+  GiftOutlined,
+  SendOutlined,
+  TagOutlined,
+  TagsOutlined,
+  TeamOutlined,
+  ToolOutlined,
+  TrophyOutlined,
+} from "@ant-design/icons";
 
 import React, { FC, useContext } from "react";
-import { HomeOutlined, TeamOutlined } from "@ant-design/icons";
 import type { MenuProps } from "antd";
-import { Image, Menu } from "antd";
-import { UserContext } from "../context/UserProvider";
+import { Menu } from "antd";
+import { UserContext } from "../context/UserContext";
 import { Roles } from "../types/auth";
+import { isAgencyRole, isAppRole, panelOf } from "../common/roles";
 
 type MenuItem = Required<MenuProps>["items"][number];
 
+// The menu of the agency and admin panels (the public site has a top bar).
+// leaves use their route as key, so the menu highlights the current page;
+// submenus use a "sub:" key
 function getItem(
   label: React.ReactNode,
-  key: React.Key,
+  key: string,
   icon?: React.ReactNode,
-  children?: MenuItem[],
-  onClick?: () => void
+  children?: MenuItem[]
 ): MenuItem {
-  return {
-    key,
-    icon,
-    children,
-    label,
-    onClick,
-  } as MenuItem;
+  return { key, icon, children, label } as MenuItem;
 }
 
-interface MyHeaderProps {
+interface MySiderProps {
   collapsed: boolean;
+  // called after navigating, e.g. to close the drawer on mobile
+  onNavigate?: () => void;
 }
 
-const MySider: FC<MyHeaderProps> = ({ collapsed }) => {
+const MySider: FC<MySiderProps> = ({ collapsed, onNavigate }) => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { user } = useContext(UserContext);
 
-  const items: MenuItem[] = [
-    getItem("Home", "1", <HomeOutlined />, undefined, () => navigate("/")),
-    getItem("Services", "sub1", <BusinessCenterOutlinedIcon />, [
-      getItem("Hotel", "2", <HotelOutlinedIcon />, undefined, () =>
-        navigate("/service/hotel")
-      ),
-      getItem("Excursion", "3", <MapOutlinedIcon />, undefined, () =>
-        navigate("/service/excursion")
-      ),
-      getItem("Flight", "4", <FlightOutlinedIcon />, undefined, () =>
-        navigate("/service/flight")
-      ),
-    ]),
-    getItem("Offers", "sub2", <LocalOfferOutlinedIcon />, [
-      getItem("Hotel", "5", <HotelOutlinedIcon />, undefined, () =>
-        navigate("/offer/hotel")
-      ),
-      getItem("Excursion", "6", <MapOutlinedIcon />, undefined, () =>
-        navigate("/offer/excursion")
-      ),
-      getItem("Flight", "7", <FlightOutlinedIcon />, undefined, () =>
-        navigate("/offer/flight")
-      ),
-    ]),
-    getItem("Packages", "20", <AddShoppingCartOutlinedIcon />, undefined, () =>
-      navigate("/package")
-    ),
+  const agencyMenu = (): MenuItem[] => {
+    const manager =
+      user?.role === Roles.AdminAgency || user?.role === Roles.ManagerAgency;
+
+    return [
+      // every agency role sells tickets and sees the reserves of its agency
+      getItem("Sell tickets", "/agency/ticket", <TagsOutlined />),
+      getItem("Reserves", "/agency/reserve", <CreditCardOutlined />),
+      ...(manager
+        ? [
+            getItem("Offers", "sub:agency-offers", <TagOutlined />, [
+              getItem("Hotels", "/agency/offer/hotel", <ApartmentOutlined />),
+              getItem(
+                "Excursions",
+                "/agency/offer/excursion",
+                <CompassOutlined />
+              ),
+              getItem("Flights", "/agency/offer/flight", <SendOutlined />),
+            ]),
+            getItem("Packages", "/agency/package", <GiftOutlined />),
+          ]
+        : []),
+      ...(user?.role === Roles.AdminAgency
+        ? [getItem("Users", "/agency/users", <TeamOutlined />)]
+        : []),
+    ];
+  };
+
+  const appMenu = (): MenuItem[] => [
+    getItem("Hotels", "/app/hotel", <ApartmentOutlined />),
+    getItem("Excursions", "/app/excursion", <CompassOutlined />),
+    getItem("Flights", "/app/flight", <SendOutlined />),
+    getItem("Places", "/app/place", <EnvironmentOutlined />),
+    getItem("Activities", "/app/activity", <TrophyOutlined />),
+    getItem("Facilities", "/app/facility", <ToolOutlined />),
+    getItem("Cities", "/app/city", <BankOutlined />),
+    ...(user?.role === Roles.AdminApp
+      ? [getItem("Users", "/app/users", <TeamOutlined />)]
+      : []),
   ];
 
-  const touristMenu = (): MenuItem => {
-    return getItem(
-      "My Reserves",
-      "23",
-      <CreditCardOutlinedIcon />,
-      undefined,
-      () => navigate("/reserve")
-    );
-  };
+  const items: MenuItem[] = isAgencyRole(user?.role)
+    ? agencyMenu()
+    : isAppRole(user?.role)
+    ? appMenu()
+    : [];
 
-  const agencyMenu = (): MenuItem => {
-    const agencyAdmin: MenuItem[] =
-      user?.role === Roles.AdminAgency
-        ? [
-            getItem("Users", "8", <TeamOutlined />, undefined, () =>
-              navigate("/agency/users")
-            ),
-          ]
-        : [];
+  const panel = panelOf(user?.role);
 
-    const agencyManager: MenuItem[] =
-      user?.role === Roles.AdminAgency || user?.role === Roles.ManagerAgency
-        ? [
-            getItem("Offers", "sub3", <LocalOfferOutlinedIcon />, [
-              getItem("Hotel", "9", <HotelOutlinedIcon />, undefined, () =>
-                navigate("/agency/offer/hotel")
-              ),
-              getItem("Excursion", "10", <MapOutlinedIcon />, undefined, () =>
-                navigate("/agency/offer/excursion")
-              ),
-              getItem("Flight", "11", <FlightOutlinedIcon />, undefined, () =>
-                navigate("/agency/offer/flight")
-              ),
-            ]),
-            getItem(
-              "Packages",
-              "12",
-              <AddShoppingCartOutlinedIcon />,
-              undefined,
-              () => navigate("/agency/package")
-            ),
-            getItem(
-              "Reserves",
-              "23",
-              <CreditCardOutlinedIcon />,
-              undefined,
-              () => navigate("/agency/reserve")
-            ),
-          ]
-        : [];
-
-    const agency: MenuItem = getItem(
-      "Agency",
-      "sub4",
-      <AirplaneTicketOutlinedIcon />,
-      [
-        getItem(
-          "Ticket",
-          "13",
-          <ConfirmationNumberOutlinedIcon />,
-          undefined,
-          () => navigate("/agency/ticket")
-        ),
-      ]
-        .concat(agencyManager)
-        .concat(agencyAdmin)
-    );
-    return agency;
-  };
-
-  const appMenu = (): MenuItem => {
-    const appAdmin: MenuItem[] =
-      user?.role === Roles.AdminApp
-        ? [
-            getItem("Users", "14", <TeamOutlined />, undefined, () =>
-              navigate("/app/users")
-            ),
-          ]
-        : [];
-
-    const app: MenuItem = getItem(
-      "App",
-      "sub4",
-      <AdminPanelSettingsOutlinedIcon />,
-      [
-        getItem("Services", "sub5", <BusinessCenterOutlinedIcon />, [
-          getItem("Hotels", "15", <HotelOutlinedIcon />, undefined, () =>
-            navigate("/app/hotel")
-          ),
-          getItem("Excursions", "16", <MapOutlinedIcon />, undefined, () =>
-            navigate("/app/excursion")
-          ),
-          getItem("Flights", "17", <FlightOutlinedIcon />, undefined, () =>
-            navigate("/app/flight")
-          ),
-          getItem("Places", "18", <BeachAccessOutlinedIcon />, undefined, () =>
-            navigate("/app/place")
-          ),
-          getItem("Activities", "19", <PoolOutlinedIcon />, undefined, () =>
-            navigate("/app/activity")
-          ),
-          getItem(
-            "Facilities",
-            "21",
-            <AccessibilityNewOutlinedIcon />,
-            undefined,
-            () => navigate("/app/facility")
-          ),
-          getItem("Cities", "22", <LocationCityOutlinedIcon />, undefined, () =>
-            navigate("/app/city")
-          ),
-        ]),
-      ].concat(appAdmin)
-    );
-
-    return app;
-  };
-
-  if (
-    user?.role === Roles.AdminAgency ||
-    user?.role === Roles.ManagerAgency ||
-    user?.role === Roles.EmployeeAgency
-  )
-    items.push(agencyMenu());
-
-  if (user?.role === Roles.AdminApp || user?.role === Roles.EmployeeApp)
-    items.push(appMenu());
-
-  if (user?.role === Roles.Tourist) items.push(touristMenu());
   return (
-    <div>
+    <div className="sider">
       <div
-        className="center-content"
-        style={collapsed ? { margin: "10px" } : { margin: "20px" }}
+        className={`sider-brand ${collapsed ? "sider-brand-collapsed" : ""}`}
+        onClick={() => {
+          navigate(panel?.home ?? "/");
+          onNavigate?.();
+        }}
       >
-        <Image
-          className="layout-logo logo"
-          width={collapsed ? "100%" : "60%"}
-          height={collapsed ? "100%" : "60%"}
-          src={logo}
-          preview={false}
-        />
+        <img className="sider-logo" src={logo} alt="Jara Travel" />
+        {!collapsed && (
+          <span className="sider-title">
+            Jara Travel
+            {panel && <small>{panel.name}</small>}
+          </span>
+        )}
       </div>
-      {!collapsed && (
-        <a href="https://github.com/Jara-Devs">
-          <div
-            className="center-content mt-10 mb-10"
-            style={{ color: "white" }}
-          >
-            <h1>Jara-Travel</h1>
-          </div>
-        </a>
-      )}
       <Menu
         theme="dark"
-        defaultSelectedKeys={["1"]}
         mode="inline"
         items={items}
-        inlineCollapsed={collapsed}
+        defaultOpenKeys={["sub:agency-offers"]}
+        selectedKeys={[pathname]}
+        onClick={({ key }) => {
+          navigate(key);
+          onNavigate?.();
+        }}
       />
     </div>
   );

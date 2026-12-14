@@ -1,5 +1,5 @@
 # --- Etapa de build ---
-FROM node:20 AS build
+FROM node:22 AS build
 
 WORKDIR /app
 
@@ -10,7 +10,7 @@ COPY . .
 RUN yarn build
 
 # --- Etapa final (solo servidor + build) ---
-FROM node:20-alpine
+FROM node:22-alpine
 
 WORKDIR /app
 

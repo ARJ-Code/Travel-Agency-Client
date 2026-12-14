@@ -2,11 +2,11 @@ import buildQuery, { QueryOptions } from "odata-query";
 import camelcaseKeys from "camelcase-keys";
 import { ApiResponse, HttpMethods } from "../types/api";
 
-const baseUrl: string | undefined = process.env.REACT_APP_API_URL;
+const baseUrl: string | undefined = import.meta.env.VITE_API_URL;
 
 export const fetchNoToken = (
   endpoint: string,
-  data: any,
+  data: unknown,
   method: HttpMethods = HttpMethods.GET
 ): Promise<Response> => {
   const url = `${baseUrl}/${endpoint}`;
@@ -26,7 +26,7 @@ export const fetchNoToken = (
 
 export const fetchWithToken = (
   endpoint: string,
-  data: any,
+  data: unknown,
   method: HttpMethods = HttpMethods.GET
 ): Promise<Response> => {
   const url = `${baseUrl}/${endpoint}`;
@@ -52,6 +52,33 @@ export const fetchWithToken = (
   }
 };
 
+// Emitted when a call with token gets a 401: the session expired or the token
+// is invalid. The token is already removed; SessionExpired logs out.
+export const SESSION_EXPIRED = "session-expired";
+
+// API 2.0: 2xx is the value itself (204 without body), errors are
+// ProblemDetails with the message in detail (or title). Lists asked with
+// $count=true bring the total of every page in X-Total-Count.
+async function toApiResponse<T>(resp: Response): Promise<ApiResponse<T>> {
+  if (resp.ok) {
+    const value =
+      resp.status === 204
+        ? undefined
+        : (camelcaseKeys(await resp.json(), { deep: true }) as T);
+    const totalHeader = resp.headers.get("X-Total-Count");
+    const total = totalHeader === null ? undefined : Number(totalHeader);
+
+    return { ok: true, message: "Ok", value, total };
+  }
+
+  const problem = await resp.json().catch(() => null);
+  return {
+    ok: false,
+    message: problem?.detail ?? problem?.title ?? resp.statusText,
+    errors: problem?.errors,
+  };
+}
+
 export async function apiWithToken<T1, T2>(
   endpoint: string,
   data: T1,
@@ -59,16 +86,15 @@ export async function apiWithToken<T1, T2>(
 ): Promise<ApiResponse<T2>> {
   try {
     const resp = await fetchWithToken(endpoint, data, method);
-    const body = await resp.json();
 
-    const camelCasedBody = camelcaseKeys(body, { deep: true });
+    if (resp.status === 401 && localStorage.getItem("token")) {
+      localStorage.removeItem("token");
+      window.dispatchEvent(new Event(SESSION_EXPIRED));
+    }
 
-    return camelCasedBody;
+    return await toApiResponse<T2>(resp);
   } catch {
-    return {
-      ok: false,
-      message: "Connection error",
-    };
+    return { ok: false, message: "Connection error" };
   }
 }
 
@@ -78,16 +104,9 @@ export async function apiNoToken<T1, T2>(
   method: HttpMethods = HttpMethods.GET
 ): Promise<ApiResponse<T2>> {
   try {
-    const resp = await fetchNoToken(endpoint, data, method);
-    const body = await resp.json();
-    const camelCasedBody = camelcaseKeys(body, { deep: true });
-
-    return camelCasedBody;
+    return await toApiResponse<T2>(await fetchNoToken(endpoint, data, method));
   } catch {
-    return {
-      ok: false,
-      message: "Connection error",
-    };
+    return { ok: false, message: "Connection error" };
   }
 }
 
@@ -95,10 +114,10 @@ export async function apiOdataNoToken<T>(
   endpoint: string,
   odataQuery: Partial<QueryOptions<T>>
 ): Promise<ApiResponse<T[]>> {
-  let query = buildQuery(odataQuery);
+  const query = buildQuery(odataQuery);
 
-  return await apiNoToken<{}, T[]>(
-    `odata/${endpoint}${query}`,
+  return await apiNoToken<unknown, T[]>(
+    `${endpoint}${query}`,
     {},
     HttpMethods.GET
   );
@@ -108,10 +127,10 @@ export async function apiOdataWithToken<T>(
   endpoint: string,
   odataQuery: Partial<QueryOptions<T>>
 ): Promise<ApiResponse<T[]>> {
-  let query = buildQuery(odataQuery);
+  const query = buildQuery(odataQuery);
 
-  return await apiWithToken<{}, T[]>(
-    `odata/${endpoint}${query}`,
+  return await apiWithToken<unknown, T[]>(
+    `${endpoint}${query}`,
     {},
     HttpMethods.GET
   );
@@ -121,10 +140,10 @@ export async function apiSingleOdataNoToken<T>(
   endpoint: string,
   odataQuery: Partial<QueryOptions<T>>
 ): Promise<ApiResponse<T>> {
-  let query = buildQuery(odataQuery);
+  const query = buildQuery(odataQuery);
 
-  return await apiNoToken<{}, T>(
-    `odata/${endpoint}${query}`,
+  return await apiNoToken<unknown, T>(
+    `${endpoint}${query}`,
     {},
     HttpMethods.GET
   );
@@ -134,10 +153,10 @@ export async function apiSingleOdataWithToken<T>(
   endpoint: string,
   odataQuery: Partial<QueryOptions<T>>
 ): Promise<ApiResponse<T>> {
-  let query = buildQuery(odataQuery);
+  const query = buildQuery(odataQuery);
 
-  return await apiWithToken<{}, T>(
-    `odata/${endpoint}${query}`,
+  return await apiWithToken<unknown, T>(
+    `${endpoint}${query}`,
     {},
     HttpMethods.GET
   );

@@ -1,13 +1,18 @@
-import { AuthRouter } from "./AuthRouter";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { useContext, useEffect } from "react";
-import { UserContext } from "../context/UserProvider";
+import { BrowserRouter, Route, Routes } from "react-router";
+import { lazy, Suspense, useContext, useEffect, useEffectEvent } from "react";
+import { UserContext } from "../context/UserContext";
 import { authService } from "../api/auth";
 import { ApiResponse } from "../types/api";
 import { User } from "../types/auth";
 import { useState } from "react";
 import MySpin from "../layout/MySpin";
 import MyLayout from "../layout/MyLayout";
+import SessionExpired from "./SessionExpired";
+import PageLoading from "../layout/PageLoading";
+
+const AuthRouter = lazy(() =>
+  import("./AuthRouter").then((m) => ({ default: m.AuthRouter }))
+);
 
 const TravelAgencyRouter = () => {
   const { login, user } = useContext(UserContext);
@@ -34,9 +39,10 @@ const TravelAgencyRouter = () => {
     if (user) setLoading(false);
   }, [user]);
 
+  // once, when the app starts
+  const checkOnStart = useEffectEvent(checkRegister);
   useEffect(() => {
-    checkRegister();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    checkOnStart();
   }, []);
 
   return (
@@ -45,8 +51,16 @@ const TravelAgencyRouter = () => {
         <MySpin loading={loading} initial={true} />
       ) : (
         <BrowserRouter>
+          <SessionExpired />
           <Routes>
-            <Route path="/auth/*" element={<AuthRouter />}></Route>
+            <Route
+              path="/auth/*"
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <AuthRouter />
+                </Suspense>
+              }
+            ></Route>
             <Route path="*" element={<MyLayout />}></Route>
           </Routes>
         </BrowserRouter>

@@ -1,5 +1,4 @@
 import { Image } from "./api";
-import { Reserve } from "./reserves";
 import { Excursion, Facility, Flight, Hotel } from "./services";
 
 export interface Reaction {
@@ -25,9 +24,9 @@ export enum ReactionState {
   Dislike = 1,
 }
 
+// the API takes the tourist from the token
 export interface ReactionForm {
   reactionState: ReactionState;
-  touristId: string;
   offerId: string;
 }
 
@@ -45,7 +44,8 @@ export interface Offer {
   imageId: string;
   type: OfferType;
   facilities: Facility[];
-  reserves: Reserve[];
+  // places already reserved: the available ones are availability - reserved
+  reserved: number;
 }
 
 export interface FlightOfferType extends Offer {

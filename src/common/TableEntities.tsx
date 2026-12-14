@@ -1,12 +1,16 @@
 import { Button, Col, Form, Input, Row, Select, Table, Typography } from "antd";
 import { ColumnsType } from "antd/es/table";
 import Title from "antd/es/typography/Title";
-import { useEffect, useState, useRef } from "react";
-import { UndoOutlined } from "@ant-design/icons";
+import { useEffect, useState, useRef, useEffectEvent } from "react";
+import { PrinterOutlined, UndoOutlined } from "@ant-design/icons";
 import React, { forwardRef, useImperativeHandle } from "react";
 import { FilterItem } from "./FilterSearch";
-import ReactToPrint from "react-to-print";
-import PrintDocument from "./PrintDocumnet";
+import { useReactToPrint } from "react-to-print";
+import PrintDocument from "./PrintDocument";
+import { useIsMobile } from "./responsive";
+import { PAGE_SIZE_OPTIONS, usePagination } from "./pagination";
+import RemoteSelect from "./RemoteSelect";
+import { PageQuery } from "../types/api";
 
 export interface TableEntitiesRef {
   reset: () => void;
@@ -16,10 +20,13 @@ export interface TableEntitiesRef {
 export interface TableEntitiesProps<T> {
   title: string;
   loading: boolean;
+  // loads a page: pass page to the get of the controller (top, skip, count)
+  // and the total of the response to setDataValue
   load: (
     filters: Record<string, any>,
     search: string,
-    setDataValue: (data: T[]) => void
+    page: PageQuery,
+    setDataValue: (data: T[], total?: number) => void
   ) => void;
   columns: ColumnsType<T>;
   filters?: FilterItem[];
@@ -43,7 +50,33 @@ const TableEntities = <T extends object>(
   const [dataValue, setDataValue] = useState<T[]>([]);
   const [form] = Form.useForm();
 
-  const componentRef = useRef<any>(null);
+  // a new search or filter goes back to the first page
+  const pagination = usePagination(
+    10,
+    JSON.stringify({ search, filterValues })
+  );
+
+  const setPage = (data: T[], total?: number) => {
+    setDataValue(data);
+    pagination.onLoaded(data.length, total ?? data.length);
+  };
+
+  const loadPage = () =>
+    load(filterValues, search, pagination.query, setPage);
+
+  const isMobile = useIsMobile();
+  const componentRef = useRef<HTMLDivElement>(null);
+  const print = useReactToPrint({ contentRef: componentRef });
+
+  const onFilterChange = (f: FilterItem, value?: string) => {
+    const params = { ...filterValues };
+    const key = f.key ?? f.name.toLowerCase();
+
+    if (value) params[key] = value;
+    else delete params[key];
+
+    setFilterValues(params);
+  };
 
   const reset = () => {
     setSearch("");
@@ -53,54 +86,61 @@ const TableEntities = <T extends object>(
 
   useImperativeHandle(ref, () => ({
     reset: reset,
-    reload: () => load(filterValues, search, setDataValue),
+    reload: loadPage,
   }));
 
+  // load reads the latest props; the page reloads only when these change
+  // not pagination.current in the deps: the linter takes .current for a ref
+  const { current: currentPage, pageSize } = pagination;
+  const onQueryChange = useEffectEvent(loadPage);
   useEffect(() => {
-    load(filterValues, search, setDataValue);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search, filterValues]);
+    onQueryChange();
+  }, [search, filterValues, currentPage, pageSize]);
 
   return (
-    <>
-      <Row justify="space-between">
+    <div className="table-panel">
+      <Row justify="space-between" align="middle" gutter={[8, 8]}>
         <Col>
           <Typography>
-            <Title level={3}>{title}</Title>
+            <Title level={3} className="table-panel-title">
+              {title}
+            </Title>
           </Typography>
         </Col>
-        <Col>
+        <Col className="table-header-controls">
           <Form form={form}>
-            <Row gutter={5}>
+            <Row gutter={[8, 0]} wrap>
               {filters.map((f, idx) => (
-                <Col key={idx}>
+                <Col key={idx} className="table-header-filter">
                   <Form.Item name={idx}>
-                    <Select
-                      onChange={(e) => {
-                        const params = { ...filterValues };
-                        const key = f.key ?? f.name.toLowerCase();
-
-                        if (e) params[key] = e;
-                        else delete params[key];
-
-                        setFilterValues(params);
-                      }}
-                      style={f.styles}
-                      showSearch={f.search}
-                      filterOption={(input, option) =>
-                        (option?.label
-                          ?.toString()
-                          ?.toLowerCase()
-                          ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-                      }
-                      allowClear
-                      options={f.options}
-                      placeholder={f.name}
-                    />
+                    {f.fetchOptions ? (
+                      <RemoteSelect
+                        fetchOptions={f.fetchOptions}
+                        onChange={(e) => onFilterChange(f, e)}
+                        style={isMobile ? { width: "100%" } : f.styles}
+                        allowClear
+                        placeholder={f.name}
+                      />
+                    ) : (
+                      <Select
+                        onChange={(e) => onFilterChange(f, e)}
+                        style={isMobile ? { width: "100%" } : f.styles}
+                        showSearch={f.search}
+                        filterOption={(input, option) =>
+                          (option?.label
+                            ?.toString()
+                            ?.toLowerCase()
+                            ?.indexOf(input.toLowerCase()) ?? -1) >= 0
+                        }
+                        allowClear
+                        options={f.options}
+                        placeholder={f.name}
+                      />
+                    )}
                   </Form.Item>
                 </Col>
               ))}
-              <Col>
+              <Col flex="auto">
                 <Form.Item name="search">
                   <Input.Search
                     placeholder="Search"
@@ -110,16 +150,22 @@ const TableEntities = <T extends object>(
               </Col>
               <Col>
                 <Form.Item>
-                  <Button disabled={loading} onClick={reset}>
-                    <UndoOutlined />
-                  </Button>
+                  <Button
+                    disabled={loading}
+                    onClick={reset}
+                    aria-label="Reset filters"
+                    icon={<UndoOutlined />}
+                  />
                 </Form.Item>
               </Col>
               <Col>
-                <ReactToPrint
-                  trigger={() => <Button type="primary">Print</Button>}
-                  content={() => componentRef.current}
-                />
+                <Button
+                  type="primary"
+                  onClick={() => print()}
+                  icon={<PrinterOutlined />}
+                >
+                  {!isMobile && "Print"}
+                </Button>
               </Col>
             </Row>
           </Form>
@@ -133,8 +179,20 @@ const TableEntities = <T extends object>(
                 <>
                   <Table
                     loading={loading}
-                    pagination={false}
+                    pagination={{
+                      current: pagination.current,
+                      pageSize: pagination.pageSize,
+                      total: pagination.total,
+                      onChange: pagination.onChange,
+                      pageSizeOptions: PAGE_SIZE_OPTIONS,
+                      showSizeChanger: !isMobile,
+                      showTotal: isMobile ? undefined : (t) => `${t} items`,
+                      // the printed page has no pagination
+                      className: "no-print",
+                    }}
                     rowKey="id"
+                    size={isMobile ? "small" : "middle"}
+                    scroll={{ x: "max-content" }}
                     dataSource={dataValue}
                     columns={columns}
                   ></Table>
@@ -147,8 +205,11 @@ const TableEntities = <T extends object>(
           </div>
         </Col>
       </Row>
-    </>
+    </div>
   );
 };
 
-export default forwardRef(TableEntities);
+// forwardRef loses the type parameter: give it back to the callers
+export default forwardRef(TableEntities) as <T extends object>(
+  props: TableEntitiesProps<T> & { ref?: React.Ref<TableEntitiesRef> }
+) => React.ReactElement;

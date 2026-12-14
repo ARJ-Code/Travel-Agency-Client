@@ -1,58 +1,76 @@
+.global-layout {
+  height: 100vh;
+  height: 100dvh; // the visible height on mobile browsers, without their toolbars
+  overflow: hidden;
+}
+
+// the content scrolls inside the layout, under a sticky header
 .layout-content {
   height: 100%;
   max-width: 100%;
-  max-height: 100%;
   overflow: auto;
 }
 
-.main_screen_content {
-  display: flex;
-}
-
-.layout-footer {
-  background-color: rgb(4, 21, 77);
-}
-
-.layout-footer-content {
-  color: white;
-  text-align: center;
-  transition: color 0.3s ease;
-  &:hover {
-    color: rgb(114, 114, 114);
-  }
-}
-
 .layout-header {
-  background-color: gray;
-}
-
-.ant-layout-header {
-  padding: 0 !important;
-}
-
-.layout-header-left-buttons {
-  color: white;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.layout-header-effect {
-  cursor: pointer;
-
-  transition: color 0.3s ease;
-  &:hover {
-    color: rgb(6, 6, 83);
-  }
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--line);
 }
 
 .layout-header-content {
   display: flex;
   align-items: center;
-  color: white;
   justify-content: space-between;
   height: 100%;
+  // antd's Header sets its height as line-height, which would stretch the
+  // buttons inside
+  line-height: normal;
+}
+
+.header-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: block;
+}
+
+.layout-main {
+  min-width: 0;
+}
+
+.sider-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  cursor: pointer;
+
+  &.sider-brand-collapsed {
+    justify-content: center;
+    padding: 16px 8px;
+  }
+}
+
+.sider-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.sider-title {
+  color: white;
+  font-family: var(--display);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.layout-logo {
+  border-radius: 10px;
 }
 
 .center-spin {
@@ -68,81 +86,185 @@
   z-index: 9999;
 }
 
-.layout-sidebar-button {
-  color: white;
-  cursor: pointer;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 12px;
+.floating-button {
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  right: 20px;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
 
-  transition: color 0.3s ease;
+// the bar of the public site
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  // a flex item of the scrolling layout: without this it shrinks to its
+  // content when the page is taller than the screen
+  flex-shrink: 0;
+  height: 64px;
+  box-sizing: border-box;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  background: var(--header-bg);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--heading);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+
   &:hover {
-    color: rgb(114, 114, 114);
+    color: var(--heading);
+  }
+
+  img {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
   }
 }
 
-.layout-screen-sidebar {
-  background-color: rgb(4, 21, 77);
-  color: white;
+.site-nav {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
-.layout-logo {
-  border-color: 1px solid gold;
+.site-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  color: var(--slate);
+  cursor: pointer;
+
+  .anticon {
+    font-size: 10px;
+  }
+
+  &:hover {
+    color: var(--heading);
+    background: var(--mist);
+  }
+
+  &.is-active {
+    color: var(--heading);
+    background: var(--sun-soft);
+  }
 }
 
-.layout-sidebar-divider {
-  margin-top: 12px;
-  margin-bottom: 0px;
-  background-color: white;
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  box-sizing: border-box;
+  line-height: 1;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--heading);
+  }
 }
 
-.global-layout {
-  height: 100vh;
-  max-height: 100vh;
-  min-height: 100vh;
+.ant-avatar.user-menu-avatar {
+  background: var(--midnight);
+  color: var(--sun);
+  font-weight: 700;
+}
+
+.user-menu-name {
+  font-weight: 500;
+  max-width: 160px;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.content-layout {
-  overflow: auto;
-}
-
-.ant-drawer .ant-drawer-body {
-  padding: 0 !important;
-}
-
-.layout-drawer {
+.site-drawer-nav {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
+  gap: 2px;
+
+  .site-nav-link {
+    height: 44px;
+    justify-content: flex-start;
+    font-size: 16px;
+  }
 }
 
-.layout-drawer-close-btn {
-  height: 48px;
-  color: #fff;
-  line-height: 48px;
-  text-align: center;
-  background: #002140;
-  cursor: pointer;
-  transition: all 0.2s;
+.site-drawer-group {
+  margin: 16px 14px 4px;
+  font-size: 13px;
+  color: var(--slate);
+
+  &:first-child {
+    margin-top: 0;
+  }
 }
 
-.floating-button {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  z-index: 1000; /* Asegura que el botón esté sobre otros elementos */
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Sombras para darle un efecto de elevación */
-  background-color: rgb(4, 21, 77) !important;
+// the panels
+.panel-header-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--heading);
 }
 
-.floating-button:hover {
-  background-color: rgb(
-    4,
-    21,
-    77
-  ) !important; /* Color al hacer hover (puedes personalizarlo) */
-  border-color: rgb(4, 21, 77) !important;
+.sider-title small {
+  display: block;
+  font-family: var(--body);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sun);
+  letter-spacing: 0;
+}
+
+@media (max-width: 768px) {
+  .site-header {
+    padding: 0 12px;
+    gap: 8px;
+    justify-content: space-between;
+  }
+
+  .user-menu {
+    height: 38px;
+    padding: 2px;
+  }
+}
+
+.site-header-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-loading {
+  display: grid;
+  place-items: center;
+  min-height: 50vh;
 }

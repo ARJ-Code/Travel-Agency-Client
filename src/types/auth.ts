@@ -1,7 +1,7 @@
 export interface User {
   id: string;
   token: string;
-  username: string;
+  name: string;
   role: Roles;
 }
 
@@ -19,7 +19,7 @@ export interface UserIdentityForm {
 }
 
 export interface UserTouristContext extends User {
-  useIdentity: UserIdentity;
+  userIdentity: UserIdentity;
 }
 
 export interface UserAgencyContext extends User {
@@ -47,8 +47,9 @@ export interface AgencyRegisterForm {
   nameAgency: string;
   password: string;
   confirm: string;
-  Direction: string;
-  fax: string;
+  // RegisterAgencyRequest of the API
+  address: string;
+  faxNumber: number;
 }
 
 export enum Roles {
@@ -84,11 +85,11 @@ export interface UserSystem {
   role: string;
 }
 
+// RegisterUserAppRequest: the users of the system are all employees
 export interface UserSystemFormType {
   name: string;
   email: string;
   password: string;
-  role: string;
 }
 
 export interface Tourist {

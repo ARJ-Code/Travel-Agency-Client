@@ -1,30 +1,29 @@
 import { FC, useState, useEffect } from "react";
-import {
-  DatePicker,
-  Form,
-  Input,
-  Modal,
-  Select,
-  Typography,
-  message,
-  InputNumber,
-} from "antd";
+import { DatePicker, Form, Input, InputNumber, message } from "antd";
 import { Image } from "../../../../types/api";
-import { Facility, FacilityType, Hotel } from "../../../../types/services";
+import { FacilityType } from "../../../../types/services";
 import { hotel } from "../../../../api/services";
 import UploadImage from "../../../../common/UploadImage";
-import Title from "antd/es/typography/Title";
 import dayjs from "dayjs";
 import { HotelOfferFormType } from "../../../../types/offers";
 import { facility } from "../../../../api/services";
-import { buildMessage } from "../../../../common/functions";
+import RemoteSelect from "../../../../common/RemoteSelect";
+import { odataOptions } from "../../../../common/odataOptions";
+import FormModal from "../../../../common/FormModal";
+import { EntityFormProps } from "../../../../common/CrudPage";
+import { dateFormat, disabledPast, endDateRule } from "../offerRules";
 
-export interface HotelFormProps {
-  onOk: (form: HotelOfferFormType) => void;
-  onCancel: () => void;
-  values?: HotelOfferFormData;
-  open: boolean;
-}
+// catalogs searched in the server while typing
+const hotelOptions = odataOptions(hotel().get, {
+  select: ["id", "name"],
+  label: (x) => x.name,
+});
+
+const hotelFacilityOptions = odataOptions(facility().get, {
+  select: ["id", "name"],
+  label: (x) => x.name,
+  filter: { type: FacilityType[FacilityType.Hotel] },
+});
 
 export interface HotelOfferFormData {
   name: string;
@@ -38,53 +37,26 @@ export interface HotelOfferFormData {
   facilities: string[];
 }
 
+export type HotelFormProps = EntityFormProps<
+  HotelOfferFormType,
+  HotelOfferFormData
+>;
+
 const HotelOfferForm: FC<HotelFormProps> = ({
   onOk,
   onCancel,
   values,
   open,
 }) => {
-  const [hotels, setHotels] = useState<Hotel[]>([]);
-  const [hotelFacilities, setHotelFacilities] = useState<Facility[]>([]);
   const [form] = Form.useForm<HotelOfferFormData>();
-
-  useEffect(() => {
-    if (open) form.resetFields();
-    if (values) {
-      form.setFieldsValue({ ...values });
-      setImage(values.image);
-    } else {
-      form.setFieldsValue({ price: 0.01, availability: 1 });
-      setImage(undefined);
-    }
-  }, [open, form, values]);
   const [image, setImage] = useState<Image>();
 
-  const load = async () => {
-    const responseHotel = await hotel().get({
-      select: ["id", "name", "category"],
-    });
-
-    const responseFacilities = await facility().get({
-      select: ["id", "name"],
-      filter: { type: FacilityType[FacilityType.Hotel] },
-    });
-
-    if (responseHotel.ok && responseFacilities.ok) {
-      setHotels(responseHotel.value!);
-      setHotelFacilities(responseFacilities.value!);
-    } else {
-      message.error(buildMessage([responseHotel, responseFacilities]));
-    }
-  };
-
   useEffect(() => {
-    load();
-  }, []);
-
-  const disabledDateStart = (current: dayjs.Dayjs) => {
-    return current && current < dayjs();
-  };
+    if (!open) return;
+    form.resetFields();
+    form.setFieldsValue(values ?? { price: 0.01, availability: 1 });
+    setImage(values?.image);
+  }, [open, form, values]);
 
   const disableEndDate = (current: dayjs.Dayjs) => {
     const startDate = form.getFieldValue("startDate");
@@ -92,154 +64,132 @@ const HotelOfferForm: FC<HotelFormProps> = ({
   };
 
   return (
-    <Modal
+    <FormModal
       open={open}
-      title={
-        <Typography>
-          <Title level={3}>Hotel Offer</Title>
-        </Typography>
-      }
-      onOk={form.submit}
+      title={values ? "Edit hotel offer" : "New hotel offer"}
+      form={form}
       onCancel={onCancel}
+      okText={values ? "Save changes" : "Create hotel offer"}
+      size="lg"
+      onFinish={async (values) => {
+        if (!image) {
+          message.error("Upload an image of the offer");
+          return;
+        }
+        return onOk({
+          name: values.name,
+          hotelId: values.hotelId,
+          price: values.price,
+          availability: values.availability,
+          startDate: values.startDate.valueOf(),
+          endDate: values.endDate.valueOf(),
+          description: values.description,
+          imageId: image.id,
+          facilities: values.facilities ?? [],
+        });
+      }}
     >
-      <Form
-        layout="vertical"
-        style={{ marginTop: "20px" }}
-        form={form}
-        onFinish={(values: HotelOfferFormData) => {
-          if (image)
-            onOk({
-              name: values.name,
-              hotelId: values.hotelId,
-              price: values.price,
-              availability: values.availability,
-              startDate: values.startDate.valueOf(),
-              endDate: values.endDate.valueOf(),
-              description: values.description,
-              imageId: image.id,
-              facilities: values.facilities ?? [],
-            });
-          else {
-            message.error("You must upload an image");
-          }
-        }}
+      <Form.Item
+        name="name"
+        label="Name"
+        rules={[{ required: true, message: "Introduce the name" }]}
       >
-        <Form.Item
-          name="name"
-          label="Name"
-          rules={[{ required: true, message: "Introduce the name" }]}
-        >
-          <Input placeholder="Introduce the name" />
-        </Form.Item>
+        <Input placeholder="Weekend in Varadero" />
+      </Form.Item>
 
-        <Form.Item
-          name="hotelId"
-          label="Hotel"
-          rules={[{ required: true, message: "Select the hotel" }]}
-        >
-          <Select
-            showSearch
-            allowClear
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={hotels.map((x) => ({
-              value: x.id,
-              label: x.name,
-              key: x.id,
-            }))}
-            placeholder="Select the hotel"
-          />
-        </Form.Item>
+      <Form.Item
+        name="hotelId"
+        label="Hotel"
+        rules={[{ required: true, message: "Select the hotel" }]}
+      >
+        <RemoteSelect
+          fetchOptions={hotelOptions}
+          allowClear
+          placeholder="Search a hotel"
+        />
+      </Form.Item>
 
-        <Form.Item
-          name="price"
-          label="Price"
-          rules={[{ required: true, message: "Introduce the price" }]}
-        >
-          <InputNumber<string>
-            style={{ width: 200 }}
-            defaultValue="0.01"
-            min="0.01"
-            step="0.01"
-            stringMode
-            placeholder="Introduce the price"
-          />
-        </Form.Item>
+      <Form.Item
+        name="price"
+        label="Price"
+        rules={[{ required: true, message: "Introduce the price" }]}
+      >
+        <InputNumber<string>
+          min="0.01"
+          step="0.01"
+          stringMode
+          prefix="$"
+          placeholder="120.00"
+        />
+      </Form.Item>
 
-        <Form.Item
-          name="availability"
-          label="Availability"
-          rules={[{ required: true, message: "Introduce the availability" }]}
-        >
-          <InputNumber
-            placeholder="Introduce the availability"
-            min={1}
-            max={999}
-            defaultValue={1}
-          />
-        </Form.Item>
+      <Form.Item
+        name="availability"
+        label="Availability"
+        rules={[{ required: true, message: "Introduce the availability" }]}
+      >
+        <InputNumber
+          placeholder="Places, 1 to 999"
+          min={1}
+          max={999}
+        />
+      </Form.Item>
 
-        <Form.Item
-          name="description"
-          label="Description"
-          rules={[{ required: true, message: "Introduce the description" }]}
-        >
-          <Input.TextArea placeholder="Introduce the description" />
-        </Form.Item>
+      <Form.Item
+        name="startDate"
+        label="Start date"
+        rules={[{ required: true, message: "Select the start date" }]}
+      >
+        <DatePicker
+          showTime
+          disabledDate={disabledPast}
+          allowClear={false}
+          format={dateFormat}
+        />
+      </Form.Item>
 
-        <Form.Item
-          name="startDate"
-          label="StartDate"
-          rules={[{ required: true, message: "Select the startDate" }]}
-        >
-          <DatePicker
-            showTime
-            disabledDate={disabledDateStart}
-            allowClear={false}
-            format={"YYYY-MM-DD HH:mm"}
-          />
-        </Form.Item>
+      <Form.Item
+        name="endDate"
+        label="End date"
+        dependencies={["startDate"]}
+        rules={[
+          { required: true, message: "Select the end date" },
+          endDateRule,
+        ]}
+      >
+        <DatePicker
+          showTime
+          disabledDate={disableEndDate}
+          allowClear={false}
+          format={dateFormat}
+        />
+      </Form.Item>
 
-        <Form.Item
-          name="endDate"
-          label="EndDate"
-          rules={[{ required: true, message: "Select the endDate" }]}
-        >
-          <DatePicker
-            showTime
-            disabledDate={disableEndDate}
-            allowClear={false}
-            format={"YYYY-MM-DD HH:mm"}
-          />
-        </Form.Item>
+      <Form.Item
+        name="description"
+        label="Description"
+        className="span-2"
+        rules={[{ required: true, message: "Introduce the description" }]}
+      >
+        <Input.TextArea
+          rows={3}
+          placeholder="What the offer includes, the rooms, the meals..."
+        />
+      </Form.Item>
 
-        <Form.Item name="facilities" label="Facilities">
-          <Select
-            mode="multiple"
-            allowClear
-            showSearch
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={hotelFacilities.map((x) => ({
-              value: x.id,
-              label: x.name,
-              key: x.id,
-            }))}
-            placeholder="Select the facilities"
-          />
-        </Form.Item>
+      <Form.Item name="facilities" label="Facilities" className="span-2">
+        <RemoteSelect
+          fetchOptions={hotelFacilityOptions}
+          mode="multiple"
+          allowClear
+          placeholder="Pool, Wi-Fi..."
+        />
+      </Form.Item>
 
+      <Form.Item label="Image" required className="span-2">
         <UploadImage setImage={setImage} image={image} />
-      </Form>
-    </Modal>
+      </Form.Item>
+    </FormModal>
   );
 };
 

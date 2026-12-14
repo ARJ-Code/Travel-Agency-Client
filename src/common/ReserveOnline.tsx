@@ -1,7 +1,7 @@
-import { UserContext } from "../context/UserProvider";
+import { ShoppingCartOutlined } from "@ant-design/icons";
+import { UserContext } from "../context/UserContext";
 import { useContext, FC, useState } from "react";
-import { Roles } from "../types/auth";
-import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
+import { Roles, UserTouristContext } from "../types/auth";
 import { Button, message } from "antd";
 import { reserveOnline } from "../api/reserves";
 import { ReserveOnlineForm } from "../types/reserves";
@@ -27,21 +27,21 @@ const ReserveOnline: FC<ReserveOnlineProps> = ({
   const { user } = useContext(UserContext);
   const { create } = reserveOnline();
 
-  const userIdentity = (user as any)?.userIdentity;
+  const userIdentity = (user as UserTouristContext | null)?.userIdentity;
   const [show, setShow] = useState<boolean>(false);
 
   const reserve = async (form: ReserveOnlineForm) => {
     setLoading(true);
-    console.log(form);
 
     const response = await create(form);
 
     if (response.ok) {
       message.success("Reserve created");
       reload();
-    } else message.error(response.message);
+    }
 
     setLoading(false);
+    return response;
   };
 
   return (
@@ -51,10 +51,11 @@ const ReserveOnline: FC<ReserveOnlineProps> = ({
           <div className="center-content mt-5">
             <Button
               type="primary"
+              icon={<ShoppingCartOutlined />}
               onClick={() => setShow(true)}
-              disabled={loading}
+              disabled={loading || availability <= 0}
             >
-              <ShoppingCartOutlinedIcon />
+              Reserve
             </Button>
           </div>
 
@@ -62,15 +63,13 @@ const ReserveOnline: FC<ReserveOnlineProps> = ({
             isOnline={true}
             availability={availability}
             userIdentity={{
-              name: userIdentity.name,
-              nationality: userIdentity.nationality,
-              identityDocument: userIdentity.identityDocument,
+              name: userIdentity?.name ?? "",
+              nationality: userIdentity?.nationality ?? "",
+              identityDocument: userIdentity?.identityDocument ?? "",
             }}
             open={show}
-            onOk={(form) => {
-              setShow(false);
-
-              reserve({
+            onOk={async (form) => {
+              const response = await reserve({
                 id,
                 isSingleOffer,
                 userIdentities: form.userIdentities,
@@ -81,6 +80,8 @@ const ReserveOnline: FC<ReserveOnlineProps> = ({
                   identityDocument: form.identityDocument,
                 },
               });
+              if (response.ok) setShow(false);
+              return response;
             }}
             onCancel={() => setShow(false)}
           />

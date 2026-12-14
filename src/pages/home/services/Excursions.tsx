@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useState } from "react";
 import { excursion } from "../../../api/services";
 import {
   Excursion,
@@ -6,9 +6,10 @@ import {
   TouristActivity,
   TouristPlace,
 } from "../../../types/services";
-import { Col, Row, Tooltip, message } from "antd";
-import { EyeOutlined } from "@ant-design/icons";
+import { Col, Row } from "antd";
+import { EyeOutlined, TagFilled } from "@ant-design/icons";
 import ShowEntities from "../../../common/ShowEntities";
+import CardAction from "../../../common/CardAction";
 import ShowExcursion from "../../show/services/ShowExcursion";
 import ShowPlace, { ShowMiniPlace } from "../../show/services/ShowPlace";
 import ShowTouristActivity, {
@@ -17,41 +18,31 @@ import ShowTouristActivity, {
 import ShowHotel, { ShowMiniHotel } from "../../show/services/ShowHotel";
 import SlideCard from "../../../common/SlideCard";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { Filter } from "odata-query";
-import LocalOfferIcon from "@mui/icons-material/LocalOffer";
+import { useNavigate } from "react-router";
+import { Filter } from "../../../types/odata";
+import { searchParamsFilters, useCatalog } from "../../../common/catalog";
+
+// ?type=overNight (with hotels) or ?type=simple (without them)
+const typeFilter = (params: URLSearchParams): Filter[] => {
+  const type = params.get("type");
+  if (type === "overNight") return [{ hotels: { any: {} } }];
+  if (type === "simple") return [{ not: { hotels: { any: {} } } }];
+  return [];
+};
 
 const Excursions = () => {
   const { get } = excursion();
 
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const [data, setData] = useState<Excursion[]>([]);
   const [selected, setSelected] = useState<Excursion>();
   const [selectedPlace, setSelectedPlace] = useState<TouristPlace>();
   const [selectedActivity, setSelectedActivity] = useState<TouristActivity>();
   const [selectedHotel, setSelectedHotel] = useState<Hotel>();
 
-  const [loading, setLoading] = useState<boolean>(false);
-
-  const buildFilter = (): Filter => {
-    const f: Filter[] = [];
-
-    const type = searchParams.get("type");
-    if (type === "overNight") f.push({ hotels: { any: {} } });
-    if (type === "simple") f.push({ not: { hotels: { any: {} } } });
-
-    const search = searchParams.get("search");
-    if (search) f.push({ name: { contains: search } });
-
-    return { and: f };
-  };
-
-  const load = async (filter: Filter) => {
-    setLoading(true);
-
-    const result = await get({
+  const { data, loading, pagination } = useCatalog<Excursion>((params, page) =>
+    get({
+      ...page,
       select: ["id", "name"],
       expand: {
         places: {
@@ -84,19 +75,9 @@ const Excursions = () => {
         },
         image: { select: ["id", "name", "url"] },
       },
-      filter,
-    });
-
-    if (result.ok) setData(result.value!);
-    else message.error(result.message);
-
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    load(buildFilter());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+      filter: { and: [...typeFilter(params), ...searchParamsFilters(params)] },
+    })
+  );
 
   const filterItem: FilterItem = {
     options: [
@@ -119,6 +100,7 @@ const Excursions = () => {
           <ShowEntities
             loading={loading}
             data={data}
+            pagination={pagination}
             content={(value: Excursion) => {
               let node: ReactNode[] = [];
 
@@ -146,21 +128,17 @@ const Excursions = () => {
               return <SlideCard data={node} size="4" />;
             }}
             actions={(value: Excursion) => [
-              <Tooltip title="Show Excursion">
-                <EyeOutlined
-                  style={{ fontSize: "20px" }}
-                  onClick={() => setSelected(value)}
-                />
-              </Tooltip>,
-              <Tooltip title="Show Offers">
-                <LocalOfferIcon
-                  onClick={() =>
-                    navigate(`/offer/excursion?excursion=${value.id}`)
-                  }
-                  style={{ paddingTop: "3px" }}
-                  fontSize="small"
-                />
-              </Tooltip>,
+              <CardAction
+                icon={<EyeOutlined />}
+                label="Details"
+                onClick={() => setSelected(value)}
+                primary
+              />,
+              <CardAction
+                icon={<TagFilled />}
+                label="See offers"
+                onClick={() => navigate(`/offer/excursion?excursion=${value.id}`) }
+              />,
             ]}
             convert={(value: Excursion) => ({
               title: value.name,

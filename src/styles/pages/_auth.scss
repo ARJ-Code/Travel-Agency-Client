@@ -1,26 +1,156 @@
+// a photo with the brand on the left, the form on the right; only the form on
+// phones
 .auth-main {
-  background-color: gold;
-  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--surface);
+}
+
+.auth-visual {
+  position: relative;
   display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 14px;
+  padding: 48px;
+  color: white;
+  background:
+    linear-gradient(to top, rgba(14, 30, 69, 0.95), rgba(14, 30, 69, 0.35)),
+    url("https://viajes.nationalgeographic.com.es/medio/2022/07/13/paris_37bc088a_1280x720.jpg")
+      center / cover;
+}
+
+.auth-visual-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+}
+
+.auth-visual-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(36px, 4vw, 56px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  max-width: 12ch;
+}
+
+.auth-visual-text {
+  max-width: 44ch;
+  color: rgba(255, 255, 255, 0.82);
+  line-height: 1.55;
+}
+
+.auth-panel {
+  display: flex;
+  align-items: center;
   justify-content: center;
-  height: 100vh;
-  width: 100vw;
+  padding: 40px 24px;
+  overflow-y: auto;
 }
 
 .auth-box {
-  background-color: white;
-  width: 40%;
-  border: 2px solid blue;
-  border-radius: 20px;
-}
+  width: 100%;
+  max-width: 420px;
 
-@media (max-width: 600px) {
-  .auth-box {
-    width: 90%;
+  .ant-form {
+    margin: 24px 0 8px;
   }
 }
 
-.auth-btn {
-  width: 40%;
+.auth-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  h2.ant-typography {
+    color: var(--heading);
+  }
+}
+
+.auth-logo {
+  width: 48px;
+  height: 48px;
   border-radius: 12px;
+}
+
+.auth-btn {
+  width: 100%;
+}
+
+.auth-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+@media (max-width: 768px) {
+  .auth-main {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-visual {
+    display: none;
+  }
+
+  .auth-panel {
+    align-items: flex-start;
+    padding: 32px 20px;
+  }
+
+  .auth-header h2.ant-typography {
+    font-size: 24px;
+  }
+}
+
+// the register forms: two sections, the short fields in pairs
+.auth-box-wide {
+  max-width: 560px;
+}
+
+.auth-intro {
+  margin: 16px 0 0 !important;
+}
+
+.auth-kind {
+  margin: 20px 0 4px;
+}
+
+.auth-section {
+  margin: 20px 0 8px;
+  padding: 0;
+  border: none;
+
+  legend {
+    margin-bottom: 12px;
+    font-family: var(--display);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--heading);
+  }
+}
+
+.auth-hint {
+  margin-top: -6px !important;
+  font-size: 13px;
+}
+
+.auth-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+}
+
+.auth-links {
+  margin-top: 20px;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .auth-pair {
+    grid-template-columns: 1fr;
+  }
 }

@@ -14,6 +14,7 @@ import { FC } from "react";
 import { UndoOutlined, FilterFilled } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { FilterItem, FilterSearchFormProps } from "./FilterSearch";
+import RemoteSelect from "./RemoteSelect";
 
 export interface DesktopFilterSearchProps {
   filters: FilterItem[];
@@ -40,36 +41,48 @@ const DesktopFilterSearch: FC<DesktopFilterSearchProps> = ({
     reset,
   } = formProps;
 
+  const onFilterChange = (f: FilterItem, value?: string) => {
+    const params = Object.fromEntries(searchParams);
+
+    const key = f.key ?? f.name.toLowerCase();
+    if (value) params[key] = value;
+    else delete params[key];
+
+    setSearchParams(params);
+  };
+
   return (
-    <Form form={form}>
+    <Form form={form} className="filter-bar">
       <Row justify="space-between">
         <Col>
           <Row gutter={5} style={{ height: 40 }}>
             {filters.map((f, idx) => (
               <Col key={idx}>
                 <Form.Item name={idx}>
-                  <Select
-                    onChange={(e) => {
-                      const params = Object.fromEntries(searchParams);
-
-                      const key = f.key ?? f.name.toLowerCase();
-                      if (e) params[key] = e;
-                      else delete params[key];
-
-                      setSearchParams(params);
-                    }}
-                    style={f.styles}
-                    showSearch={f.search}
-                    filterOption={(input, option) =>
-                      (option?.label
-                        ?.toString()
-                        ?.toLowerCase()
-                        ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-                    }
-                    allowClear
-                    options={f.options}
-                    placeholder={f.name}
-                  />
+                  {f.fetchOptions ? (
+                    <RemoteSelect
+                      fetchOptions={f.fetchOptions}
+                      onChange={(e) => onFilterChange(f, e)}
+                      style={f.styles}
+                      allowClear
+                      placeholder={f.name}
+                    />
+                  ) : (
+                    <Select
+                      onChange={(e) => onFilterChange(f, e)}
+                      style={f.styles}
+                      showSearch={f.search}
+                      filterOption={(input, option) =>
+                        (option?.label
+                          ?.toString()
+                          ?.toLowerCase()
+                          ?.indexOf(input.toLowerCase()) ?? -1) >= 0
+                      }
+                      allowClear
+                      options={f.options}
+                      placeholder={f.name}
+                    />
+                  )}
                 </Form.Item>
               </Col>
             ))}
