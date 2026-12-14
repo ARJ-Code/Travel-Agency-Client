@@ -38,9 +38,10 @@ const ReserveOnline: FC<ReserveOnlineProps> = ({
     if (response.ok) {
       message.success("Reserve created");
       reload();
-    } else message.error(response.message);
+    }
 
     setLoading(false);
+    return response;
   };
 
   return (
@@ -67,10 +68,8 @@ const ReserveOnline: FC<ReserveOnlineProps> = ({
               identityDocument: userIdentity?.identityDocument ?? "",
             }}
             open={show}
-            onOk={(form) => {
-              setShow(false);
-
-              reserve({
+            onOk={async (form) => {
+              const response = await reserve({
                 id,
                 isSingleOffer,
                 userIdentities: form.userIdentities,
@@ -81,6 +80,8 @@ const ReserveOnline: FC<ReserveOnlineProps> = ({
                   identityDocument: form.identityDocument,
                 },
               });
+              if (response.ok) setShow(false);
+              return response;
             }}
             onCancel={() => setShow(false)}
           />

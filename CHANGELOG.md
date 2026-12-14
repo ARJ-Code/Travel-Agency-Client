@@ -20,6 +20,13 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - CI on every push and pull request, and GitHub releases with the built app
   (`travel-agency-client-X.Y.Z.tar.gz`) on every new version in `main`.
 
+### Fixed
+
+- Registering an agency sent the fax number with the wrong name, so the API
+  rejected it.
+- A link with a price range lost it when the page loaded.
+- Editing an excursion offer opened without its excursion.
+
 ### Changed
 
 - Mobile support: below 768px the menu opens from a button in the header and
@@ -57,6 +64,15 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The catalog cards show their places, activities and hotels as chips with
   their whole names, and their actions with a label (Details, See offers,
   places left, reactions).
+- Forms open as wide as the screen allows, with the fields in two columns
+  and labels; they stay open when the API rejects the data and mark the
+  fields it rejected, instead of closing and losing what was typed.
+- Login and register: sections, password with confirmation, a switch
+  between traveler and agency, and the API errors on their fields.
+- Reserves: every person in a card, add or remove people, and the rules of
+  the API (at least one person, a card of 12 to 19 digits).
+- Deleting asks for confirmation.
+- Pages load faster: each area of the app is downloaded when it is visited.
 - The public site has a top bar with what you can book and the account menu;
   the side menu is only in the agency and admin panels, which the account
   menu opens.

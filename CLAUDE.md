@@ -120,11 +120,21 @@ src/
   lets a user in if it has one of `requiredRoles`; `Roles.User` means any
   logged in user. Guard both the route group and, when it is narrower, the
   route itself.
-- The CRUD screens follow one pattern (see `pages/app/city/CityApp.tsx`):
-  the controller from `api/`, a `load` passed to `TableEntities` (which
-  holds the search, the filters and printing, and exposes `reload`/`reset`
-  through a ref), a form modal for create and edit, a show modal, and
-  `message.success` / `message.error` with the API message.
+- Panel screens that list, create, edit and delete an entity are a
+  `CrudPage` (`src/common/CrudPage.tsx`, model `pages/app/city/CityApp.tsx`):
+  title, entity, controller, `query(search, filters)`, columns (it adds
+  Show/Edit/Delete, with a confirmation to delete), `Form`, `toFormValues`
+  and `renderShow`. Their forms are a `FormModal` with `EntityFormProps`
+  (model `CityForm.tsx`): width by screen (`size="lg"` for wide forms), two
+  columns (`className="span-2"` for a whole row), labels on every field, and
+  `onFinish` returns `onOk(...)`, so the modal stays open and marks the
+  fields when the API rejects (`showApiErrors`, `src/common/apiErrors.ts`).
+  Name the fields as the API names them so its `errors` land on them.
+- Public catalog pages use `useCatalog` (`src/common/catalog.ts`, model
+  `pages/home/offers/HotelOffer.tsx`): one `fetchPage(params, page)` with the
+  page's select/expand and its filters (`searchParamsFilters`,
+  `idParamFilter`, fixed filters), `keep` for what the server cannot filter,
+  and `useReactions` for likes.
 
 ## UI
 

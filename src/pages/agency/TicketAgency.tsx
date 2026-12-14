@@ -47,9 +47,10 @@ const TicketAgency = () => {
     if (response.ok) {
       message.success("Reserve created");
       tableRef.current.reload();
-    } else message.error(response.message);
+    }
 
     setLoading(false);
+    return response;
   };
 
   const load = async (
@@ -340,16 +341,18 @@ const TicketAgency = () => {
           isOnline={false}
           availability={getPackageAvailability(selected)}
           open={reserveModal}
-          onOk={(form) => {
-            const p = selected;
-            setReserveModal(false);
-            setSelected(undefined);
-            reserve({
+          onOk={async (form) => {
+            const response = await reserve({
               userIdentities: form.userIdentities,
-              id: p.id,
+              id: selected.id,
               isSingleOffer: false,
               userIdentity: form.userIdentities[0],
             });
+            if (response.ok) {
+              setReserveModal(false);
+              setSelected(undefined);
+            }
+            return response;
           }}
           onCancel={() => {
             setReserveModal(false);
