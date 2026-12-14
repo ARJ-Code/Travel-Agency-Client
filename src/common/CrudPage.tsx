@@ -1,4 +1,4 @@
-import { ComponentType, ReactNode, useMemo, useRef, useState } from "react";
+import { ComponentType, ReactNode, useRef, useState } from "react";
 import { Button, message, Popconfirm, Space, Tooltip, Typography } from "antd";
 import { ColumnsType } from "antd/es/table";
 import {
@@ -66,15 +66,10 @@ function CrudPage<T extends { id: string }, F, V>({
   const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<T>();
+  // taken when Edit is clicked: the same object while it is edited, so the
+  // form does not reset what the user types
+  const [editValues, setEditValues] = useState<V>();
   const [showing, setShowing] = useState<T>();
-
-  // the same object while the same element is edited, so the form does not
-  // reset what the user types
-  const editValues = useMemo(
-    () => (editing && toFormValues ? toFormValues(editing) : undefined),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [editing]
-  );
 
   const tableRef = useRef<TableEntitiesRef>({
     reload: () => {},
@@ -146,7 +141,10 @@ function CrudPage<T extends { id: string }, F, V>({
               type="text"
               icon={<EditOutlined />}
               aria-label={`Edit ${entity}`}
-              onClick={() => setEditing(value)}
+              onClick={() => {
+                setEditing(value);
+                setEditValues(toFormValues(value));
+              }}
             />
           </Tooltip>
         )}

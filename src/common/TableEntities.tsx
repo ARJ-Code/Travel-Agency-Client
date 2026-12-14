@@ -1,7 +1,7 @@
 import { Button, Col, Form, Input, Row, Select, Table, Typography } from "antd";
 import { ColumnsType } from "antd/es/table";
 import Title from "antd/es/typography/Title";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useEffectEvent } from "react";
 import { PrinterOutlined, UndoOutlined } from "@ant-design/icons";
 import React, { forwardRef, useImperativeHandle } from "react";
 import { FilterItem } from "./FilterSearch";
@@ -89,10 +89,13 @@ const TableEntities = <T extends object>(
     reload: loadPage,
   }));
 
+  // load reads the latest props; the page reloads only when these change
+  // not pagination.current in the deps: the linter takes .current for a ref
+  const { current: currentPage, pageSize } = pagination;
+  const onQueryChange = useEffectEvent(loadPage);
   useEffect(() => {
-    loadPage();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search, filterValues, pagination.current, pagination.pageSize]);
+    onQueryChange();
+  }, [search, filterValues, currentPage, pageSize]);
 
   return (
     <div className="table-panel">

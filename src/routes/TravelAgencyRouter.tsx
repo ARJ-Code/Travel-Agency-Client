@@ -1,5 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router";
-import { lazy, Suspense, useContext, useEffect } from "react";
+import { lazy, Suspense, useContext, useEffect, useEffectEvent } from "react";
 import { UserContext } from "../context/UserContext";
 import { authService } from "../api/auth";
 import { ApiResponse } from "../types/api";
@@ -39,9 +39,10 @@ const TravelAgencyRouter = () => {
     if (user) setLoading(false);
   }, [user]);
 
+  // once, when the app starts
+  const checkOnStart = useEffectEvent(checkRegister);
   useEffect(() => {
-    checkRegister();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    checkOnStart();
   }, []);
 
   return (

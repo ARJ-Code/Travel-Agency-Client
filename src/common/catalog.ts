@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState, useEffectEvent } from "react";
 import { useSearchParams } from "react-router";
 import { message } from "antd";
 import dayjs from "dayjs";
@@ -71,10 +71,12 @@ export function useCatalog<T>(
     setLoading(false);
   };
 
+  // not pagination.current in the deps: the linter takes .current for a ref
+  const { current: currentPage, pageSize } = pagination;
+  const onQueryChange = useEffectEvent(reload);
   useEffect(() => {
-    reload();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, pagination.current, pagination.pageSize]);
+    onQueryChange();
+  }, [searchParams, currentPage, pageSize]);
 
   return {
     data,

@@ -1,4 +1,4 @@
-import { FC, useEffect, useRef, useState } from "react";
+import { FC, useEffect, useRef, useState, useEffectEvent } from "react";
 import { Select, SelectProps, Spin } from "antd";
 import { DefaultOptionType } from "antd/es/select";
 
@@ -53,15 +53,15 @@ const RemoteSelect: FC<RemoteSelectProps> = ({
     );
   };
 
+  const searchFirst = useEffectEvent(() => search(""));
   useEffect(() => {
-    search("");
+    searchFirst();
     return () => window.clearTimeout(timer.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const known = merge(options, selected);
 
-  useEffect(() => {
+  const resolveLabels = useEffectEvent(() => {
     const values: unknown[] =
       value === undefined || value === null
         ? []
@@ -77,8 +77,12 @@ const RemoteSelect: FC<RemoteSelectProps> = ({
       fetchOptions("", missing).then((found) =>
         setSelected((prev) => merge(prev, found))
       );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(value)]);
+  });
+  // the same values in a new array are not a change
+  const valueKey = JSON.stringify(value);
+  useEffect(() => {
+    resolveLabels();
+  }, [valueKey]);
 
   return (
     <Select

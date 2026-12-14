@@ -1,5 +1,5 @@
 import { Button, Card, Checkbox, Col, Form, Input, Row, message } from "antd";
-import { FC, useEffect, useState } from "react";
+import { FC, useEffect, useState, useEffectEvent } from "react";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { UserIdentityForm } from "../../types/auth";
 import { ApiResponse } from "../../types/api";
@@ -96,7 +96,8 @@ const ReserveForm: FC<ReserveFormProps> = ({
 
   const [includeReserver, setIncludeReserver] = useState(true);
 
-  useEffect(() => {
+  // with the reserver included, drop the last person if it no longer fits
+  const onIncludeReserver = useEffectEvent(() => {
     const values = form.getFieldsValue();
 
     if (includeReserver && values.userIdentities) {
@@ -109,10 +110,12 @@ const ReserveForm: FC<ReserveFormProps> = ({
         });
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    onIncludeReserver();
   }, [includeReserver]);
 
-  useEffect(() => {
+  const onOpen = useEffectEvent(() => {
     if (open) {
       // the reserver is named as in the API (userIdentity), so the API errors
       // land on its fields
@@ -127,7 +130,9 @@ const ReserveForm: FC<ReserveFormProps> = ({
       });
       setIncludeReserver(true);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    onOpen();
   }, [open]);
 
   return (
