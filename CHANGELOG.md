@@ -5,6 +5,8 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-14
+
 ### Changed
 
 - **Requires the Travel Agency API 2.0.0** (plain HTTP responses, ProblemDetails
