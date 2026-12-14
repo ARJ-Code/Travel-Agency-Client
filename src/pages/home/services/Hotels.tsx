@@ -2,17 +2,16 @@ import { useEffect, useState } from "react";
 import { hotel } from "../../../api/services";
 import { Hotel, HotelCategory, TouristPlace } from "../../../types/services";
 import { Col, Row, Tooltip, message } from "antd";
-import { EyeOutlined } from "@ant-design/icons";
+import { EyeOutlined, TagFilled } from "@ant-design/icons";
 import ShowEntities from "../../../common/ShowEntities";
 import { buildMessage } from "../../../common/functions";
 import ShowPlace, { ShowMiniPlace } from "../../show/services/ShowPlace";
 import ShowHotel from "../../show/services/ShowHotel";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router";
 import { Filter } from "odata-query";
 import SlideCard from "../../../common/SlideCard";
 import { HotelCategoryComp } from "../../../common/service/HotelCategory";
-import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 
 const Hotels = () => {
   const { get } = hotel();
@@ -137,10 +136,9 @@ const Hotels = () => {
                 />
               </Tooltip>,
               <Tooltip title="Show Offers">
-                <LocalOfferIcon
+                <TagFilled
                   onClick={() => navigate(`/offer/hotel?hotel=${value.id}`)}
-                  style={{ paddingTop: "3px" }}
-                  fontSize="small"
+                  style={{ cursor: "pointer" }}
                 />
               </Tooltip>,
             ]}

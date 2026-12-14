@@ -2,7 +2,7 @@
 # Publishes a release from develop:
 #   1. bumps the version in package.json;
 #   2. turns the [Unreleased] section of CHANGELOG.md into the new version with today's date;
-#   3. runs the checks (type check, tests, CI build) and commits on develop;
+#   3. runs the checks (lint, tests, type check and build) and commits on develop;
 #   4. merges develop into main and pushes both branches.
 # The push to main makes GitHub Actions build the app and publish the release vX.Y.Z.
 #
@@ -63,9 +63,9 @@ today="$(date +%Y-%m-%d)"
 perl -0pi -e "s/^  \"version\": \"[^\"]*\"/  \"version\": \"$new\"/m" package.json
 perl -0pi -e "s/^## \[Unreleased\]\n/## [Unreleased]\n\n## [$new] - $today\n/m" CHANGELOG.md
 yarn install --frozen-lockfile --silent
-yarn --silent tsc --noEmit
-CI=true yarn --silent test --watchAll=false --passWithNoTests
-CI=true yarn --silent build >/dev/null
+yarn --silent lint
+yarn --silent test
+yarn --silent build >/dev/null
 
 # [skip ci]: the push to develop must not run CI; the release workflow on main tests the same code
 git commit -q -am "Release v$new [skip ci]"

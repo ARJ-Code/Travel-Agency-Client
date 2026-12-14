@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router";
 import Hotels from "../pages/home/services/Hotels";
 import Excursions from "../pages/home/services/Excursions";
 import Flights from "../pages/home/services/Flights";

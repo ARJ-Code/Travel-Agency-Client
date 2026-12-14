@@ -2,7 +2,7 @@ import { Col, message, Row, Tag, Tooltip, Typography } from "antd";
 import { FilterValue } from "antd/es/table/interface";
 import { Filter } from "odata-query";
 import { useState, useRef, useContext } from "react";
-import { EyeOutlined } from "@ant-design/icons";
+import { EyeOutlined, ShoppingCartOutlined } from "@ant-design/icons";
 import {
   endDate,
   getPackageAvailability,
@@ -17,7 +17,6 @@ import { Package } from "../../types/packages";
 import ShowPackage from "../show/offers/ShowPackage";
 import dayjs from "dayjs";
 import ReserveForm from "../reserve/ReserveForm";
-import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import { reserveTicket } from "../../api/reserves";
 import { ReserveTicketForm } from "../../types/reserves";
 
@@ -302,7 +301,7 @@ const TicketAgency = () => {
                       </Col>
                       <Col>
                         <Tooltip title="Reserve">
-                          <ShoppingCartOutlinedIcon
+                          <ShoppingCartOutlined
                             style={{ fontSize: "14px", cursor: "pointer" }}
                             onClick={() => {
                               setSelected(v);

@@ -1,7 +1,7 @@
 import { Button, Modal, Table, Typography } from "antd";
 import { UserIdentity } from "../../types/auth";
 import { FC, useRef } from "react";
-import ReactToPrint from "react-to-print";
+import { useReactToPrint } from "react-to-print";
 import PrintDocument from "../../common/PrintDocumnet";
 
 export interface ShowUsersInReserveProps {
@@ -15,7 +15,8 @@ const ShowUsersInReserve: FC<ShowUsersInReserveProps> = ({
   users,
   onOk,
 }) => {
-  const componentRef = useRef<any>(null);
+  const componentRef = useRef<HTMLDivElement>(null);
+  const print = useReactToPrint({ contentRef: componentRef });
   return (
     <Modal
       open={open}
@@ -26,10 +27,9 @@ const ShowUsersInReserve: FC<ShowUsersInReserveProps> = ({
       cancelButtonProps={{ style: { display: "none" } }}
     >
       <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        <ReactToPrint
-          trigger={() => <Button type="primary">Print</Button>}
-          content={() => componentRef.current}
-        />
+        <Button type="primary" onClick={() => print()}>
+          Print
+        </Button>
       </div>
       <div className="m-5">
         <div ref={componentRef}>

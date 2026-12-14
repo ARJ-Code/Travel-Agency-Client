@@ -1,4 +1,4 @@
-# Type check, tests and production build: on every push (except main, whose
+# Lint, tests, type check and production build: on every push (except main, whose
 # pushes run the release workflow, which calls this one) and on every pull
 # request.
 name: CI
@@ -16,19 +16,17 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # CI=true makes CRA treat ESLint warnings as errors and runs Jest once.
-    env:
-      CI: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: yarn
       - run: yarn install --frozen-lockfile
-      - name: Type check
-        run: yarn tsc --noEmit
+      - name: Lint
+        run: yarn lint
       - name: Test
-        run: yarn test --watchAll=false --passWithNoTests
+        run: yarn test
+      # tsc --noEmit and vite build
       - name: Build
         run: yarn build

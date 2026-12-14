@@ -1,7 +1,7 @@
+import { ArrowRightOutlined } from "@ant-design/icons";
 import { FC, ReactNode } from "react";
 import { Typography } from "antd";
 import dayjs from "dayjs";
-import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
 import { useMediaQuery } from "react-responsive";
 
 export interface OfferFooterImageProps {
@@ -42,7 +42,7 @@ const OfferFooterImage: FC<OfferFooterImageProps> = ({
           </div>
         </div>
         <div>
-          <ArrowForwardOutlinedIcon
+          <ArrowRightOutlined
             style={{ marginLeft: "3px", marginRight: "3px", fontSize: "14px" }}
           />
         </div>

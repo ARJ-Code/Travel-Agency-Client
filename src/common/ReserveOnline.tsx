@@ -1,7 +1,7 @@
+import { ShoppingCartOutlined } from "@ant-design/icons";
 import { UserContext } from "../context/UserProvider";
 import { useContext, FC, useState } from "react";
 import { Roles } from "../types/auth";
-import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import { Button, message } from "antd";
 import { reserveOnline } from "../api/reserves";
 import { ReserveOnlineForm } from "../types/reserves";
@@ -54,7 +54,7 @@ const ReserveOnline: FC<ReserveOnlineProps> = ({
               onClick={() => setShow(true)}
               disabled={loading}
             >
-              <ShoppingCartOutlinedIcon />
+              <ShoppingCartOutlined />
             </Button>
           </div>
 

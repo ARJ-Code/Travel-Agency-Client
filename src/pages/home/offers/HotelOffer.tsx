@@ -1,7 +1,7 @@
 import { Col, message, Row, Tooltip } from "antd";
 import { Filter } from "odata-query";
 import { useContext, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { hotelOffer } from "../../../api/offers";
 import { hotel } from "../../../api/services";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
@@ -13,13 +13,12 @@ import { HotelOfferType, ReactionState } from "../../../types/offers";
 import { Hotel } from "../../../types/services";
 import ShowHotelOffer from "../../show/offers/ShowHotelOffer";
 import { ShowMiniHotel } from "../../show/services/ShowHotel";
-import { EyeOutlined, LikeFilled, DislikeFilled } from "@ant-design/icons";
+import { DislikeFilled, EyeOutlined, LikeFilled, TagFilled } from "@ant-design/icons";
 import ShowHotel from "../../show/services/ShowHotel";
 import {
   reactionLogic,
   selectedReaction,
 } from "../../../common/offers/reactions";
-import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 import dayjs from "dayjs";
 import { offerAvailability } from "../../../common/offers/functions";
 import ReserveOnline from "../../../common/ReserveOnline";
@@ -203,10 +202,7 @@ const HotelOffer = () => {
                 />
               </Tooltip>,
               <Tooltip title="Availability">
-                <LocalOfferIcon
-                  style={{ paddingTop: "3px" }}
-                  fontSize="small"
-                />{" "}
+                <TagFilled />{" "}
                 {offerAvailability(value)}
               </Tooltip>,
 

@@ -22,7 +22,7 @@ import { useContext, useState } from "react";
 import { UserContext } from "../../context/UserProvider";
 import { authService } from "../../api/auth";
 import { ApiResponse } from "../../types/api";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import MySpin from "../../layout/MySpin";
 
 const AgencyRegister = () => {

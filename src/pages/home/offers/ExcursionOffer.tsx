@@ -6,11 +6,11 @@ import SlideCard from "../../../common/SlideCard";
 import ShowExcursion, {
   ShowMiniExcursion,
 } from "../../show/services/ShowExcursion";
-import { EyeOutlined, LikeFilled, DislikeFilled } from "@ant-design/icons";
+import { DislikeFilled, EyeOutlined, LikeFilled, TagFilled } from "@ant-design/icons";
 import { excursionOffer } from "../../../api/offers";
 import ShowExcursionOffer from "../../show/offers/ShowExcursionOffer";
 import { Excursion } from "../../../types/services";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { Filter } from "odata-query";
 import { excursion } from "../../../api/services";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
@@ -21,7 +21,6 @@ import {
   reactionLogic,
   selectedReaction,
 } from "../../../common/offers/reactions";
-import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 import dayjs from "dayjs";
 import { offerAvailability } from "../../../common/offers/functions";
 import OfferFooterImage from "../../../common/OfferFooterImage";
@@ -223,10 +222,7 @@ const ExcursionOffer = () => {
               <Tooltip title="Availability">
                 <Row gutter={2}>
                   <Col>
-                    <LocalOfferIcon
-                      style={{ paddingTop: "3px" }}
-                      fontSize="small"
-                    />
+                    <TagFilled />
                   </Col>
                   <Col>{offerAvailability(value)}</Col>
                 </Row>

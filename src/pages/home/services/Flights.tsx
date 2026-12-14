@@ -2,16 +2,15 @@ import { useEffect, useState } from "react";
 import { flight, city } from "../../../api/services";
 import { City, Flight } from "../../../types/services";
 import { Tooltip, message } from "antd";
-import { EyeOutlined } from "@ant-design/icons";
+import { EyeOutlined, TagFilled } from "@ant-design/icons";
 import ShowEntities from "../../../common/ShowEntities";
 import SlideCard from "../../../common/SlideCard";
 import ShowFlight, { buildDuration } from "../../show/services/ShowFlight";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
 import { Filter } from "odata-query";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router";
 import { isGuid } from "../../../common/functions";
 import ShowCity, { ShowMiniCity } from "../../show/services/ShowCity";
-import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 
 
 const Flights = () => {
@@ -145,12 +144,11 @@ const Flights = () => {
             />
           </Tooltip>,
           <Tooltip title="Show Offers">
-          <LocalOfferIcon
+          <TagFilled
             onClick={() =>
               navigate(`/offer/flight?flight=${value.id}`)
             }
-            style={{ paddingTop: "3px" }}
-            fontSize="small"
+            style={{ cursor: "pointer" }}
           />
         </Tooltip>,
         ]}

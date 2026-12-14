@@ -2,7 +2,7 @@ import buildQuery, { QueryOptions } from "odata-query";
 import camelcaseKeys from "camelcase-keys";
 import { ApiResponse, HttpMethods } from "../types/api";
 
-const baseUrl: string | undefined = process.env.REACT_APP_API_URL;
+const baseUrl: string | undefined = import.meta.env.VITE_API_URL;
 
 export const fetchNoToken = (
   endpoint: string,

@@ -7,7 +7,7 @@ import {
   TouristPlace,
 } from "../../../types/services";
 import { Col, Row, Tooltip, message } from "antd";
-import { EyeOutlined } from "@ant-design/icons";
+import { EyeOutlined, TagFilled } from "@ant-design/icons";
 import ShowEntities from "../../../common/ShowEntities";
 import ShowExcursion from "../../show/services/ShowExcursion";
 import ShowPlace, { ShowMiniPlace } from "../../show/services/ShowPlace";
@@ -17,9 +17,8 @@ import ShowTouristActivity, {
 import ShowHotel, { ShowMiniHotel } from "../../show/services/ShowHotel";
 import SlideCard from "../../../common/SlideCard";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router";
 import { Filter } from "odata-query";
-import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 
 const Excursions = () => {
   const { get } = excursion();
@@ -153,12 +152,11 @@ const Excursions = () => {
                 />
               </Tooltip>,
               <Tooltip title="Show Offers">
-                <LocalOfferIcon
+                <TagFilled
                   onClick={() =>
                     navigate(`/offer/excursion?excursion=${value.id}`)
                   }
-                  style={{ paddingTop: "3px" }}
-                  fontSize="small"
+                  style={{ cursor: "pointer" }}
                 />
               </Tooltip>,
             ]}

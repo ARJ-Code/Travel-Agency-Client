@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router";
 import OfferRoute from "./OfferRoute";
 import ServiceRoute from "./ServiceRoute";
 import Packages from "../pages/home/packages/Packages";

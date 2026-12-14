@@ -39,7 +39,7 @@ from `CHANGELOG.md`.
    GitHub release: it is outward facing and hard to undo. Do not run it without an explicit yes.
 
 7. **Publish.** `scripts/release.sh <version>`. It updates `package.json` and `CHANGELOG.md`,
-   runs the type check, the tests and `CI=true yarn build`, commits `Release vX.Y.Z [skip ci]`
+   runs `yarn lint`, `yarn test` and `yarn build` (type check and Vite build), commits `Release vX.Y.Z [skip ci]`
    on `develop` (the release workflow already tests that code), merges into `main` and pushes
    both branches.
 

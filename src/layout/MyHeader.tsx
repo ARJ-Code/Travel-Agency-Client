@@ -3,7 +3,7 @@ import { FC, useContext } from "react";
 import { UserContext } from "../context/UserProvider";
 import { Image } from "antd";
 import logo from "../assets/logo.jpg";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 interface MyHeaderProps {
   showSidebar: boolean;

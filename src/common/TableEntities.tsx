@@ -5,7 +5,7 @@ import { useEffect, useState, useRef } from "react";
 import { UndoOutlined } from "@ant-design/icons";
 import React, { forwardRef, useImperativeHandle } from "react";
 import { FilterItem } from "./FilterSearch";
-import ReactToPrint from "react-to-print";
+import { useReactToPrint } from "react-to-print";
 import PrintDocument from "./PrintDocumnet";
 
 export interface TableEntitiesRef {
@@ -43,7 +43,8 @@ const TableEntities = <T extends object>(
   const [dataValue, setDataValue] = useState<T[]>([]);
   const [form] = Form.useForm();
 
-  const componentRef = useRef<any>(null);
+  const componentRef = useRef<HTMLDivElement>(null);
+  const print = useReactToPrint({ contentRef: componentRef });
 
   const reset = () => {
     setSearch("");
@@ -116,10 +117,9 @@ const TableEntities = <T extends object>(
                 </Form.Item>
               </Col>
               <Col>
-                <ReactToPrint
-                  trigger={() => <Button type="primary">Print</Button>}
-                  content={() => componentRef.current}
-                />
+                <Button type="primary" onClick={() => print()}>
+                  Print
+                </Button>
               </Col>
             </Row>
           </Form>

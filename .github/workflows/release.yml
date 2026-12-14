@@ -41,7 +41,7 @@ jobs:
     if: needs.version.outputs.tagged == 'false'
     uses: ./.github/workflows/ci.yml
 
-  # The build uses REACT_APP_API_URL from .env (the deployed backend). The
+  # The build uses VITE_API_URL from .env (the deployed backend). The
   # package can be served with `yarn install --production && node server.js`
   # or rebuilt as an image with the Dockerfile.
   package:
@@ -53,7 +53,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: yarn
       - run: yarn install --frozen-lockfile
       - name: Package

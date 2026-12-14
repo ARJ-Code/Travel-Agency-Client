@@ -1,10 +1,4 @@
-import {
-  MailOutlined,
-  UserOutlined,
-  EnvironmentOutlined,
-  LockOutlined,
-  EyeInvisibleOutlined,
-} from "@ant-design/icons";
+import { EnvironmentOutlined, EyeInvisibleOutlined, IdcardOutlined, LockOutlined, MailOutlined, UserOutlined } from "@ant-design/icons";
 import {
   Form,
   Input,
@@ -19,8 +13,7 @@ import logo from "../../assets/logo.jpg";
 import { useContext, useState } from "react";
 import { UserContext } from "../../context/UserProvider";
 import { authService } from "../../api/auth";
-import { useNavigate } from "react-router-dom";
-import FingerprintOutlinedIcon from "@mui/icons-material/FingerprintOutlined";
+import { useNavigate } from "react-router";
 import MySpin from "../../layout/MySpin";
 
 interface TouristRegisterData {
@@ -120,7 +113,7 @@ const TouristRegister = () => {
           ]}
         >
           <Input
-            prefix={<FingerprintOutlinedIcon />}
+            prefix={<IdcardOutlined />}
             placeholder="Introduce your identity document"
           />
         </Form.Item>

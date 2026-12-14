@@ -7,7 +7,7 @@ import {
   HotelOfferType,
 } from "../../../types/offers";
 import SlideCard from "../../../common/SlideCard";
-import { EyeOutlined } from "@ant-design/icons";
+import { EyeOutlined, PercentageOutlined, TagFilled } from "@ant-design/icons";
 import {
   excursionOffer,
   flightOffer,
@@ -15,7 +15,7 @@ import {
   packageOffer,
 } from "../../../api/offers";
 import ShowExcursionOffer from "../../show/offers/ShowExcursionOffer";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { Filter } from "odata-query";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
 import { buildMessage, isGuid } from "../../../common/functions";
@@ -31,8 +31,6 @@ import {
   getPackagePrice,
   startDate,
 } from "../../../common/packages/functions";
-import LocalOfferIcon from "@mui/icons-material/LocalOffer";
-import DiscountOutlinedIcon from "@mui/icons-material/DiscountOutlined";
 import OfferFooterImage from "../../../common/OfferFooterImage";
 import ReserveOnline from "../../../common/ReserveOnline";
 
@@ -381,18 +379,12 @@ const PackageOffer = () => {
                 />
               </Tooltip>,
               <Tooltip title="Availability">
-                <LocalOfferIcon
-                  style={{ paddingTop: "3px" }}
-                  fontSize="small"
-                />{" "}
+                <TagFilled />{" "}
                 {getPackageAvailability(value)}
               </Tooltip>,
 
               <Tooltip title="Discount">
-                <DiscountOutlinedIcon
-                  style={{ paddingTop: "3px" }}
-                  fontSize="small"
-                />{" "}
+                <PercentageOutlined />{" "}
                 {value.discount} %
               </Tooltip>,
             ]}

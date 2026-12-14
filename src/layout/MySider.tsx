@@ -1,22 +1,8 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import logo from "../assets/logo.jpg";
-import HotelOutlinedIcon from "@mui/icons-material/HotelOutlined";
-import FlightOutlinedIcon from "@mui/icons-material/FlightOutlined";
-import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
-import BusinessCenterOutlinedIcon from "@mui/icons-material/BusinessCenterOutlined";
-import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
-import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined";
-import AddShoppingCartOutlinedIcon from "@mui/icons-material/AddShoppingCartOutlined";
-import AirplaneTicketOutlinedIcon from "@mui/icons-material/AirplaneTicketOutlined";
-import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
-import PoolOutlinedIcon from "@mui/icons-material/PoolOutlined";
-import BeachAccessOutlinedIcon from "@mui/icons-material/BeachAccessOutlined";
-import AccessibilityNewOutlinedIcon from "@mui/icons-material/AccessibilityNewOutlined";
-import LocationCityOutlinedIcon from "@mui/icons-material/LocationCityOutlined";
-import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 
 import React, { FC, useContext } from "react";
-import { HomeOutlined, TeamOutlined } from "@ant-design/icons";
+import { ApartmentOutlined, AppstoreOutlined, BankOutlined, CompassOutlined, CreditCardOutlined, EnvironmentOutlined, GiftOutlined, HomeOutlined, SendOutlined, SettingOutlined, ShopOutlined, TagOutlined, TagsOutlined, TeamOutlined, ToolOutlined, TrophyOutlined } from "@ant-design/icons";
 import type { MenuProps } from "antd";
 import { Image, Menu } from "antd";
 import { UserContext } from "../context/UserProvider";
@@ -50,29 +36,29 @@ const MySider: FC<MyHeaderProps> = ({ collapsed }) => {
 
   const items: MenuItem[] = [
     getItem("Home", "1", <HomeOutlined />, undefined, () => navigate("/")),
-    getItem("Services", "sub1", <BusinessCenterOutlinedIcon />, [
-      getItem("Hotel", "2", <HotelOutlinedIcon />, undefined, () =>
+    getItem("Services", "sub1", <AppstoreOutlined />, [
+      getItem("Hotel", "2", <ApartmentOutlined />, undefined, () =>
         navigate("/service/hotel")
       ),
-      getItem("Excursion", "3", <MapOutlinedIcon />, undefined, () =>
+      getItem("Excursion", "3", <CompassOutlined />, undefined, () =>
         navigate("/service/excursion")
       ),
-      getItem("Flight", "4", <FlightOutlinedIcon />, undefined, () =>
+      getItem("Flight", "4", <SendOutlined />, undefined, () =>
         navigate("/service/flight")
       ),
     ]),
-    getItem("Offers", "sub2", <LocalOfferOutlinedIcon />, [
-      getItem("Hotel", "5", <HotelOutlinedIcon />, undefined, () =>
+    getItem("Offers", "sub2", <TagOutlined />, [
+      getItem("Hotel", "5", <ApartmentOutlined />, undefined, () =>
         navigate("/offer/hotel")
       ),
-      getItem("Excursion", "6", <MapOutlinedIcon />, undefined, () =>
+      getItem("Excursion", "6", <CompassOutlined />, undefined, () =>
         navigate("/offer/excursion")
       ),
-      getItem("Flight", "7", <FlightOutlinedIcon />, undefined, () =>
+      getItem("Flight", "7", <SendOutlined />, undefined, () =>
         navigate("/offer/flight")
       ),
     ]),
-    getItem("Packages", "20", <AddShoppingCartOutlinedIcon />, undefined, () =>
+    getItem("Packages", "20", <GiftOutlined />, undefined, () =>
       navigate("/package")
     ),
   ];
@@ -81,7 +67,7 @@ const MySider: FC<MyHeaderProps> = ({ collapsed }) => {
     return getItem(
       "My Reserves",
       "23",
-      <CreditCardOutlinedIcon />,
+      <CreditCardOutlined />,
       undefined,
       () => navigate("/reserve")
     );
@@ -100,28 +86,28 @@ const MySider: FC<MyHeaderProps> = ({ collapsed }) => {
     const agencyManager: MenuItem[] =
       user?.role === Roles.AdminAgency || user?.role === Roles.ManagerAgency
         ? [
-            getItem("Offers", "sub3", <LocalOfferOutlinedIcon />, [
-              getItem("Hotel", "9", <HotelOutlinedIcon />, undefined, () =>
+            getItem("Offers", "sub3", <TagOutlined />, [
+              getItem("Hotel", "9", <ApartmentOutlined />, undefined, () =>
                 navigate("/agency/offer/hotel")
               ),
-              getItem("Excursion", "10", <MapOutlinedIcon />, undefined, () =>
+              getItem("Excursion", "10", <CompassOutlined />, undefined, () =>
                 navigate("/agency/offer/excursion")
               ),
-              getItem("Flight", "11", <FlightOutlinedIcon />, undefined, () =>
+              getItem("Flight", "11", <SendOutlined />, undefined, () =>
                 navigate("/agency/offer/flight")
               ),
             ]),
             getItem(
               "Packages",
               "12",
-              <AddShoppingCartOutlinedIcon />,
+              <GiftOutlined />,
               undefined,
               () => navigate("/agency/package")
             ),
             getItem(
               "Reserves",
               "23",
-              <CreditCardOutlinedIcon />,
+              <CreditCardOutlined />,
               undefined,
               () => navigate("/agency/reserve")
             ),
@@ -131,12 +117,12 @@ const MySider: FC<MyHeaderProps> = ({ collapsed }) => {
     const agency: MenuItem = getItem(
       "Agency",
       "sub4",
-      <AirplaneTicketOutlinedIcon />,
+      <ShopOutlined />,
       [
         getItem(
           "Ticket",
           "13",
-          <ConfirmationNumberOutlinedIcon />,
+          <TagsOutlined />,
           undefined,
           () => navigate("/agency/ticket")
         ),
@@ -160,32 +146,32 @@ const MySider: FC<MyHeaderProps> = ({ collapsed }) => {
     const app: MenuItem = getItem(
       "App",
       "sub4",
-      <AdminPanelSettingsOutlinedIcon />,
+      <SettingOutlined />,
       [
-        getItem("Services", "sub5", <BusinessCenterOutlinedIcon />, [
-          getItem("Hotels", "15", <HotelOutlinedIcon />, undefined, () =>
+        getItem("Services", "sub5", <AppstoreOutlined />, [
+          getItem("Hotels", "15", <ApartmentOutlined />, undefined, () =>
             navigate("/app/hotel")
           ),
-          getItem("Excursions", "16", <MapOutlinedIcon />, undefined, () =>
+          getItem("Excursions", "16", <CompassOutlined />, undefined, () =>
             navigate("/app/excursion")
           ),
-          getItem("Flights", "17", <FlightOutlinedIcon />, undefined, () =>
+          getItem("Flights", "17", <SendOutlined />, undefined, () =>
             navigate("/app/flight")
           ),
-          getItem("Places", "18", <BeachAccessOutlinedIcon />, undefined, () =>
+          getItem("Places", "18", <EnvironmentOutlined />, undefined, () =>
             navigate("/app/place")
           ),
-          getItem("Activities", "19", <PoolOutlinedIcon />, undefined, () =>
+          getItem("Activities", "19", <TrophyOutlined />, undefined, () =>
             navigate("/app/activity")
           ),
           getItem(
             "Facilities",
             "21",
-            <AccessibilityNewOutlinedIcon />,
+            <ToolOutlined />,
             undefined,
             () => navigate("/app/facility")
           ),
-          getItem("Cities", "22", <LocationCityOutlinedIcon />, undefined, () =>
+          getItem("Cities", "22", <BankOutlined />, undefined, () =>
             navigate("/app/city")
           ),
         ]),

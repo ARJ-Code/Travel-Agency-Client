@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router";
 import UsersApp from "../pages/app/users/UsersApp";
 import PlaceApp from "../pages/app/place/PlaceApp";
 import ActivityApp from "../pages/app/activity/ActivityApp";

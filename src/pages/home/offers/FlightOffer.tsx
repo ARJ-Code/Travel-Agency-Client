@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import { FlightOfferType, ReactionState } from "../../../types/offers";
 import SlideCard from "../../../common/SlideCard";
 import ShowFlight, { ShowMiniFlight } from "../../show/services/ShowFlight";
-import { EyeOutlined, LikeFilled, DislikeFilled } from "@ant-design/icons";
+import { DislikeFilled, EyeOutlined, LikeFilled, TagFilled } from "@ant-design/icons";
 import { flightOffer } from "../../../api/offers";
 import ShowFlightOffer from "../../show/offers/ShowFlightOffer";
 import { Flight } from "../../../types/services";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { Filter } from "odata-query";
 import { flight } from "../../../api/services";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
@@ -19,7 +19,6 @@ import {
   reactionLogic,
   selectedReaction,
 } from "../../../common/offers/reactions";
-import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 import dayjs from "dayjs";
 import { offerAvailability } from "../../../common/offers/functions";
 import ReserveOnline from "../../../common/ReserveOnline";
@@ -214,10 +213,7 @@ const FlightOffer = () => {
                 />
               </Tooltip>,
               <Tooltip title="Availability">
-                <LocalOfferIcon
-                  style={{ paddingTop: "3px" }}
-                  fontSize="small"
-                />{" "}
+                <TagFilled />{" "}
                 {offerAvailability(value)}
               </Tooltip>,
               <>

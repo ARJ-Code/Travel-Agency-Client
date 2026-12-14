@@ -1,42 +1,49 @@
 # Travel-Agency-Client
 
 The web client of [Travel Agency](https://github.com/Jara-Devs/Travel-Agency):
-a React 18 + TypeScript single page app created with Create React App
-(`react-scripts` 5). The backend (ASP.NET, OData) lives in that repository;
+a React 19 + TypeScript single page app built with Vite. The backend (ASP.NET, OData) lives in that repository;
 this one only talks to its REST API.
 
 ## Commands
 
 ```sh
-yarn install                     # dependencies (yarn 1, yarn.lock is the lockfile)
-yarn start                       # dev server on http://localhost:3000
-yarn build                       # production build in build/
-CI=true yarn build               # what CI runs: ESLint warnings are errors
-yarn tsc --noEmit                # type check (CRA's build does it too)
-yarn test --watchAll=false --passWithNoTests   # Jest, non-interactive
+yarn install                     # dependencies (yarn 1, yarn.lock is the lockfile; Node >= 22.22)
+yarn start                       # Vite dev server on http://localhost:3000
+yarn build                       # tsc --noEmit, then vite build into build/
+yarn preview                     # serve build/ with Vite
+yarn lint                        # ESLint, warnings fail (--max-warnings 0)
+yarn typecheck                   # tsc --noEmit
+yarn test                        # Vitest (jsdom), once
 node server.js                   # serve build/ with Express (PORT, default 3000)
 docker build -t travel-agency-client .         # image: build + server.js
 scripts/release.sh <major|minor|patch|X.Y.Z> [--dry-run]   # see Releases
 ```
 
-There are no tests yet (`src/setupTests.ts` is the CRA default), so the
-checks are the type check and the build with `CI=true`.
+There are no tests yet: Vitest runs with `--passWithNoTests`, with jsdom,
+Testing Library and the jest-dom matchers (`src/setupTests.ts`). Put tests
+next to the code as `*.test.tsx`. CI runs lint, tests and the build.
 
 ## Configuration
 
-- `REACT_APP_API_URL` is the base URL of the backend, read at build time
-  (`process.env.REACT_APP_API_URL`, inlined by CRA). `.env` (committed) points
+- `VITE_API_URL` is the base URL of the backend, read at build time
+  (`import.meta.env.VITE_API_URL`, inlined by Vite, typed in
+  `src/vite-env.d.ts`). Only `VITE_` variables reach the client. `.env` (committed) points
   to the deployed backend on Render; `.env.local` (ignored by git) overrides
   it, e.g. `http://localhost:5000` for a local backend. CI and the release
   build use `.env`.
 - `server.js` serves `build/` and answers every other path with
-  `index.html`, so that `BrowserRouter` routes work on reload. It requires
-  `express`, which is not a direct dependency: it comes through
-  `react-scripts`, so the production `yarn install` of the Dockerfile keeps it.
+  `index.html`, so that `BrowserRouter` routes work on reload. It uses
+  Express 5, whose catch-all route is `/{*splat}` (a bare `*` throws).
+- `vite.config.ts` keeps CRA's port (3000) and output folder (`build/`),
+  which `server.js`, the Dockerfile and the release package rely on.
+  `index.html` is at the root (Vite's entry); `public/` is copied as is.
 
 ## Layout
 
 ```
+index.html                      Vite entry, loads src/index.tsx
+vite.config.ts                  Vite and Vitest config
+eslint.config.mjs               ESLint (flat config): typescript-eslint, react-hooks, react-refresh
 src/
   index.tsx, TravelAgency.tsx   entry: UserProvider + TravelAgencyRouter
   api/
@@ -90,8 +97,8 @@ src/
 
 ## UI
 
-- Ant Design 5 (`antd`, `@ant-design/icons`) is the component library.
-  `@mui/material` is installed but barely used: prefer antd.
+- Ant Design 6 (`antd`, `@ant-design/icons`) is the component library and
+  the only icon set; dates are `dayjs` (antd's date library).
 - Styles are SCSS partials in `src/styles/pages`, one per area, imported in
   `styles.scss`; add new ones there. Utility classes such as `m-5` or
   `content-center` live in `base/_base.scss`.
@@ -102,7 +109,7 @@ src/
 ## Branches, CI and releases
 
 - `develop` is the working branch. `main` only receives releases.
-- `.github/workflows/ci.yml`: install, type check, tests and `CI=true yarn
+- `.github/workflows/ci.yml`: install, `yarn lint`, `yarn test` and `yarn
   build`, on every push (except `main`) and on every pull request. It is also
   called by the release workflow.
 - `.github/workflows/release.yml`: on every push to `main`, if the version in
@@ -126,8 +133,10 @@ src/
   exported, named like the file.
 - API access only through the controllers of `src/api`, never `fetch`
   directly from a page; add the model and form types to `src/types`.
-- Keep `CI=true yarn build` clean: an unused import or a missing hook
-  dependency fails CI. Silence `react-hooks/exhaustive-deps` only where the
-  effect must run once, as the code already does.
+- Keep `yarn lint` clean: an unused import or a missing hook dependency
+  fails CI. Silence `react-hooks/exhaustive-deps` only where the effect must
+  run once, as the code already does.
+- Routing imports come from `react-router` (v8 has no `react-router-dom`).
+- Printing uses `useReactToPrint({ contentRef })` from `react-to-print`.
 - Commit messages are short and lowercase, describing the change.
 - Record user-visible changes in `CHANGELOG.md`.
