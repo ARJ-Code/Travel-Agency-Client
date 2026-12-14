@@ -10,6 +10,7 @@ import { HotelOfferType } from "../../../../types/offers";
 import { HotelCategoryComp } from "../../../../common/service/HotelCategory";
 import CrudPage from "../../../../common/CrudPage";
 import { dateFormat } from "../offerRules";
+import { formatMoney } from "../../../../common/format";
 
 const HotelOfferAgency = () => {
   const { user } = useContext(UserContext);
@@ -26,6 +27,7 @@ const HotelOfferAgency = () => {
           "name",
           "description",
           "price",
+          "currency",
           "image",
           "startDate",
           "endDate",
@@ -83,7 +85,7 @@ const HotelOfferAgency = () => {
         {
           title: "Price",
           key: "price",
-          render: (v: HotelOfferType) => `$ ${v.price.toFixed(2)}`,
+          render: (v: HotelOfferType) => formatMoney(v.price, v.currency),
         },
         {
           title: "Facilities",
