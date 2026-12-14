@@ -105,3 +105,52 @@
     font-size: 24px;
   }
 }
+
+// the register forms: two sections, the short fields in pairs
+.auth-box-wide {
+  max-width: 560px;
+}
+
+.auth-intro {
+  margin: 16px 0 0 !important;
+}
+
+.auth-kind {
+  margin: 20px 0 4px;
+}
+
+.auth-section {
+  margin: 20px 0 8px;
+  padding: 0;
+  border: none;
+
+  legend {
+    margin-bottom: 12px;
+    font-family: var(--display);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--heading);
+  }
+}
+
+.auth-hint {
+  margin-top: -6px !important;
+  font-size: 13px;
+}
+
+.auth-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+}
+
+.auth-links {
+  margin-top: 20px;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .auth-pair {
+    grid-template-columns: 1fr;
+  }
+}

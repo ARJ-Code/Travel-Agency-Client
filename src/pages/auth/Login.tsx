@@ -1,11 +1,4 @@
-import {
-  Form,
-  Input,
-  Button,
-  Typography,
-  message,
-} from "antd";
-import { UserOutlined, LockOutlined } from "@ant-design/icons";
+import { Form, Input, Button, Typography } from "antd";
 import AuthHeader from "./AuthHeader";
 import { LoginForm, User } from "../../types/auth";
 import { UserContext } from "../../context/UserContext";
@@ -13,12 +6,13 @@ import { useContext, useState } from "react";
 import { authService } from "../../api/auth";
 import { ApiResponse } from "../../types/api";
 import { Link, useNavigate } from "react-router";
-import MySpin from "../../layout/MySpin";
+import { showApiErrors } from "../../common/apiErrors";
 
 const Login = () => {
   const { login } = useContext(UserContext);
   const { login: loginApi } = authService();
   const navigate = useNavigate();
+  const [form] = Form.useForm<LoginForm>();
 
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -28,61 +22,58 @@ const Login = () => {
       .then((response: ApiResponse<User>) => {
         if (response.ok) {
           login(response.value!);
-
           navigate("/");
-        } else message.error(response.message);
+        } else showApiErrors(form, response);
       })
       .finally(() => setLoading(false));
   };
 
   return (
     <div className="auth-box">
-      <MySpin loading={loading} />
       <AuthHeader />
+      <Typography.Paragraph type="secondary" className="auth-intro">
+        Log in to reserve offers or to manage your agency.
+      </Typography.Paragraph>
 
-      <Form onFinish={onFinish}>
+      <Form form={form} layout="vertical" onFinish={onFinish} requiredMark={false}>
         <Form.Item
           name="email"
+          label="Email"
           rules={[
-            {
-              required: true,
-              message: "Please introduce your email",
-              type: "email",
-            },
-          ]}
-        >
-          <Input prefix={<UserOutlined />} placeholder="Introduce your email" />
-        </Form.Item>
-        <Form.Item
-          name="password"
-          rules={[
-            { required: true, message: "Please introduce your password" },
+            { required: true, message: "Introduce your email" },
+            { type: "email", message: "That is not a valid email" },
           ]}
         >
           <Input
-            prefix={<LockOutlined />}
-            type="password"
-            placeholder="Introduce your password"
+            autoComplete="email"
+            placeholder="you@mail.com"
+            size="large"
           />
         </Form.Item>
-        <Form.Item>
-          <div className="center-content">
-            <Button
-              htmlType="submit"
-              type="primary"
-              className="auth-btn"
-              disabled={loading}
-            >
-              Login
-            </Button>
-          </div>
+        <Form.Item
+          name="password"
+          label="Password"
+          rules={[{ required: true, message: "Introduce your password" }]}
+        >
+          <Input.Password autoComplete="current-password" size="large" />
         </Form.Item>
+        <Button
+          htmlType="submit"
+          type="primary"
+          size="large"
+          block
+          loading={loading}
+        >
+          Login
+        </Button>
       </Form>
 
       <div className="auth-links">
-        <Typography.Text>Do not have account?</Typography.Text>
-        <Link to="/auth/register/tourist">Create Tourist Account.</Link>
-        <Link to="/auth/register/agency">Create Agency Account.</Link>
+        <Typography.Text type="secondary">Do not have an account?</Typography.Text>
+        <span>
+          <Link to="/auth/register/tourist">Create one to travel</Link> or{" "}
+          <Link to="/auth/register/agency">register your agency</Link>
+        </span>
         <Link to="/">Continue without an account</Link>
       </div>
     </div>

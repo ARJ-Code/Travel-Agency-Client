@@ -1,31 +1,27 @@
-import { EnvironmentOutlined, EyeInvisibleOutlined, IdcardOutlined, LockOutlined, MailOutlined, UserOutlined } from "@ant-design/icons";
-import {
-  Form,
-  Input,
-  Button,
-  Typography,
-  message,
-} from "antd";
+import { Form, Input, Button, Typography } from "antd";
 import AuthHeader from "./AuthHeader";
+import { AccountKind, PasswordFields } from "./AuthFields";
 import { useContext, useState } from "react";
 import { UserContext } from "../../context/UserContext";
 import { authService } from "../../api/auth";
 import { Link, useNavigate } from "react-router";
-import MySpin from "../../layout/MySpin";
+import { showApiErrors } from "../../common/apiErrors";
+import { UserIdentityForm } from "../../types/auth";
 
+// the identity is nested as the API names it, so its errors land on the fields
 interface TouristRegisterData {
   email: string;
   name: string;
   password: string;
   confirm: string;
-  identityDocument: string;
-  nationality: string;
+  userIdentity: Omit<UserIdentityForm, "name">;
 }
 
 const TouristRegister = () => {
   const { login } = useContext(UserContext);
   const { registerTourist } = authService();
   const navigate = useNavigate();
+  const [form] = Form.useForm<TouristRegisterData>();
 
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -36,141 +32,97 @@ const TouristRegister = () => {
       name: values.name,
       password: values.password,
       confirm: values.confirm,
-      userIdentity: {
-        name: values.name,
-        nationality: values.nationality,
-        identityDocument: values.identityDocument,
-      },
+      userIdentity: { ...values.userIdentity, name: values.name },
     })
       .then((response) => {
         if (response.ok) {
           login(response.value!);
           navigate("/");
-        } else message.error(response.message);
+        } else showApiErrors(form, response);
       })
-      .finally(() => {
-        setLoading(false);
-      });
+      .finally(() => setLoading(false));
   };
 
   return (
-    <div className="auth-box">
-      <MySpin loading={loading} />
+    <div className="auth-box auth-box-wide">
       <AuthHeader />
+      <AccountKind value="tourist" />
 
-      <Form onFinish={onFinish}>
-        <Form.Item
-          name="email"
-          rules={[
-            {
-              required: true,
-              message: "Please introduce your email",
-              type: "email",
-            },
-          ]}
-        >
-          <Input prefix={<MailOutlined />} placeholder="Introduce your email" />
-        </Form.Item>
-        <Form.Item
-          name="name"
-          rules={[
-            { required: true, message: "Please introduce your user name" },
-          ]}
-        >
-          <Input
-            prefix={<UserOutlined />}
-            placeholder="Introduce your user name"
-          />
-        </Form.Item>
-        <Form.Item
-          name="identityDocument"
-          rules={[
-            {
-              required: true,
-              message: "Please introduce your identity document",
-            },
-          ]}
-        >
-          <Input
-            prefix={<IdcardOutlined />}
-            placeholder="Introduce your identity document"
-          />
-        </Form.Item>
-        <Form.Item
-          name="nationality"
-          rules={[
-            { required: true, message: "Please introduce your nationality" },
-          ]}
-        >
-          <Input
-            prefix={<EnvironmentOutlined />}
-            placeholder="Introduce your nationality"
-          />
-        </Form.Item>
-        <Form.Item
-          name="password"
-          rules={[
-            { required: true, message: "Please introduce your password" },
-            {
-              validator(_, value: string) {
-                if (value && value.length < 6)
-                  return Promise.reject(
-                    new Error(
-                      "The password must have at least 6 characters"
-                    )
-                  );
-                return Promise.resolve();
-              },
-            },
-          ]}
-        >
-          <Input
-            prefix={<LockOutlined />}
-            type="password"
-            placeholder="Introduce your password"
-          />
-        </Form.Item>
-
-        <Form.Item
-          name="confirm"
-          rules={[
-            {
-              required: true,
-              message: "Please confirm your password",
-            },
-            ({ getFieldValue }) => ({
-              validator(_, value: string) {
-                if (!value || getFieldValue("password") === value) {
-                  return Promise.resolve();
-                }
-                return Promise.reject(
-                  new Error("The two passwords that you entered do not match")
-                );
-              },
-            }),
-          ]}
-        >
-          <Input
-            prefix={<EyeInvisibleOutlined />}
-            type="password"
-            placeholder="Confirm your password"
-          />
-        </Form.Item>
-
-        <Form.Item>
-          <div className="center-content">
-            <Button htmlType="submit" type="primary" className="auth-btn">
-              Create Account
-            </Button>
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={onFinish}
+        requiredMark={false}
+        scrollToFirstError
+      >
+        <fieldset className="auth-section">
+          <legend>Your account</legend>
+          <Form.Item
+            name="name"
+            label="Full name"
+            rules={[{ required: true, message: "Introduce your name" }]}
+          >
+            <Input autoComplete="name" placeholder="Ana García" />
+          </Form.Item>
+          <Form.Item
+            name="email"
+            label="Email"
+            rules={[
+              { required: true, message: "Introduce your email" },
+              { type: "email", message: "That is not a valid email" },
+            ]}
+          >
+            <Input autoComplete="email" placeholder="you@mail.com" />
+          </Form.Item>
+          <div className="auth-pair">
+            <PasswordFields />
           </div>
-        </Form.Item>
+        </fieldset>
+
+        <fieldset className="auth-section">
+          <legend>Your document</legend>
+          <Typography.Paragraph type="secondary" className="auth-hint">
+            Agencies need it for your reserves. You can reserve for other
+            people later.
+          </Typography.Paragraph>
+          <div className="auth-pair">
+            <Form.Item
+              name={["userIdentity", "identityDocument"]}
+              label="Identity document or passport"
+              rules={[{ required: true, message: "Introduce your document" }]}
+            >
+              <Input placeholder="85010112345" />
+            </Form.Item>
+            <Form.Item
+              name={["userIdentity", "nationality"]}
+              label="Nationality"
+              rules={[
+                { required: true, message: "Introduce your nationality" },
+              ]}
+            >
+              <Input autoComplete="country-name" placeholder="Cuban" />
+            </Form.Item>
+          </div>
+        </fieldset>
+
+        <Button
+          htmlType="submit"
+          type="primary"
+          size="large"
+          block
+          loading={loading}
+        >
+          Create account
+        </Button>
       </Form>
 
-      <div className="center-content">
-        <Typography.Paragraph>
-          <Typography.Text>Already have an account? </Typography.Text>
-          <Link to="/auth/login">Login.</Link>
-        </Typography.Paragraph>
+      <div className="auth-links">
+        <span>
+          <Typography.Text type="secondary">
+            Already have an account?
+          </Typography.Text>{" "}
+          <Link to="/auth/login">Log in</Link>
+        </span>
       </div>
     </div>
   );
