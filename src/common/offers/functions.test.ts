@@ -3,16 +3,11 @@ import { offerAvailability } from "./functions";
 import {
   availablePackageFilter,
   getPackageAvailability,
-  getPackagePrice,
 } from "../packages/functions";
 import { offer, pack } from "../../test/builders";
-import {
-  ExcursionOfferType,
-  FlightOfferType,
-  HotelOfferType,
-} from "../../types/offers";
+import { FlightOfferType, HotelOfferType } from "../../types/offers";
 
-describe("availability and price", () => {
+describe("availability", () => {
   it("leaves the places that are not reserved", () => {
     expect(offerAvailability(offer({ availability: 10, reserved: 4 }))).toBe(6);
   });
@@ -26,15 +21,6 @@ describe("availability and price", () => {
     expect(getPackageAvailability(p)).toBe(1);
   });
 
-  it("applies the discount to the sum of the offers", () => {
-    const p = pack({
-      discount: 10,
-      hotelOffers: [offer({ price: 300 }) as HotelOfferType],
-      excursionOffers: [offer({ price: 100 }) as ExcursionOfferType],
-    });
-
-    expect(getPackagePrice(p)).toBe(360);
-  });
 
   it("asks the server for packages whose offers all have places", () => {
     expect(availablePackageFilter).toBe(

@@ -5,6 +5,7 @@ import dayjs from "dayjs";
 import { Offer } from "../../../types/offers";
 import { Facility } from "../../../types/services";
 import { DetailFacts, DetailSection } from "../../../common/Showcase";
+import { formatMoney } from "../../../common/format";
 
 // what every offer detail shows: description, price, dates and facilities
 export const OfferDetailCommon: FC<{
@@ -14,7 +15,7 @@ export const OfferDetailCommon: FC<{
   <>
     <DetailFacts
       facts={[
-        { label: "Price", value: `$ ${Number(offer.price).toFixed(2)}` },
+        { label: "Price", value: formatMoney(offer.price, offer.currency) },
         { label: "Places", value: offer.availability },
         {
           label: "From",

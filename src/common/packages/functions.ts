@@ -15,22 +15,6 @@ export const endDate = (v: Package) => {
   return end;
 };
 
-export const getPackagePrice = (x: Package) => {
-  let sum: number = 0;
-  x.hotelOffers.forEach((offer) => {
-    sum += offer.price;
-  });
-  x.excursionOffers.forEach((offer) => {
-    sum += offer.price;
-  });
-
-  x.flightOffers.forEach((offer) => {
-    sum += offer.price;
-  });
-
-  return sum - (x.discount / 100) * sum;
-};
-
 // $filter of the packages whose offers all still have places
 export const availablePackageFilter = ["hotelOffers", "excursionOffers", "flightOffers"]
   .map((offers) => `${offers}/all(o: o/availability sub o/reserved gt 0)`)

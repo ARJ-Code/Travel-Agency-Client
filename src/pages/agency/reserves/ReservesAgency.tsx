@@ -23,7 +23,7 @@ const ReservesAgency = () => (
           user: { select: ["name", "email"] },
           userIdentities: people,
           payment: {
-            select: ["price"],
+            select: ["price", "currency"],
             expand: { userIdentity: { select: ["name"] } },
           },
           package: packageInfo,
@@ -49,7 +49,7 @@ const ReservesAgency = () => (
         expand={{
           user: { select: ["name", "email"] },
           userIdentities: people,
-          payment: { select: ["price", "creditCard"] },
+          payment: { select: ["price", "currency", "creditCard"] },
           package: packageInfo,
         }}
         columns={[

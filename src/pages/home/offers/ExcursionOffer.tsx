@@ -56,6 +56,7 @@ const ExcursionOffer = () => {
           "startDate",
           "endDate",
           "price",
+          "currency",
         ],
         expand: {
           image: { select: ["id", "name", "url"] },
@@ -190,6 +191,7 @@ const ExcursionOffer = () => {
                     />
                   }
                   price={value.price}
+                  currency={value.currency}
                   startDate={value.startDate}
                   endDate={value.endDate}
                 />

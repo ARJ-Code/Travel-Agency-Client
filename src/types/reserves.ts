@@ -14,6 +14,7 @@ export interface Reserve {
 
 export interface Payment {
   price: number;
+  currency: string;
   userIdentityId: string;
   userIdentity: UserIdentity;
 }

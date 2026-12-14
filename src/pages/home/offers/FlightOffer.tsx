@@ -64,6 +64,7 @@ const FlightOffer = () => {
           "startDate",
           "endDate",
           "price",
+          "currency",
         ],
         expand: {
           image: { select: ["id", "name", "url"] },
@@ -187,6 +188,7 @@ const FlightOffer = () => {
                     />
                   }
                   price={value.price}
+                  currency={value.currency}
                   startDate={value.startDate}
                   endDate={value.endDate}
                 />

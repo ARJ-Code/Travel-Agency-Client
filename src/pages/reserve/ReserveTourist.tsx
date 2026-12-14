@@ -18,7 +18,7 @@ const ReservesTourist = () => (
         title="My reserves"
         get={reserveOnline().get}
         expand={{
-          payment: { select: ["price"] },
+          payment: { select: ["price", "currency"] },
           userIdentities: {
             select: ["id", "identityDocument", "name", "nationality"],
           },

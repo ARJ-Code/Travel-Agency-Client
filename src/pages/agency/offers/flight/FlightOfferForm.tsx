@@ -124,7 +124,7 @@ const FlightOfferForm: FC<FlightOfferFormProps> = ({
           min="0.01"
           step="0.01"
           stringMode
-          prefix="$"
+          precision={2}
           placeholder="350.00"
         />
       </Form.Item>

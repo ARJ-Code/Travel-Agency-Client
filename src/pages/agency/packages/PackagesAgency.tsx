@@ -7,11 +7,8 @@ import { UserAgencyContext } from "../../../types/auth";
 import { Package } from "../../../types/packages";
 import { PackageForm } from "./PackagesForm";
 import ShowPackage from "../../show/offers/ShowPackage";
-import {
-  endDate,
-  getPackagePrice,
-  startDate,
-} from "../../../common/packages/functions";
+import { endDate, startDate } from "../../../common/packages/functions";
+import { formatMoney } from "../../../common/format";
 import CrudPage from "../../../common/CrudPage";
 
 const offerSelect = [
@@ -19,6 +16,7 @@ const offerSelect = [
   "name",
   "description",
   "price",
+  "currency",
   "type",
   "startDate",
   "endDate",
@@ -122,7 +120,7 @@ const PackagesAgency = () => {
         {
           title: "Price",
           key: "price",
-          render: (v: Package) => `$ ${getPackagePrice(v).toFixed(2)}`,
+          render: (v: Package) => formatMoney(v.price, v.currency),
         },
       ]}
       Form={PackageForm}
