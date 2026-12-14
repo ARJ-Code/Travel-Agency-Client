@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useState } from "react";
 import { excursion } from "../../../api/services";
 import {
   Excursion,
@@ -6,7 +6,7 @@ import {
   TouristActivity,
   TouristPlace,
 } from "../../../types/services";
-import { Col, Row, message } from "antd";
+import { Col, Row } from "antd";
 import { EyeOutlined, TagFilled } from "@ant-design/icons";
 import ShowEntities from "../../../common/ShowEntities";
 import CardAction from "../../../common/CardAction";
@@ -18,45 +18,31 @@ import ShowTouristActivity, {
 import ShowHotel, { ShowMiniHotel } from "../../show/services/ShowHotel";
 import SlideCard from "../../../common/SlideCard";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
-import { useNavigate, useSearchParams } from "react-router";
+import { useNavigate } from "react-router";
 import { Filter } from "../../../types/odata";
-import { usePagination } from "../../../common/pagination";
+import { searchParamsFilters, useCatalog } from "../../../common/catalog";
+
+// ?type=overNight (with hotels) or ?type=simple (without them)
+const typeFilter = (params: URLSearchParams): Filter[] => {
+  const type = params.get("type");
+  if (type === "overNight") return [{ hotels: { any: {} } }];
+  if (type === "simple") return [{ not: { hotels: { any: {} } } }];
+  return [];
+};
 
 const Excursions = () => {
   const { get } = excursion();
 
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const [data, setData] = useState<Excursion[]>([]);
   const [selected, setSelected] = useState<Excursion>();
   const [selectedPlace, setSelectedPlace] = useState<TouristPlace>();
   const [selectedActivity, setSelectedActivity] = useState<TouristActivity>();
   const [selectedHotel, setSelectedHotel] = useState<Hotel>();
 
-  const [loading, setLoading] = useState<boolean>(false);
-
-  // the filters are in the url: changing them goes back to the first page
-  const pagination = usePagination(10, searchParams.toString());
-
-  const buildFilter = (): Filter => {
-    const f: Filter[] = [];
-
-    const type = searchParams.get("type");
-    if (type === "overNight") f.push({ hotels: { any: {} } });
-    if (type === "simple") f.push({ not: { hotels: { any: {} } } });
-
-    const search = searchParams.get("search");
-    if (search) f.push({ name: { contains: search } });
-
-    return { and: f };
-  };
-
-  const load = async (filter: Filter) => {
-    setLoading(true);
-
-    const result = await get({
-      ...pagination.query,
+  const { data, loading, pagination } = useCatalog<Excursion>((params, page) =>
+    get({
+      ...page,
       select: ["id", "name"],
       expand: {
         places: {
@@ -89,22 +75,9 @@ const Excursions = () => {
         },
         image: { select: ["id", "name", "url"] },
       },
-      filter,
-    });
-
-    if (result.ok) {
-      const page = result.value || [];
-      setData(page);
-      pagination.onLoaded(page.length, result.total ?? page.length);
-    } else message.error(result.message);
-
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    load(buildFilter());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, pagination.current, pagination.pageSize]);
+      filter: { and: [...typeFilter(params), ...searchParamsFilters(params)] },
+    })
+  );
 
   const filterItem: FilterItem = {
     options: [
@@ -127,12 +100,7 @@ const Excursions = () => {
           <ShowEntities
             loading={loading}
             data={data}
-            pagination={{
-              current: pagination.current,
-              pageSize: pagination.pageSize,
-              total: pagination.total,
-              onChange: pagination.onChange,
-            }}
+            pagination={pagination}
             content={(value: Excursion) => {
               let node: ReactNode[] = [];
 
