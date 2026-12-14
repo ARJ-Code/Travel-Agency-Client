@@ -22,3 +22,13 @@
     margin: 20px;
   }
 }
+
+// on phones the filters, the search and the buttons go under the title, one
+// filter per line
+@media (max-width: 768px) {
+  .table-header-controls,
+  .table-header-filter {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}

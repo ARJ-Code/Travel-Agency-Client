@@ -1,8 +1,8 @@
-import { ReactNode } from "react";
-import { Avatar, Card, Divider, Flex, Image, List } from "antd";
+import { Fragment, ReactNode } from "react";
+import { Avatar, Card, Divider, Image, List } from "antd";
 import logo from "../assets/logo.jpg";
 import { Image as ApiImage } from "../types/api";
-import { useMediaQuery } from "react-responsive";
+import { useIsMobile } from "./responsive";
 import Title from "antd/es/typography/Title";
 
 export interface ShowEntitiesProps<T> {
@@ -19,6 +19,8 @@ export interface ShowEntitiesProps<T> {
   };
 }
 
+// a card per entity: text and actions beside the image on desktop, under it
+// on phones
 function ShowEntities<T>({
   data,
   actions,
@@ -26,14 +28,10 @@ function ShowEntities<T>({
   convert,
   loading,
 }: ShowEntitiesProps<T>) {
-  const isSmallScreen = useMediaQuery({ query: "(max-width: 600px)" });
+  const isMobile = useIsMobile();
 
   return (
-    <div
-      style={{
-        margin: isSmallScreen ? -10 : 40,
-      }}
-    >
+    <div className="show-entities">
       <List
         loading={loading}
         itemLayout="vertical"
@@ -43,101 +41,50 @@ function ShowEntities<T>({
           const entity = convert(item);
           return (
             <Card
-              bodyStyle={{ padding: isSmallScreen ? 10 : undefined }}
               hoverable
               key={idx}
-              style={{
-                marginBottom: isSmallScreen ? 10 : 50,
-                padding: isSmallScreen ? 0 : undefined,
-              }}
+              className="show-entity"
+              styles={{ body: { padding: isMobile ? 12 : 24 } }}
             >
-              <div
-                style={{
-                  display: "flex",
-                  width: "100%",
-                }}
-              >
-                <div
-                  style={{
-                    width: "80%",
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      marginBottom: 10,
-                    }}
-                  >
-                    <div>
-                      {entity.avatar ? (
-                        entity.avatar
-                      ) : (
-                        <Avatar
-                          size={isSmallScreen ? 30 : 40}
-                          src={logo}
-                          style={{ borderRadius: isSmallScreen ? 5 : 10 }}
-                        />
-                      )}
-                    </div>
-                    <div>
-                      <Title
-                        style={{
-                          fontSize: 16,
-                          marginLeft: 10,
-                          marginRight: 10,
-                        }}
-                      >
-                        {entity.title}
-                      </Title>
-                    </div>
-                  </div>
-                  <div style={{ marginBottom: 10 }}>
-                    {content ? content(item) : undefined}
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center" }}>
-                    {actions
-                      ? actions(item).map((a) => (
-                          <>
-                            {a}
-                            <Divider
-                              type="vertical"
-                              style={{
-                                height: "80%",
-                                // marginTop: 5,
-                                // marginBottom: 5,
-                              }}
-                            />
-                          </>
-                        ))
-                      : undefined}
-                  </div>
-                </div>
-                <div style={{ width: "20%" }}>
+              <div className="show-entity-row">
+                <div className="show-entity-media">
                   <Image
                     preview={false}
-                    className="show-mini-image"
+                    className="show-entity-image"
                     alt={entity.image.name}
                     src={entity.image.url}
-                    style={{
-                      maxWidth: "100%", // Limita la imagen al 100% del contenedor
-                      maxHeight: "100%", // Limita la altura al 100% del contenedor
-                      objectFit: "cover", // La imagen cubre completamente el contenedor
-                      borderRadius: isSmallScreen ? 5 : 10,
-                    }}
                   />
 
                   {entity.footerImage && (
-                    <div
-                      className="center-content mt-5"
-                      style={{
-                        marginTop: isSmallScreen ? 5 : 10,
-                      }}
-                    >
+                    <div className="show-entity-footer">
                       {entity.footerImage}
+                    </div>
+                  )}
+                </div>
+                <div className="show-entity-body">
+                  <div className="show-entity-title">
+                    {entity.avatar ? (
+                      entity.avatar
+                    ) : (
+                      <Avatar
+                        size={isMobile ? 32 : 40}
+                        src={logo}
+                        shape="square"
+                      />
+                    )}
+                    <Title level={5} style={{ margin: 0 }}>
+                      {entity.title}
+                    </Title>
+                  </div>
+                  <div className="show-entity-content">{content(item)}</div>
+                  {actions && (
+                    <div className="show-entity-actions">
+                      {actions(item).map((a, i) => (
+                        <Fragment key={i}>
+                          {i > 0 && <Divider type="vertical" />}
+                          {a}
+                        </Fragment>
+                      ))}
                     </div>
                   )}
                 </div>

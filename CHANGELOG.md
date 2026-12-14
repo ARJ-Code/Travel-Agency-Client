@@ -19,3 +19,19 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A Docker image that builds the app and serves it with `server.js`.
 - CI on every push and pull request, and GitHub releases with the built app
   (`travel-agency-client-X.Y.Z.tar.gz`) on every new version in `main`.
+
+### Changed
+
+- Mobile support: below 768px the menu opens from a button in the header and
+  closes after choosing a page, the catalog cards show the image above the
+  text, the admin tables scroll sideways and their filters go one per line,
+  and the login and register forms fit and scroll on a phone.
+- The menu highlights the current page, the sider collapses by itself on
+  medium screens, and the header stays visible while scrolling and shows the
+  user's name.
+- A consistent theme (navy primary color, rounded corners) for every antd
+  component, and Ant Design icons everywhere.
+- The login screen has a link to continue without an account, and the links
+  between login and register no longer reload the page.
+- Built with Vite instead of Create React App, on React 19, Ant Design 6 and
+  React Router 8. Node 22.22 or newer is required to build it.

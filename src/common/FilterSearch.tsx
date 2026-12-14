@@ -3,7 +3,7 @@ import { DefaultOptionType } from "antd/es/select";
 import { CSSProperties, FC, useEffect, useState } from "react";
 import { SetURLSearchParams, useSearchParams } from "react-router";
 
-import { useMediaQuery } from "react-responsive";
+import { useIsMobile } from "./responsive";
 import DesktopFilterSearch from "./DesktopFilterSearch";
 import FloatingButton from "./FloatingButton";
 import { FilterOutlined } from "@ant-design/icons";
@@ -41,7 +41,7 @@ const FilterSearch: FC<FilterSearchProps> = ({
   packageOrOffer = false,
 }) => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const isSmallScreen = useMediaQuery({ query: "(max-width: 600px)" });
+  const isSmallScreen = useIsMobile();
   const [showDrawer, setShowDrawer] = useState(false);
 
   const [form] = Form.useForm();
@@ -100,6 +100,7 @@ const FilterSearch: FC<FilterSearchProps> = ({
         <Drawer
           open={showDrawer}
           title="Filters"
+          width="min(90vw, 400px)"
           closable
           onClose={() => setShowDrawer(false)}
         >

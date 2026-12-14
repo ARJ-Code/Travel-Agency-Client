@@ -1,5 +1,12 @@
 .app-header {
   display: flex;
   align-items: center;
+  gap: 8px;
 }
 
+@media (max-width: 768px) {
+  .app-header h1.ant-typography {
+    font-size: 26px;
+    margin: 0;
+  }
+}

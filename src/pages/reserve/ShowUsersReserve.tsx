@@ -37,7 +37,8 @@ const ShowUsersInReserve: FC<ShowUsersInReserveProps> = ({
             node={
               <Table
                 pagination={false}
-                key="id"
+                rowKey="id"
+                scroll={{ x: "max-content" }}
                 dataSource={users}
                 columns={[
                   {

@@ -5,8 +5,8 @@
 
 html,
 body {
-  height: 100vh;
-  width: 100vw;
+  height: 100%;
+  width: 100%;
 }
 
 main {
@@ -84,6 +84,13 @@ main {
   border-radius: 15px;
 }
 
-.ant-btn-primary {
-  background-color: rgb(4, 21, 77);
+// pages use m-5 as their padding: less of it on phones
+@media (max-width: 768px) {
+  .m-5 {
+    margin: 12px;
+  }
+
+  .m-10 {
+    margin: 16px;
+  }
 }

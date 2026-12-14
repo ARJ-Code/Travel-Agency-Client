@@ -42,7 +42,7 @@ const MobileFilterSearch: FC<MobileFilterSearchProps> = ({
   } = formProps;
 
   return (
-    <Form form={form} className="m-5">
+    <Form form={form}>
       <Row gutter={5} style={{ height: 40, marginBottom: 20 }}>
         <Col span={20}>
           <Form.Item name="search">
@@ -68,8 +68,8 @@ const MobileFilterSearch: FC<MobileFilterSearchProps> = ({
         </Col>
       </Row>
       {filters.map((f, idx) => (
-        <Row gutter={5} style={{ height: 40 }} key={idx} justify="center">
-          <Col>
+        <Row key={idx}>
+          <Col span={24}>
             <Form.Item name={idx}>
               <Select
                 onChange={(e) => {
@@ -81,7 +81,7 @@ const MobileFilterSearch: FC<MobileFilterSearchProps> = ({
 
                   setSearchParams(params);
                 }}
-                style={f.styles}
+                style={{ width: "100%" }}
                 showSearch={f.search}
                 filterOption={(input, option) =>
                   (option?.label

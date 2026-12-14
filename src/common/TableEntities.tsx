@@ -2,11 +2,12 @@ import { Button, Col, Form, Input, Row, Select, Table, Typography } from "antd";
 import { ColumnsType } from "antd/es/table";
 import Title from "antd/es/typography/Title";
 import { useEffect, useState, useRef } from "react";
-import { UndoOutlined } from "@ant-design/icons";
+import { PrinterOutlined, UndoOutlined } from "@ant-design/icons";
 import React, { forwardRef, useImperativeHandle } from "react";
 import { FilterItem } from "./FilterSearch";
 import { useReactToPrint } from "react-to-print";
 import PrintDocument from "./PrintDocumnet";
+import { useIsMobile } from "./responsive";
 
 export interface TableEntitiesRef {
   reset: () => void;
@@ -43,6 +44,7 @@ const TableEntities = <T extends object>(
   const [dataValue, setDataValue] = useState<T[]>([]);
   const [form] = Form.useForm();
 
+  const isMobile = useIsMobile();
   const componentRef = useRef<HTMLDivElement>(null);
   const print = useReactToPrint({ contentRef: componentRef });
 
@@ -64,17 +66,19 @@ const TableEntities = <T extends object>(
 
   return (
     <>
-      <Row justify="space-between">
+      <Row justify="space-between" align="middle" gutter={[8, 8]}>
         <Col>
           <Typography>
-            <Title level={3}>{title}</Title>
+            <Title level={3} style={{ margin: 0 }}>
+              {title}
+            </Title>
           </Typography>
         </Col>
-        <Col>
+        <Col className="table-header-controls">
           <Form form={form}>
-            <Row gutter={5}>
+            <Row gutter={[8, 0]} wrap>
               {filters.map((f, idx) => (
-                <Col key={idx}>
+                <Col key={idx} className="table-header-filter">
                   <Form.Item name={idx}>
                     <Select
                       onChange={(e) => {
@@ -86,7 +90,7 @@ const TableEntities = <T extends object>(
 
                         setFilterValues(params);
                       }}
-                      style={f.styles}
+                      style={isMobile ? { width: "100%" } : f.styles}
                       showSearch={f.search}
                       filterOption={(input, option) =>
                         (option?.label
@@ -101,7 +105,7 @@ const TableEntities = <T extends object>(
                   </Form.Item>
                 </Col>
               ))}
-              <Col>
+              <Col flex="auto">
                 <Form.Item name="search">
                   <Input.Search
                     placeholder="Search"
@@ -111,14 +115,21 @@ const TableEntities = <T extends object>(
               </Col>
               <Col>
                 <Form.Item>
-                  <Button disabled={loading} onClick={reset}>
-                    <UndoOutlined />
-                  </Button>
+                  <Button
+                    disabled={loading}
+                    onClick={reset}
+                    aria-label="Reset filters"
+                    icon={<UndoOutlined />}
+                  />
                 </Form.Item>
               </Col>
               <Col>
-                <Button type="primary" onClick={() => print()}>
-                  Print
+                <Button
+                  type="primary"
+                  onClick={() => print()}
+                  icon={<PrinterOutlined />}
+                >
+                  {!isMobile && "Print"}
                 </Button>
               </Col>
             </Row>
@@ -135,6 +146,8 @@ const TableEntities = <T extends object>(
                     loading={loading}
                     pagination={false}
                     rowKey="id"
+                    size={isMobile ? "small" : "middle"}
+                    scroll={{ x: "max-content" }}
                     dataSource={dataValue}
                     columns={columns}
                   ></Table>

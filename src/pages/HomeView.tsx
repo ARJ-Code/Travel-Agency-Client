@@ -2,11 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Carousel } from "antd";
 import { Image } from "../types/api";
 import { getRandomImage } from "../api/image";
-import { useMediaQuery } from "react-responsive";
-
-const contentStyle: React.CSSProperties = {
-  padding: "25px",
-};
+import { useIsMobile } from "../common/responsive";
 
 const HomeView: React.FC = () => {
   const initial = [
@@ -49,14 +45,18 @@ const HomeView: React.FC = () => {
     load();
   }, []);
 
-  const isSmallScreen = useMediaQuery({ query: "(max-width: 600px)" });
+  const isSmallScreen = useIsMobile();
 
   return (
     <div className="home-view">
       <Carousel autoplay style={{ height: isSmallScreen ? "70%" : "75%" }}>
         {images.map((i, idx) => (
           <div key={idx} style={{ height: isSmallScreen ? "70%" : "75%" }}>
-            <img style={contentStyle} alt={i.name} src={i.url}></img>
+            <img
+              style={{ padding: isSmallScreen ? 12 : 25 }}
+              alt={i.name}
+              src={i.url}
+            />
           </div>
         ))}
       </Carousel>

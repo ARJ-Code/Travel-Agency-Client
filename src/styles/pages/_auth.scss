@@ -1,26 +1,59 @@
+// min-height and scroll: the register forms are taller than a phone
 .auth-main {
-  background-color: gold;
-  align-items: center;
+  background: linear-gradient(160deg, #ffd700 0%, #ffb300 100%);
   display: flex;
+  align-items: center;
   justify-content: center;
-  height: 100vh;
-  width: 100vw;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px 16px;
+  box-sizing: border-box;
 }
 
 .auth-box {
   background-color: white;
-  width: 40%;
-  border: 2px solid blue;
-  border-radius: 20px;
+  width: 100%;
+  max-width: 460px;
+  padding: 8px 8px 16px;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(4, 21, 77, 0.2);
 }
 
-@media (max-width: 600px) {
-  .auth-box {
-    width: 90%;
-  }
+.auth-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px 16px 0;
+}
+
+.auth-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
 }
 
 .auth-btn {
-  width: 40%;
-  border-radius: 12px;
+  width: 60%;
+}
+
+.auth-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+@media (max-width: 768px) {
+  .auth-main {
+    align-items: flex-start;
+  }
+
+  .auth-header h2.ant-typography {
+    font-size: 24px;
+  }
+
+  .auth-btn {
+    width: 100%;
+  }
 }

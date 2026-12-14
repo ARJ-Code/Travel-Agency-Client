@@ -60,7 +60,8 @@ src/
     AppRouter.tsx               /app/*: system admin (users, cities, hotels, flights...)
     AgencyRouter.tsx            /agency/*: agency admin (offers, packages, reserves, users)
     PrivateRoutes.tsx           role guard, redirects to /auth/login
-  layout/                       MyLayout (Sider, or Drawer under 600px), MyHeader, MySider, MySpin
+  layout/                       MyLayout (Sider, or Drawer on mobile), MyHeader, MySider, MySpin
+  theme.ts                      antd theme (ConfigProvider)
   pages/
     auth/                       login and registration (tourist, agency)
     home/                       public catalog of offers, services and packages
@@ -102,8 +103,17 @@ src/
 - Styles are SCSS partials in `src/styles/pages`, one per area, imported in
   `styles.scss`; add new ones there. Utility classes such as `m-5` or
   `content-center` live in `base/_base.scss`.
-- Responsive layout uses `react-responsive` (`useMediaQuery`); the small
-  screen breakpoint is 600px.
+- The theme (colors, radius, Layout and Menu tokens) is in `src/theme.ts`,
+  passed to antd's `ConfigProvider`: change it there instead of overriding
+  antd classes in SCSS.
+- Mobile is up to 768px: `useIsMobile()` (`src/common/responsive.ts`) in
+  components and `@media (max-width: 768px)` in SCSS. On mobile the menu is a
+  drawer opened from the header (`MyLayout`), tables scroll sideways
+  (`scroll={{ x: "max-content" }}`), and `TableEntities`, `ShowEntities` and
+  `FilterSearch` already adapt: reuse them for new screens. antd's grid has
+  no `"auto"` span; use CSS classes for widths that change with the screen.
+- `MySider` uses the route as the key of each menu item, so the current page
+  is highlighted; add new pages there with their path.
 - The UI text is in English.
 
 ## Branches, CI and releases

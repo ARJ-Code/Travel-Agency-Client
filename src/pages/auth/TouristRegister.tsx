@@ -4,16 +4,13 @@ import {
   Input,
   Button,
   Typography,
-  Row,
-  Col,
-  Image,
   message,
 } from "antd";
-import logo from "../../assets/logo.jpg";
+import AuthHeader from "./AuthHeader";
 import { useContext, useState } from "react";
 import { UserContext } from "../../context/UserProvider";
 import { authService } from "../../api/auth";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import MySpin from "../../layout/MySpin";
 
 interface TouristRegisterData {
@@ -59,25 +56,7 @@ const TouristRegister = () => {
   return (
     <div className="auth-box">
       <MySpin loading={loading} />
-      <Row style={{ width: "100%" }}>
-        <Col span={4}>
-          <Image
-            className="logo m-1"
-            width={"60px"}
-            height={"60px"}
-            src={logo}
-            preview={false}
-          />
-        </Col>
-        <Col span={16}>
-          <div className="center-content mt-5 mb-5">
-            <Typography>
-              <Typography.Title>Travel Agency</Typography.Title>
-            </Typography>
-          </div>
-        </Col>
-        <Col span={4}></Col>
-      </Row>
+      <AuthHeader />
 
       <Form className="m-5" onFinish={onFinish}>
         <Form.Item
@@ -190,7 +169,7 @@ const TouristRegister = () => {
       <div className="center-content">
         <Typography.Paragraph>
           <Typography.Text>Already have an account? </Typography.Text>
-          <Typography.Link href="/auth/login">Login.</Typography.Link>
+          <Link to="/auth/login">Login.</Link>
         </Typography.Paragraph>
       </div>
     </div>

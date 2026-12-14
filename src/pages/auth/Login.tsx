@@ -3,19 +3,16 @@ import {
   Input,
   Button,
   Typography,
-  Row,
-  Col,
-  Image,
   message,
 } from "antd";
 import { UserOutlined, LockOutlined } from "@ant-design/icons";
-import logo from "../../assets/logo.jpg";
+import AuthHeader from "./AuthHeader";
 import { LoginForm, User } from "../../types/auth";
 import { UserContext } from "../../context/UserProvider";
 import { useContext, useState } from "react";
 import { authService } from "../../api/auth";
 import { ApiResponse } from "../../types/api";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import MySpin from "../../layout/MySpin";
 
 const Login = () => {
@@ -41,25 +38,7 @@ const Login = () => {
   return (
     <div className="auth-box">
       <MySpin loading={loading} />
-      <Row style={{ width: "100%" }}>
-        <Col span={4}>
-          <Image
-            className="logo m-1"
-            width={"60px"}
-            height={"60px"}
-            src={logo}
-            preview={false}
-          />
-        </Col>
-        <Col span={16}>
-          <div className="center-content mt-5 mb-5">
-            <Typography>
-              <Typography.Title>Travel Agency</Typography.Title>
-            </Typography>
-          </div>
-        </Col>
-        <Col span={4}></Col>
-      </Row>
+      <AuthHeader />
 
       <Form className="m-5" onFinish={onFinish}>
         <Form.Item
@@ -100,18 +79,11 @@ const Login = () => {
         </Form.Item>
       </Form>
 
-      <div className="center-content">
-        <Typography.Paragraph>
-          <Typography.Text>Do not have account? </Typography.Text>
-          <Typography.Link href="/auth/register/tourist">
-            Create Tourist Account.
-          </Typography.Link>
-          <div className="center-content">
-            <Typography.Link href="/auth/register/agency">
-              Create Agency Account.
-            </Typography.Link>
-          </div>
-        </Typography.Paragraph>
+      <div className="auth-links">
+        <Typography.Text>Do not have account?</Typography.Text>
+        <Link to="/auth/register/tourist">Create Tourist Account.</Link>
+        <Link to="/auth/register/agency">Create Agency Account.</Link>
+        <Link to="/">Continue without an account</Link>
       </div>
     </div>
   );

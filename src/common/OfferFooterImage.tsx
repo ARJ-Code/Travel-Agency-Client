@@ -2,7 +2,7 @@ import { ArrowRightOutlined } from "@ant-design/icons";
 import { FC, ReactNode } from "react";
 import { Typography } from "antd";
 import dayjs from "dayjs";
-import { useMediaQuery } from "react-responsive";
+import { useIsMobile } from "./responsive";
 
 export interface OfferFooterImageProps {
   price: number;
@@ -17,7 +17,7 @@ const OfferFooterImage: FC<OfferFooterImageProps> = ({
   endDate,
   reserveBtn,
 }) => {
-  const isSmallScreen = useMediaQuery({ query: "(max-width: 600px)" });
+  const isSmallScreen = useIsMobile();
   return (
     <div>
       <div className="center-content">

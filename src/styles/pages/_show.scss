@@ -1,5 +1,5 @@
 .show-image {
-  max-width: 300px;
+  max-width: 100%;
   max-height: 300px;
 }
 
@@ -11,4 +11,91 @@
 .show-card {
   padding-top: 8px;
   height: 80px;
+}
+
+// ShowEntities
+.show-entities {
+  margin: 24px 40px;
+}
+
+.show-entity {
+  margin-bottom: 24px;
+}
+
+.show-entity-row {
+  display: flex;
+  flex-direction: row-reverse; // the image on the right
+  gap: 24px;
+}
+
+.show-entity-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.show-entity-media {
+  width: 200px;
+  flex-shrink: 0;
+}
+
+.show-entity-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+// antd wraps the img: make the wrapper take the column width
+.show-entity-media .ant-image {
+  width: 100%;
+}
+
+.show-entity-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.show-entity-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.show-entity-content {
+  margin-bottom: 10px;
+}
+
+.show-entity-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .show-entities {
+    margin: 12px;
+  }
+
+  .show-entity {
+    margin-bottom: 12px;
+  }
+
+  .show-entity-row {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .show-entity-media {
+    width: 100%;
+  }
+
+  .show-entity-image {
+    aspect-ratio: 16 / 9;
+  }
 }

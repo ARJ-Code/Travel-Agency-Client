@@ -1,7 +1,7 @@
 import { Button, Col, Row } from "antd";
 import { ReactNode, FC, useState } from "react";
 import { LeftOutlined, RightOutlined } from "@ant-design/icons";
-import { useMediaQuery } from "react-responsive";
+import { useIsMobile } from "./responsive";
 
 export interface SlideCardProps {
   size: "4" | "2" | "1";
@@ -11,7 +11,7 @@ export interface SlideCardProps {
 const SlideCard: FC<SlideCardProps> = ({ data, size }) => {
   const [current, setCurrent] = useState<number>(0);
 
-  const isSmallScreen = useMediaQuery({ query: "(max-width: 600px)" });
+  const isSmallScreen = useIsMobile();
 
   const getSizeV = () => {
     if (isSmallScreen) return 1;
