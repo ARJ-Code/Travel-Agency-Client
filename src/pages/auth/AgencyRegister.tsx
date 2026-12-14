@@ -9,6 +9,7 @@ import {
 import {
   Form,
   Input,
+  InputNumber,
   Button,
   Typography,
   message,
@@ -84,10 +85,10 @@ const AgencyRegister = () => {
             { required: true, message: "Please introduce your password" },
             {
               validator(_, value: string) {
-                if (value.length <= 5)
+                if (value && value.length < 6)
                   return Promise.reject(
                     new Error(
-                      "The length of the password no more than 6 characters"
+                      "The password must have at least 6 characters"
                     )
                   );
                 return Promise.resolve();
@@ -130,21 +131,33 @@ const AgencyRegister = () => {
         <Form.Item
           name="address"
           rules={[
-            { required: true, message: "Please introduce the direction" },
+            { required: true, message: "Please introduce the address" },
+            { max: 300, message: "The address can have up to 300 characters" },
           ]}
         >
           <Input
             prefix={<HomeOutlined />}
-            placeholder="Introduce the direction"
+            placeholder="Introduce the address of the agency"
           />
         </Form.Item>
         <Form.Item
-          name="fax"
-          rules={[{ required: true, message: "Please introduce the fax code" }]}
+          name="faxNumber"
+          rules={[
+            { required: true, message: "Please introduce the fax number" },
+            {
+              type: "number",
+              min: 1,
+              message: "The fax number must be greater than 0",
+            },
+          ]}
         >
-          <Input
+          <InputNumber
             prefix={<InboxOutlined />}
-            placeholder="Introduce the fax code"
+            placeholder="Introduce the fax number"
+            min={1}
+            precision={0}
+            controls={false}
+            style={{ width: "100%" }}
           />
         </Form.Item>
 

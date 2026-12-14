@@ -47,8 +47,9 @@ export interface AgencyRegisterForm {
   nameAgency: string;
   password: string;
   confirm: string;
-  Direction: string;
-  fax: string;
+  // RegisterAgencyRequest of the API
+  address: string;
+  faxNumber: number;
 }
 
 export enum Roles {

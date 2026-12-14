@@ -84,10 +84,10 @@ const UserForm: FC<UserSystemFormProps> = ({
             { required: true, message: "Introduce the password" },
             {
               validator(_, value: string) {
-                if (value.length <= 5)
+                if (value && value.length < 6)
                   return Promise.reject(
                     new Error(
-                      "The length of the password no more than 6 characters"
+                      "The password must have at least 6 characters"
                     )
                   );
                 return Promise.resolve();
