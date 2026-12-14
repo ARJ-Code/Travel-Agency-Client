@@ -1,11 +1,8 @@
-import { Col, message, Row } from "antd";
-import { Filter } from "../../../types/odata";
-import { useContext, useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Col, Row } from "antd";
+import { useContext, useState } from "react";
 import { hotelOffer } from "../../../api/offers";
 import { hotel } from "../../../api/services";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
-import { isGuid } from "../../../common/functions";
 import ShowEntities from "../../../common/ShowEntities";
 import CardAction from "../../../common/CardAction";
 import SlideCard from "../../../common/SlideCard";
@@ -16,18 +13,19 @@ import ShowHotelOffer from "../../show/offers/ShowHotelOffer";
 import { ShowMiniHotel } from "../../show/services/ShowHotel";
 import { DislikeFilled, EyeOutlined, LikeFilled, TagFilled } from "@ant-design/icons";
 import ShowHotel from "../../show/services/ShowHotel";
-import {
-  reactionLogic,
-  selectedReaction,
-} from "../../../common/offers/reactions";
-import dayjs from "dayjs";
+import { selectedReaction } from "../../../common/offers/reactions";
 import {
   availableOfferFilter,
   offerAvailability,
 } from "../../../common/offers/functions";
 import ReserveOnline from "../../../common/ReserveOnline";
 import OfferFooterImage from "../../../common/OfferFooterImage";
-import { usePagination } from "../../../common/pagination";
+import {
+  idParamFilter,
+  searchParamsFilters,
+  useCatalog,
+  useReactions,
+} from "../../../common/catalog";
 import { odataOptions } from "../../../common/odataOptions";
 
 const hotelOptions = odataOptions(hotel().get, {
@@ -38,119 +36,52 @@ const hotelOptions = odataOptions(hotel().get, {
 const HotelOffer = () => {
   const { get } = hotelOffer();
 
-  const [searchParams] = useSearchParams();
   const { user } = useContext(UserContext);
-
-  const [loading, setLoading] = useState<boolean>(false);
   const [selected, setSelected] = useState<HotelOfferType>();
   const [selectedHotel, setSelectedHotel] = useState<Hotel>();
-  const [data, setData] = useState<HotelOfferType[]>([]);
 
-  // the filters are in the url: changing them goes back to the first page
-  const pagination = usePagination(10, searchParams.toString());
+  // the offers that have not started and still have places
+  const { data, setData, loading, setLoading, reload, pagination } =
+    useCatalog<HotelOfferType>((params, page) =>
+      get({
+        ...page,
+        select: [
+          "id",
+          "availability",
+          "reserved",
+          "name",
+          "description",
+          "startDate",
+          "endDate",
+          "price",
+        ],
+        expand: {
+          image: { select: ["id", "name", "url"] },
+          hotel: {
+            select: ["id", "name", "category"],
+            expand: {
+              image: { select: ["id", "name", "url"] },
 
-  const buildFilter = (): Filter => {
-    const f: Filter[] = [];
-
-    const hotel = searchParams.get("hotel");
-    if (hotel && isGuid(hotel)) {
-      f.push({ hotel: { id: { eq: { type: "guid", value: hotel } } } });
-    }
-
-    const search = searchParams.get("search");
-    if (search) f.push({ name: { contains: search } });
-
-    const start = searchParams.get("start");
-    const end = searchParams.get("end");
-
-    if (start && end) {
-      const a = parseInt(start);
-      const b = parseInt(end);
-      if (dayjs(a).isValid() && dayjs(b).isValid())
-        f.push({
-          and: [{ startDate: { ge: a } }, { endDate: { le: b } }],
-        });
-    }
-
-    const minPrice = searchParams.get("minPrice");
-    const maxPrice = searchParams.get("maxPrice");
-
-    if (minPrice && maxPrice) {
-      const a = parseInt(minPrice);
-      const b = parseInt(maxPrice);
-      if (a > 0 && b > 0)
-        f.push({
-          and: [{ price: { ge: a } }, { price: { le: b } }],
-        });
-    }
-
-    return { and: f };
-  };
-  const reactionFunc = (
-    offer: HotelOfferType,
-    reactionState: ReactionState
-  ) => {
-    reactionLogic(
-      offer,
-      (offer) =>
-        setData(
-          data.map((x) => (x.id === offer.id ? (offer as HotelOfferType) : x))
-        ),
-      user,
-      reactionState
-    );
-  };
-  const load = async (filter: Filter) => {
-    setLoading(true);
-
-    const toDate = dayjs().toDate().valueOf();
-    const finalFilter = {
-      and: [filter, { startDate: { ge: toDate } }, availableOfferFilter],
-    };
-
-    const result = await get({
-      ...pagination.query,
-      select: [
-        "id",
-        "availability",
-        "reserved",
-        "name",
-        "description",
-        "startDate",
-        "endDate",
-        "price",
-      ],
-      expand: {
-        image: { select: ["id", "name", "url"] },
-        hotel: {
-          select: ["id", "name", "category"],
-          expand: {
-            image: { select: ["id", "name", "url"] },
-
-            touristPlace: {
-              select: ["name", "description"],
-              expand: { image: { select: ["id", "name", "url"] } },
+              touristPlace: {
+                select: ["name", "description"],
+                expand: { image: { select: ["id", "name", "url"] } },
+              },
             },
           },
+          reactions: { select: ["reactionState", "touristId", "id"] },
+          facilities: { select: ["id", "name"] },
         },
-        reactions: { select: ["reactionState", "touristId", "id"] },
-        facilities: { select: ["id", "name"] },
-      },
-      filter: finalFilter,
-    });
-
-    if (result.ok) {
-      const page = result.value || [];
-      setData(page);
-      pagination.onLoaded(page.length, result.total ?? page.length);
-    } else message.error(result.message);
-
-    setLoading(false);
-  };
-  useEffect(() => {
-    load(buildFilter());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, pagination.current, pagination.pageSize]);
+        filter: {
+          and: [
+            ...idParamFilter(params, "hotel", "hotel"),
+            ...searchParamsFilters(params, { dates: true, price: true }),
+            { startDate: { ge: Date.now() } },
+            availableOfferFilter,
+          ],
+        },
+      })
+    );
+  const react = useReactions<HotelOfferType>(setData);
 
   const filterHotel: FilterItem = {
     fetchOptions: hotelOptions,
@@ -175,12 +106,7 @@ const HotelOffer = () => {
           <ShowEntities
             loading={loading}
             data={data}
-            pagination={{
-              current: pagination.current,
-              pageSize: pagination.pageSize,
-              total: pagination.total,
-              onChange: pagination.onChange,
-            }}
+            pagination={pagination}
             content={(value: HotelOfferType) => {
               return (
                 <SlideCard
@@ -209,7 +135,7 @@ const HotelOffer = () => {
                       ? { color: "gold", fontSize: "18px" }
                       : { fontSize: "18px" }
                   }
-                  onClick={() => reactionFunc(value, ReactionState.Like)}
+                  onClick={() => react(value, ReactionState.Like)}
                 />{" "}
                 {
                   value.reactions?.filter(
@@ -224,7 +150,7 @@ const HotelOffer = () => {
                       ? { color: "gold", fontSize: "18px" }
                       : { fontSize: "18px" }
                   }
-                  onClick={() => reactionFunc(value, ReactionState.Dislike)}
+                  onClick={() => react(value, ReactionState.Dislike)}
                 />
                 {
                   value.reactions?.filter(
@@ -241,7 +167,7 @@ const HotelOffer = () => {
                 <OfferFooterImage
                   reserveBtn={
                     <ReserveOnline
-                      reload={() => load(buildFilter())}
+                      reload={() => reload()}
                       isSingleOffer={true}
                       loading={loading}
                       setLoading={setLoading}

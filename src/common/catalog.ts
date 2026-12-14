@@ -1,0 +1,109 @@
+import { useContext, useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
+import { message } from "antd";
+import dayjs from "dayjs";
+import { ApiResponse, PageQuery } from "../types/api";
+import { Filter } from "../types/odata";
+import { isGuid } from "./functions";
+import { usePagination } from "./pagination";
+import { reactionLogic } from "./offers/reactions";
+import { UserContext } from "../context/UserContext";
+import { Offer, ReactionState } from "../types/offers";
+
+// The filters of FilterSearch, read from the url: the search on the name, the
+// dates (start, end) and the price (minPrice, maxPrice) of offers.
+export const searchParamsFilters = (
+  params: URLSearchParams,
+  { dates = false, price = false } = {}
+): Filter[] => {
+  const filters: Filter[] = [];
+
+  const search = params.get("search");
+  if (search) filters.push({ name: { contains: search } });
+
+  const start = Number(params.get("start"));
+  const end = Number(params.get("end"));
+  if (dates && start && end && dayjs(start).isValid() && dayjs(end).isValid())
+    filters.push({ and: [{ startDate: { ge: start } }, { endDate: { le: end } }] });
+
+  const minPrice = Number(params.get("minPrice"));
+  const maxPrice = Number(params.get("maxPrice"));
+  if (price && minPrice > 0 && maxPrice > 0)
+    filters.push({ and: [{ price: { ge: minPrice } }, { price: { le: maxPrice } }] });
+
+  return filters;
+};
+
+// the filter of a param that holds the id of a related entity (?hotel=...)
+export const idParamFilter = (
+  params: URLSearchParams,
+  param: string,
+  field: string
+): Filter[] => {
+  const id = params.get(param);
+  return id && isGuid(id)
+    ? [{ [field]: { id: { eq: { type: "guid", value: id } } } }]
+    : [];
+};
+
+// The state of a page of the public catalog: the filters are in the url and
+// changing them goes back to the first page. fetchPage asks the API for a page
+// with the current params; keep (optional) drops what the server cannot filter.
+export function useCatalog<T>(
+  fetchPage: (params: URLSearchParams, page: PageQuery) => Promise<ApiResponse<T[]>>,
+  keep?: (value: T) => boolean
+) {
+  const [searchParams] = useSearchParams();
+  const pagination = usePagination(10, searchParams.toString());
+  const [data, setData] = useState<T[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const reload = async () => {
+    setLoading(true);
+    const response = await fetchPage(searchParams, pagination.query);
+
+    if (response.ok) {
+      const page = response.value ?? [];
+      setData(keep ? page.filter(keep) : page);
+      pagination.onLoaded(page.length, response.total ?? page.length);
+    } else message.error(response.message);
+
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, pagination.current, pagination.pageSize]);
+
+  return {
+    data,
+    setData,
+    loading,
+    setLoading,
+    reload,
+    // for ShowEntities
+    pagination: {
+      current: pagination.current,
+      pageSize: pagination.pageSize,
+      total: pagination.total,
+      onChange: pagination.onChange,
+    },
+  };
+}
+
+// like or dislike an offer of the catalog, updating it in place
+export function useReactions<T extends Offer>(setData: (update: (data: T[]) => T[]) => void) {
+  const { user } = useContext(UserContext);
+
+  return (offer: T, reactionState: ReactionState) =>
+    reactionLogic(
+      offer,
+      (changed) =>
+        setData((data) =>
+          data.map((x) => (x.id === changed.id ? (changed as T) : x))
+        ),
+      user,
+      reactionState
+    );
+}
