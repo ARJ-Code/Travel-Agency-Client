@@ -36,3 +36,27 @@
     max-width: 100%;
   }
 }
+
+.table-panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px 20px 4px;
+
+  .ant-form-item {
+    margin-bottom: 16px;
+  }
+}
+
+h3.ant-typography.table-panel-title {
+  margin: 0;
+  font-size: 18px;
+  color: var(--midnight);
+}
+
+@media (max-width: 768px) {
+  .table-panel {
+    padding: 14px 12px 0;
+    border-radius: 14px;
+  }
+}

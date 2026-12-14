@@ -14,8 +14,8 @@ import TableEntities, {
 } from "../../../../common/TableEntities";
 import dayjs from "dayjs";
 import { excursionOffer } from "../../../../api/offers";
-import { Filter } from "odata-query";
-import { UserContext } from "../../../../context/UserProvider";
+import { Filter } from "../../../../types/odata";
+import { UserContext } from "../../../../context/UserContext";
 import { UserAgencyContext } from "../../../../types/auth";
 import { PageQuery } from "../../../../types/api";
 

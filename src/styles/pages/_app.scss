@@ -1,12 +1,18 @@
+// the header of the admin pages: the title and the Create button
 .app-header {
   display: flex;
   align-items: center;
   gap: 8px;
+
+  h1.ant-typography {
+    margin: 0;
+    font-size: 32px;
+    color: var(--midnight);
+  }
 }
 
 @media (max-width: 768px) {
   .app-header h1.ant-typography {
     font-size: 26px;
-    margin: 0;
   }
 }

@@ -16,7 +16,8 @@ import UploadImage from "../../../../common/UploadImage";
 import dayjs from "dayjs";
 import { ExcursionOfferFormType } from "../../../../types/offers";
 import { facility } from "../../../../api/services";
-import RemoteSelect, { odataOptions } from "../../../../common/RemoteSelect";
+import RemoteSelect from "../../../../common/RemoteSelect";
+import { odataOptions } from "../../../../common/odataOptions";
 
 // catalogs searched in the server while typing
 const excursionOptions = odataOptions(excursion().get, {

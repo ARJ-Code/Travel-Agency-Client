@@ -5,7 +5,7 @@ import Title from "antd/es/typography/Title";
 import { Hotel, HotelFormType } from "../../../types/services";
 import TableEntities, { TableEntitiesRef } from "../../../common/TableEntities";
 import { EditOutlined, EyeOutlined, DeleteOutlined } from "@ant-design/icons";
-import { Filter } from "odata-query";
+import { Filter } from "../../../types/odata";
 import HotelForm from "./HotelForm";
 import ShowHotel from "../../show/services/ShowHotel";
 import { HotelCategoryComp } from "../../../common/service/HotelCategory";

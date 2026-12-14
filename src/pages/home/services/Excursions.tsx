@@ -18,7 +18,7 @@ import ShowHotel, { ShowMiniHotel } from "../../show/services/ShowHotel";
 import SlideCard from "../../../common/SlideCard";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
 import { useNavigate, useSearchParams } from "react-router";
-import { Filter } from "odata-query";
+import { Filter } from "../../../types/odata";
 import { usePagination } from "../../../common/pagination";
 
 const Excursions = () => {

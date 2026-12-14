@@ -1,17 +1,18 @@
 import { Col, message, Row, Tag, Tooltip, Typography } from "antd";
 import { FilterValue } from "antd/es/table/interface";
-import { Filter } from "odata-query";
+import { Filter } from "../../types/odata";
 import { useState, useRef, useContext } from "react";
 import { EyeOutlined, ShoppingCartOutlined } from "@ant-design/icons";
 import {
   endDate,
+  availablePackageFilter,
   getPackageAvailability,
   getPackagePrice,
   startDate,
 } from "../../common/packages/functions";
 import { packageOffer } from "../../api/offers";
 import TableEntities, { TableEntitiesRef } from "../../common/TableEntities";
-import { UserContext } from "../../context/UserProvider";
+import { UserContext } from "../../context/UserContext";
 import { UserAgencyContext } from "../../types/auth";
 import { Package } from "../../types/packages";
 import ShowPackage from "../show/offers/ShowPackage";
@@ -62,6 +63,7 @@ const TicketAgency = () => {
     const finalFilter: Filter = {
       and: [
         searchFilter,
+        availablePackageFilter,
         {
           flightOffers: {
             all: {
@@ -120,6 +122,7 @@ const TicketAgency = () => {
             "name",
             "description",
             "availability",
+            "reserved",
             "price",
             "type",
             "startDate",
@@ -127,7 +130,6 @@ const TicketAgency = () => {
           ],
           expand: {
             image: { select: ["id", "name", "url"] },
-            reserves: { select: ["cant"] },
           },
         },
         hotelOffers: {
@@ -136,6 +138,7 @@ const TicketAgency = () => {
             "name",
             "description",
             "availability",
+            "reserved",
             "price",
             "type",
             "startDate",
@@ -143,7 +146,6 @@ const TicketAgency = () => {
           ],
           expand: {
             image: { select: ["id", "name", "url"] },
-            reserves: { select: ["cant"] },
           },
         },
         excursionOffers: {
@@ -152,6 +154,7 @@ const TicketAgency = () => {
             "name",
             "description",
             "availability",
+            "reserved",
             "price",
             "type",
             "startDate",
@@ -159,7 +162,6 @@ const TicketAgency = () => {
           ],
           expand: {
             image: { select: ["id", "name", "url"] },
-            reserves: { select: ["cant"] },
           },
         },
       },
@@ -169,10 +171,7 @@ const TicketAgency = () => {
     if (response.ok) {
       const data = response.value || [];
 
-      setDataValue(
-        data.filter((x) => getPackageAvailability(x) > 0),
-        response.total
-      );
+      setDataValue(data, response.total);
     } else {
       message.error(response.message);
     }
@@ -342,7 +341,7 @@ const TicketAgency = () => {
           availability={getPackageAvailability(selected)}
           open={reserveModal}
           onOk={(form) => {
-            let p = selected;
+            const p = selected;
             setReserveModal(false);
             setSelected(undefined);
             reserve({

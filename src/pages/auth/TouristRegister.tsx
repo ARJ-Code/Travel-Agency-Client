@@ -8,7 +8,7 @@ import {
 } from "antd";
 import AuthHeader from "./AuthHeader";
 import { useContext, useState } from "react";
-import { UserContext } from "../../context/UserProvider";
+import { UserContext } from "../../context/UserContext";
 import { authService } from "../../api/auth";
 import { Link, useNavigate } from "react-router";
 import MySpin from "../../layout/MySpin";
@@ -58,7 +58,7 @@ const TouristRegister = () => {
       <MySpin loading={loading} />
       <AuthHeader />
 
-      <Form className="m-5" onFinish={onFinish}>
+      <Form onFinish={onFinish}>
         <Form.Item
           name="email"
           rules={[

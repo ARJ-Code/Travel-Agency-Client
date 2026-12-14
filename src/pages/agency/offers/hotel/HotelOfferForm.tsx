@@ -16,7 +16,8 @@ import Title from "antd/es/typography/Title";
 import dayjs from "dayjs";
 import { HotelOfferFormType } from "../../../../types/offers";
 import { facility } from "../../../../api/services";
-import RemoteSelect, { odataOptions } from "../../../../common/RemoteSelect";
+import RemoteSelect from "../../../../common/RemoteSelect";
+import { odataOptions } from "../../../../common/odataOptions";
 
 // catalogs searched in the server while typing
 const hotelOptions = odataOptions(hotel().get, {

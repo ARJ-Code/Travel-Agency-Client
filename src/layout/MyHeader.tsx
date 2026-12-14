@@ -5,7 +5,7 @@ import {
   UserOutlined,
 } from "@ant-design/icons";
 import { FC, useContext } from "react";
-import { UserContext } from "../context/UserProvider";
+import { UserContext } from "../context/UserContext";
 import { Button, Space, Typography } from "antd";
 import logo from "../assets/logo.jpg";
 import { useNavigate } from "react-router";

@@ -8,7 +8,7 @@ import {
 import { UserOutlined, LockOutlined } from "@ant-design/icons";
 import AuthHeader from "./AuthHeader";
 import { LoginForm, User } from "../../types/auth";
-import { UserContext } from "../../context/UserProvider";
+import { UserContext } from "../../context/UserContext";
 import { useContext, useState } from "react";
 import { authService } from "../../api/auth";
 import { ApiResponse } from "../../types/api";
@@ -40,7 +40,7 @@ const Login = () => {
       <MySpin loading={loading} />
       <AuthHeader />
 
-      <Form className="m-5" onFinish={onFinish}>
+      <Form onFinish={onFinish}>
         <Form.Item
           name="email"
           rules={[

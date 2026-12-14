@@ -1,12 +1,15 @@
-import { Badge, Card, Col, Divider, Modal, Row, Typography } from "antd";
 import { FC } from "react";
+import { SendOutlined } from "@ant-design/icons";
 import { Flight } from "../../../types/services";
-import Title from "antd/es/typography/Title";
-import dayjs from "dayjs";
-import duration from "dayjs/plugin/duration";
+import { buildDuration } from "../../../common/format";
 import { ShowMiniCity } from "./ShowCity";
-
-dayjs.extend(duration);
+import {
+  DetailFacts,
+  DetailModal,
+  DetailSection,
+  MiniEntity,
+  MiniEntityList,
+} from "../../../common/Showcase";
 
 export interface ShowFlightProps {
   open: boolean;
@@ -19,68 +22,31 @@ export interface ShowMiniFlightProps {
 }
 
 export const ShowMiniFlight: FC<ShowMiniFlightProps> = ({ flight }) => (
-  <Badge.Ribbon text="Flight" color="yellow">
-    <Card hoverable>
-      <Card.Meta
-        className="show-card"
-        title={flight.company}
-        description={`From ${flight.origin.name} to ${
-          flight.destination.name
-        }, Duration: ${buildDuration(flight)}`}
-      />
-    </Card>
-  </Badge.Ribbon>
+  <MiniEntity
+    kind="Flight"
+    icon={<SendOutlined />}
+    title={`${flight.origin.name} to ${flight.destination.name}`}
+    subtitle={`${flight.company}, ${buildDuration(flight)}`}
+  />
 );
 
-export const buildDuration = (flight: Flight) => {
-  const duration = dayjs.duration(flight.duration);
 
-  let r = `${duration.hours()} hours`;
-
-  if (duration.minutes() > 0) r = `${r} and ${duration.minutes()} minutes`;
-  return r;
-};
-
-const ShowFlight: FC<ShowFlightProps> = ({ open, onOk, flight }) => {
-  return (
-    <Modal
-      width={800}
-      title={
-        <Typography>
-          <Title level={2}>{flight.company}</Title>
-        </Typography>
-      }
-      open={open}
-      onOk={onOk}
-      onCancel={onOk}
-      cancelButtonProps={{ style: { display: "none" } }}
-      okText="Cerrar"
-    >
-      <Row className="m-5">
-        <Col span={24}>
-          <Card hoverable>
-            <Card.Meta title="Duration" description={buildDuration(flight)} />
-          </Card>
-        </Col>
-      </Row>
-      <Row className="m-5">
-        <Col span={24}>
-          <Title level={4}>Origin</Title>
-          <Divider />
-
-          <ShowMiniCity city={flight.origin} />
-        </Col>
-      </Row>
-      <Row className="m-5">
-        <Col span={24}>
-          <Title level={4}>Destination</Title>
-          <Divider />
-
-          <ShowMiniCity city={flight.destination} />
-        </Col>
-      </Row>
-    </Modal>
-  );
-};
+const ShowFlight: FC<ShowFlightProps> = ({ open, onOk, flight }) => (
+  <DetailModal
+    open={open}
+    onClose={onOk}
+    kind="Flight"
+    title={`${flight.origin.name} to ${flight.destination.name}`}
+    subtitle={flight.company}
+  >
+    <DetailFacts facts={[{ label: "Duration", value: buildDuration(flight) }]} />
+    <DetailSection title="Route" icon={<SendOutlined />}>
+      <MiniEntityList>
+        <ShowMiniCity city={flight.origin} ribbon="From" />
+        <ShowMiniCity city={flight.destination} ribbon="To" />
+      </MiniEntityList>
+    </DetailSection>
+  </DetailModal>
+);
 
 export default ShowFlight;

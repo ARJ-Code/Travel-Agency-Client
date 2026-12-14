@@ -5,7 +5,8 @@ import Title from "antd/es/typography/Title";
 import UploadImage from "../../../common/UploadImage";
 import { Image } from "../../../types/api";
 import { city } from "../../../api/services";
-import RemoteSelect, { odataOptions } from "../../../common/RemoteSelect";
+import RemoteSelect from "../../../common/RemoteSelect";
+import { odataOptions } from "../../../common/odataOptions";
 
 // catalog searched in the server while typing
 const cityOptions = odataOptions(city().get, {

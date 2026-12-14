@@ -2,7 +2,7 @@ import { useContext, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { message } from "antd";
 import { SESSION_EXPIRED } from "../api/fetch";
-import { UserContext } from "../context/UserProvider";
+import { UserContext } from "../context/UserContext";
 
 // a call with token got a 401: log out and go to the login, if there was a
 // session (the renew at startup with an old token only drops the token)

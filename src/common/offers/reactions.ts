@@ -13,7 +13,7 @@ export const reactionLogic = async (
     if (user?.role !== "Tourist")
       return message.error("Only tourists can react to offers");
   
-    const touristId = user?.id!;
+    const touristId = user.id;
   
     const reactionV = offer.reactions?.find((x) => x.touristId === touristId);
     let changed = false;
@@ -59,7 +59,7 @@ export const reactionLogic = async (
     reactionState: ReactionState
   ) => {
     if (user?.role !== "Tourist") return false;
-    const touristId = user?.id!;
+    const touristId = user.id;
   
     const reaction = offer.reactions?.find((x) => x.touristId === touristId);
   

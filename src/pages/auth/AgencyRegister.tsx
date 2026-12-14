@@ -16,7 +16,7 @@ import {
 import AuthHeader from "./AuthHeader";
 import { AgencyRegisterForm, User } from "../../types/auth";
 import { useContext, useState } from "react";
-import { UserContext } from "../../context/UserProvider";
+import { UserContext } from "../../context/UserContext";
 import { authService } from "../../api/auth";
 import { ApiResponse } from "../../types/api";
 import { Link, useNavigate } from "react-router";
@@ -48,7 +48,7 @@ const AgencyRegister = () => {
       <MySpin loading={loading} />
       <AuthHeader />
 
-      <Form className="m-5" onFinish={onFinish}>
+      <Form onFinish={onFinish}>
         <Form.Item
           name="email"
           rules={[

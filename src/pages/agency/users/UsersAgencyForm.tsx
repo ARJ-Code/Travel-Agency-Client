@@ -26,7 +26,6 @@ const UserAgencyForm: FC<UserAgencyFormProps> = ({
   onCancel,
   values,
   open,
-  create,
   onOk,
 }) => {
   const [form] = Form.useForm<UserAgencyFormData>();

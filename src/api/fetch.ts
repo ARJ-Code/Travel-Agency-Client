@@ -113,10 +113,10 @@ export async function apiOdataNoToken<T>(
   endpoint: string,
   odataQuery: Partial<QueryOptions<T>>
 ): Promise<ApiResponse<T[]>> {
-  let query = buildQuery(odataQuery);
+  const query = buildQuery(odataQuery);
 
-  return await apiNoToken<{}, T[]>(
-    `odata/${endpoint}${query}`,
+  return await apiNoToken<unknown, T[]>(
+    `${endpoint}${query}`,
     {},
     HttpMethods.GET
   );
@@ -126,10 +126,10 @@ export async function apiOdataWithToken<T>(
   endpoint: string,
   odataQuery: Partial<QueryOptions<T>>
 ): Promise<ApiResponse<T[]>> {
-  let query = buildQuery(odataQuery);
+  const query = buildQuery(odataQuery);
 
-  return await apiWithToken<{}, T[]>(
-    `odata/${endpoint}${query}`,
+  return await apiWithToken<unknown, T[]>(
+    `${endpoint}${query}`,
     {},
     HttpMethods.GET
   );
@@ -139,10 +139,10 @@ export async function apiSingleOdataNoToken<T>(
   endpoint: string,
   odataQuery: Partial<QueryOptions<T>>
 ): Promise<ApiResponse<T>> {
-  let query = buildQuery(odataQuery);
+  const query = buildQuery(odataQuery);
 
-  return await apiNoToken<{}, T>(
-    `odata/${endpoint}${query}`,
+  return await apiNoToken<unknown, T>(
+    `${endpoint}${query}`,
     {},
     HttpMethods.GET
   );
@@ -152,10 +152,10 @@ export async function apiSingleOdataWithToken<T>(
   endpoint: string,
   odataQuery: Partial<QueryOptions<T>>
 ): Promise<ApiResponse<T>> {
-  let query = buildQuery(odataQuery);
+  const query = buildQuery(odataQuery);
 
-  return await apiWithToken<{}, T>(
-    `odata/${endpoint}${query}`,
+  return await apiWithToken<unknown, T>(
+    `${endpoint}${query}`,
     {},
     HttpMethods.GET
   );

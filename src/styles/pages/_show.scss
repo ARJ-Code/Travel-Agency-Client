@@ -1,3 +1,269 @@
+// ShowEntities: the catalog as boarding passes
+
+.show-entities {
+  max-width: 1120px;
+  margin: 24px auto;
+  padding: 0 24px;
+}
+
+.pass {
+  display: flex;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  margin-bottom: 20px;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+
+  &:hover {
+    border-color: #c9d0dd;
+  }
+}
+
+.pass-media {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--mist);
+
+  img {
+    width: 100%;
+    height: 100%;
+    min-height: 200px;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.pass-main {
+  flex: 1;
+  min-width: 0;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pass-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+h3.ant-typography.pass-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--midnight);
+}
+
+.pass-description {
+  color: var(--slate);
+  line-height: 1.55;
+  max-width: 68ch;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pass-content {
+  .mini-entity {
+    cursor: pointer;
+  }
+}
+
+.pass-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pass-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--mist);
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 14px;
+
+  // the pages give their icons sizes of their own
+  .anticon {
+    font-size: 16px !important;
+    cursor: pointer;
+  }
+}
+
+// the stub, torn off along a perforated line with a notch at each end
+.pass-stub {
+  position: relative;
+  width: 220px;
+  flex-shrink: 0;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  border-left: 2px dashed var(--line);
+  background: linear-gradient(180deg, #fffdf8 0%, var(--sun-soft) 100%);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: -12px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--mist);
+    border: 1px solid var(--line);
+  }
+
+  &::before {
+    top: -12px;
+  }
+
+  &::after {
+    bottom: -12px;
+  }
+}
+
+.stub {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  .ant-btn {
+    width: 100%;
+  }
+
+  // ReserveOnline centers its button with these utilities
+  .center-content {
+    display: block;
+  }
+
+  .mt-5 {
+    margin-top: 0;
+  }
+}
+
+.stub-price {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 32px;
+  line-height: 1;
+  color: var(--midnight);
+}
+
+.stub-currency {
+  font-size: 18px;
+  margin-right: 2px;
+  vertical-align: top;
+  color: #b07a12;
+}
+
+.stub-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+
+  dt {
+    font-size: 12px;
+    color: var(--slate);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--ink);
+
+    span {
+      display: block;
+      font-weight: 400;
+      color: var(--slate);
+    }
+  }
+}
+
+.show-entities-pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+@media (max-width: 768px) {
+  .show-entities {
+    margin: 12px auto;
+    padding: 0 12px;
+  }
+
+  .pass {
+    flex-direction: column;
+    border-radius: 16px;
+  }
+
+  .pass-media {
+    width: 100%;
+
+    img {
+      min-height: 0;
+      aspect-ratio: 16 / 9;
+    }
+  }
+
+  .pass-main {
+    padding: 16px;
+  }
+
+  h3.ant-typography.pass-title {
+    font-size: 19px;
+  }
+
+  // on phones the stub is torn off below
+  .pass-stub {
+    width: 100%;
+    box-sizing: border-box;
+    border-left: none;
+    border-top: 2px dashed var(--line);
+    padding: 16px;
+
+    &::before,
+    &::after {
+      top: -12px;
+      bottom: auto;
+    }
+
+    &::before {
+      left: -12px;
+    }
+
+    &::after {
+      left: auto;
+      right: -12px;
+    }
+  }
+
+  .stub {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 12px 16px;
+
+    .stub-dates {
+      justify-self: end;
+    }
+
+    > :last-child {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+// the old detail images (still used by forms and tables)
 .show-image {
   max-width: 100%;
   max-height: 300px;
@@ -8,94 +274,16 @@
   max-height: 150px;
 }
 
-.show-card {
-  padding-top: 8px;
-  height: 80px;
-}
+// the filters of the catalog, aligned with the passes below
+.filter-bar {
+  max-width: 1072px;
+  margin: 4px auto 0;
+  padding: 16px 16px 0;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
 
-// ShowEntities
-.show-entities {
-  margin: 24px 40px;
-}
-
-.show-entity {
-  margin-bottom: 24px;
-}
-
-.show-entity-row {
-  display: flex;
-  flex-direction: row-reverse; // the image on the right
-  gap: 24px;
-}
-
-.show-entity-body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.show-entity-media {
-  width: 200px;
-  flex-shrink: 0;
-}
-
-.show-entity-image {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 10px;
-}
-
-// antd wraps the img: make the wrapper take the column width
-.show-entity-media .ant-image {
-  width: 100%;
-}
-
-.show-entity-footer {
-  display: flex;
-  justify-content: center;
-  margin-top: 10px;
-}
-
-.show-entity-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.show-entity-content {
-  margin-bottom: 10px;
-}
-
-.show-entity-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  row-gap: 8px;
-}
-
-@media (max-width: 768px) {
-  .show-entities {
-    margin: 12px;
-  }
-
-  .show-entity {
-    margin-bottom: 12px;
-  }
-
-  .show-entity-row {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .show-entity-media {
-    width: 100%;
-  }
-
-  .show-entity-image {
-    aspect-ratio: 16 / 9;
+  .ant-form-item {
+    margin-bottom: 16px;
   }
 }

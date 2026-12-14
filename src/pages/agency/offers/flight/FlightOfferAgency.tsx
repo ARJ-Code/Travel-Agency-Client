@@ -3,8 +3,9 @@ import { useContext, useRef, useState } from "react";
 import Title from "antd/es/typography/Title";
 import { EditOutlined, EyeOutlined, DeleteOutlined } from "@ant-design/icons";
 import { FilterValue } from "antd/es/table/interface";
-import { Filter } from "odata-query";
-import FlightOfferForm, { flightLabel } from "./FlightOfferForm";
+import { Filter } from "../../../../types/odata";
+import FlightOfferForm from "./FlightOfferForm";
+import { flightLabel } from "../../../../common/format";
 import { FlightOfferFormType, FlightOfferType } from "../../../../types/offers";
 import ShowFlightOffer from "../../../show/offers/ShowFlightOffer";
 import TableEntities, {
@@ -12,7 +13,7 @@ import TableEntities, {
 } from "../../../../common/TableEntities";
 import dayjs from "dayjs";
 import { flightOffer } from "../../../../api/offers";
-import { UserContext } from "../../../../context/UserProvider";
+import { UserContext } from "../../../../context/UserContext";
 import { UserAgencyContext } from "../../../../types/auth";
 import { PageQuery } from "../../../../types/api";
 

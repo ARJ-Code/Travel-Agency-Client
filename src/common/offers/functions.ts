@@ -12,5 +12,7 @@ export const offerTypeLabel = (type: OfferType) => {
 };
 
 export const offerAvailability = (offer: Offer) =>
-  offer.availability -
-  offer.reserves.reduce((acc, reserve) => acc + reserve.cant, 0);
+  offer.availability - offer.reserved;
+
+// $filter of the offers that still have places
+export const availableOfferFilter = "availability sub reserved gt 0";

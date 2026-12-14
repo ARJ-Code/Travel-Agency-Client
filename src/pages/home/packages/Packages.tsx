@@ -16,7 +16,8 @@ import {
 } from "../../../api/offers";
 import ShowExcursionOffer from "../../show/offers/ShowExcursionOffer";
 import { useSearchParams } from "react-router";
-import { Filter, QueryOptions } from "odata-query";
+import { QueryOptions } from "odata-query";
+import { Filter } from "../../../types/odata";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
 import { isGuid } from "../../../common/functions";
 import dayjs from "dayjs";
@@ -26,6 +27,7 @@ import ShowPackage from "../../show/offers/ShowPackage";
 import ShowHotelOffer from "../../show/offers/ShowHotelOffer";
 import ShowFlightOffer from "../../show/offers/ShowFlightOffer";
 import {
+  availablePackageFilter,
   endDate,
   getPackageAvailability,
   getPackagePrice,
@@ -34,7 +36,8 @@ import {
 import OfferFooterImage from "../../../common/OfferFooterImage";
 import ReserveOnline from "../../../common/ReserveOnline";
 import { usePagination } from "../../../common/pagination";
-import { FetchOptions, odataOptions } from "../../../common/RemoteSelect";
+import { FetchOptions } from "../../../common/RemoteSelect";
+import { odataOptions } from "../../../common/odataOptions";
 import { ApiResponse } from "../../../types/api";
 
 // the offers that have not started yet, searched in the server; the date is
@@ -160,6 +163,7 @@ const PackageOffer = () => {
     const finalFilter = {
       and: [
         filter,
+        availablePackageFilter,
         {
           isSingleOffer: { eq: false },
         },
@@ -180,6 +184,7 @@ const PackageOffer = () => {
             "endDate",
             "type",
             "availability",
+            "reserved",
           ],
           expand: {
             image: { select: ["id", "name", "url"] },
@@ -195,7 +200,6 @@ const PackageOffer = () => {
               },
             },
             facilities: { select: ["name"] },
-            reserves: { select: ["cant"] },
           },
         },
         hotelOffers: {
@@ -207,6 +211,7 @@ const PackageOffer = () => {
             "endDate",
             "type",
             "availability",
+            "reserved",
           ],
           expand: {
             image: { select: ["id", "name", "url"] },
@@ -215,7 +220,6 @@ const PackageOffer = () => {
               expand: { image: { select: ["id", "name", "url"] } },
             },
             facilities: { select: ["name"] },
-            reserves: { select: ["cant"] },
           },
         },
         excursionOffers: {
@@ -227,6 +231,7 @@ const PackageOffer = () => {
             "endDate",
             "type",
             "availability",
+            "reserved",
           ],
           expand: {
             image: { select: ["id", "name", "url"] },
@@ -238,7 +243,6 @@ const PackageOffer = () => {
               },
             },
             facilities: { select: ["name"] },
-            reserves: { select: ["cant"] },
           },
         },
       },
@@ -246,15 +250,12 @@ const PackageOffer = () => {
     });
 
     if (result.ok) {
-      // sold out packages and the price (the sum of the offers minus the
-      // discount) cannot be filtered in the server, so a page may show fewer
-      // packages than its size
+      // the price (the sum of the offers minus the discount) cannot be
+      // filtered in the server, so a page may show fewer packages than its size
       const page = result.value || [];
       const filterPrice = buildPriceFilter();
       setData(
         page.filter((x) => {
-          if (getPackageAvailability(x) <= 0) return false;
-
           if (filterPrice.length > 0) {
             const price = getPackagePrice(x);
             return price >= filterPrice[0] && price <= filterPrice[1];

@@ -1,8 +1,5 @@
-import { ArrowRightOutlined } from "@ant-design/icons";
 import { FC, ReactNode } from "react";
-import { Typography } from "antd";
 import dayjs from "dayjs";
-import { useIsMobile } from "./responsive";
 
 export interface OfferFooterImageProps {
   price: number;
@@ -11,53 +8,36 @@ export interface OfferFooterImageProps {
   reserveBtn: ReactNode;
 }
 
+// the stub of an offer's pass: price, dates and the reserve button
 const OfferFooterImage: FC<OfferFooterImageProps> = ({
   price,
   startDate,
   endDate,
   reserveBtn,
-}) => {
-  const isSmallScreen = useIsMobile();
-  return (
-    <div>
-      <div className="center-content">
-        <Typography.Title level={isSmallScreen ? 4 : 3}>{`$ ${price.toFixed(
-          2
-        )}`}</Typography.Title>
-      </div>
-
-      <div
-        style={{
-          fontSize: isSmallScreen ? "10px" : "12px",
-          alignItems: "center",
-        }}
-        className="center-content"
-      >
-        <div>
-          <div className="center-content">
-            {dayjs(startDate).format("DD/MM/YY")}
-          </div>
-          <div className="center-content">
-            {dayjs(startDate).format("HH:mm")}
-          </div>
-        </div>
-        <div>
-          <ArrowRightOutlined
-            style={{ marginLeft: "3px", marginRight: "3px", fontSize: "14px" }}
-          />
-        </div>
-        <div>
-          <div className="center-content">
-            {dayjs(endDate).format("DD/MM/YY")}
-          </div>
-
-          <div className="center-content">{dayjs(endDate).format("HH:mm")}</div>
-        </div>
-      </div>
-
-      {reserveBtn}
+}) => (
+  <div className="stub">
+    <div className="stub-price">
+      <span className="stub-currency">$</span>
+      {Number(price).toFixed(2)}
     </div>
-  );
-};
+    <dl className="stub-dates">
+      <div>
+        <dt>From</dt>
+        <dd>
+          {dayjs(startDate).format("DD MMM YY")}
+          <span>{dayjs(startDate).format("HH:mm")}</span>
+        </dd>
+      </div>
+      <div>
+        <dt>To</dt>
+        <dd>
+          {dayjs(endDate).format("DD MMM YY")}
+          <span>{dayjs(endDate).format("HH:mm")}</span>
+        </dd>
+      </div>
+    </dl>
+    {reserveBtn}
+  </div>
+);
 
 export default OfferFooterImage;

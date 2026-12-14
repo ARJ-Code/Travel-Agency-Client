@@ -6,7 +6,8 @@ import { touristPlace } from "../../../api/services";
 import { Image } from "../../../types/api";
 import UploadImage from "../../../common/UploadImage";
 import { HotelCategoryComp } from "../../../common/service/HotelCategory";
-import RemoteSelect, { odataOptions } from "../../../common/RemoteSelect";
+import RemoteSelect from "../../../common/RemoteSelect";
+import { odataOptions } from "../../../common/odataOptions";
 
 // catalog searched in the server while typing
 const placeOptions = odataOptions(touristPlace().get, {

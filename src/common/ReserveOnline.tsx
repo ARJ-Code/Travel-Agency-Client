@@ -1,5 +1,5 @@
 import { ShoppingCartOutlined } from "@ant-design/icons";
-import { UserContext } from "../context/UserProvider";
+import { UserContext } from "../context/UserContext";
 import { useContext, FC, useState } from "react";
 import { Roles } from "../types/auth";
 import { Button, message } from "antd";
@@ -32,7 +32,6 @@ const ReserveOnline: FC<ReserveOnlineProps> = ({
 
   const reserve = async (form: ReserveOnlineForm) => {
     setLoading(true);
-    console.log(form);
 
     const response = await create(form);
 
@@ -51,10 +50,11 @@ const ReserveOnline: FC<ReserveOnlineProps> = ({
           <div className="center-content mt-5">
             <Button
               type="primary"
+              icon={<ShoppingCartOutlined />}
               onClick={() => setShow(true)}
-              disabled={loading}
+              disabled={loading || availability <= 0}
             >
-              <ShoppingCartOutlined />
+              Reserve
             </Button>
           </div>
 

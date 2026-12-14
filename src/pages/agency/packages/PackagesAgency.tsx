@@ -1,10 +1,10 @@
 import { Button, Col, message, Row, Tag, Tooltip, Typography } from "antd";
 import { FilterValue } from "antd/es/table/interface";
-import { Filter } from "odata-query";
+import { Filter } from "../../../types/odata";
 import { useState, useRef, useContext } from "react";
 import { packageOffer } from "../../../api/offers";
 import TableEntities, { TableEntitiesRef } from "../../../common/TableEntities";
-import { UserContext } from "../../../context/UserProvider";
+import { UserContext } from "../../../context/UserContext";
 import { UserAgencyContext } from "../../../types/auth";
 import { Package, PackageFormType } from "../../../types/packages";
 import { EyeOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";

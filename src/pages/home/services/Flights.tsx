@@ -5,14 +5,15 @@ import { Tooltip, message } from "antd";
 import { EyeOutlined, TagFilled } from "@ant-design/icons";
 import ShowEntities from "../../../common/ShowEntities";
 import SlideCard from "../../../common/SlideCard";
-import ShowFlight, { buildDuration } from "../../show/services/ShowFlight";
+import ShowFlight from "../../show/services/ShowFlight";
+import { buildDuration } from "../../../common/format";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
-import { Filter } from "odata-query";
+import { Filter } from "../../../types/odata";
 import { useNavigate, useSearchParams } from "react-router";
 import { isGuid } from "../../../common/functions";
 import ShowCity, { ShowMiniCity } from "../../show/services/ShowCity";
 import { usePagination } from "../../../common/pagination";
-import { odataOptions } from "../../../common/RemoteSelect";
+import { odataOptions } from "../../../common/odataOptions";
 
 const cityOptions = odataOptions(city().get, {
   select: ["id", "name", "country"],

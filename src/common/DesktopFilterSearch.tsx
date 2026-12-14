@@ -52,7 +52,7 @@ const DesktopFilterSearch: FC<DesktopFilterSearchProps> = ({
   };
 
   return (
-    <Form form={form}>
+    <Form form={form} className="filter-bar">
       <Row justify="space-between">
         <Col>
           <Row gutter={5} style={{ height: 40 }}>

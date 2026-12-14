@@ -5,7 +5,7 @@ import Title from "antd/es/typography/Title";
 import TableEntities, { TableEntitiesRef } from "../../../common/TableEntities";
 import { DeleteOutlined } from "@ant-design/icons";
 import { FilterValue } from "antd/es/table/interface";
-import { Filter } from "odata-query";
+import { Filter } from "../../../types/odata";
 import { Roles, UserAgency, UserAgencyFormType } from "../../../types/auth";
 import UserAgencyForm from "./UsersAgencyForm";
 import { PageQuery } from "../../../types/api";

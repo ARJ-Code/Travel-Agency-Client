@@ -1,16 +1,6 @@
 import { FC, useState, ReactNode } from "react";
-import { createContext } from "react";
 import { User } from "../types/auth";
-
-export const UserContext = createContext<{
-  user: User | null;
-  login: (user: User) => void;
-  logout: () => void;
-}>({
-  user: null,
-  login: () => {},
-  logout: () => {},
-});
+import { UserContext } from "./UserContext";
 
 export interface UserProviderProps {
   children: ReactNode;

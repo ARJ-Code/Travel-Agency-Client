@@ -22,7 +22,7 @@ import {
 import React, { FC, useContext } from "react";
 import type { MenuProps } from "antd";
 import { Menu } from "antd";
-import { UserContext } from "../context/UserProvider";
+import { UserContext } from "../context/UserContext";
 import { Roles } from "../types/auth";
 
 type MenuItem = Required<MenuProps>["items"][number];

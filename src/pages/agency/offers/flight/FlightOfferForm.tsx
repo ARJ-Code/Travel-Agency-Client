@@ -1,4 +1,4 @@
-import { FacilityType, Flight } from "../../../../types/services";
+import { FacilityType } from "../../../../types/services";
 import { FlightOfferFormType } from "../../../../types/offers";
 import { FC, useState, useEffect } from "react";
 import {
@@ -16,7 +16,9 @@ import Title from "antd/es/typography/Title";
 import UploadImage from "../../../../common/UploadImage";
 import dayjs from "dayjs";
 import { facility } from "../../../../api/services";
-import RemoteSelect, { odataOptions } from "../../../../common/RemoteSelect";
+import RemoteSelect from "../../../../common/RemoteSelect";
+import { odataOptions } from "../../../../common/odataOptions";
+import { flightLabel } from "../../../../common/format";
 
 export interface FlightOfferFormData {
   name: string;
@@ -36,9 +38,6 @@ export interface FlightOfferFormProps {
   values?: FlightOfferFormData;
   open: boolean;
 }
-
-export const flightLabel = (x: Flight) =>
-  `Company ${x.company}, From ${x.origin.name} to ${x.destination.name}`;
 
 // catalogs searched in the server while typing
 const flightOptions = odataOptions(flight().get, {

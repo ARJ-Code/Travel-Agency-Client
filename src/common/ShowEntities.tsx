@@ -1,9 +1,7 @@
-import { Fragment, ReactNode } from "react";
-import { Avatar, Card, Divider, Image, List, Pagination } from "antd";
-import logo from "../assets/logo.jpg";
+import { ReactNode } from "react";
+import { Empty, List, Pagination, Typography } from "antd";
 import { Image as ApiImage } from "../types/api";
 import { useIsMobile } from "./responsive";
-import Title from "antd/es/typography/Title";
 import { PAGE_SIZE_OPTIONS } from "./pagination";
 
 export interface ShowEntitiesPagination {
@@ -29,8 +27,10 @@ export interface ShowEntitiesProps<T> {
   };
 }
 
-// a card per entity: text and actions beside the image on desktop, under it
-// on phones
+// The catalog: every entity is a pass, with its photo, what it is and what it
+// includes, and, for offers, a stub with the price, the dates and the reserve
+// button, torn off along a perforated line (beside it on desktop, under it on
+// phones).
 function ShowEntities<T>({
   data,
   actions,
@@ -45,67 +45,50 @@ function ShowEntities<T>({
     <div className="show-entities">
       <List
         loading={loading}
-        itemLayout="vertical"
-        size="small"
         dataSource={data}
+        split={false}
+        locale={{
+          emptyText: (
+            <Empty description="Nothing matches these filters. Try others or clear them." />
+          ),
+        }}
         renderItem={(item, idx) => {
           const entity = convert(item);
           return (
-            <Card
-              hoverable
-              key={idx}
-              className="show-entity"
-              styles={{ body: { padding: isMobile ? 12 : 24 } }}
-            >
-              <div className="show-entity-row">
-                <div className="show-entity-media">
-                  <Image
-                    preview={false}
-                    className="show-entity-image"
-                    alt={entity.image.name}
-                    src={entity.image.url}
-                  />
-
-                  {entity.footerImage && (
-                    <div className="show-entity-footer">
-                      {entity.footerImage}
-                    </div>
-                  )}
-                </div>
-                <div className="show-entity-body">
-                  <div className="show-entity-title">
-                    {entity.avatar ? (
-                      entity.avatar
-                    ) : (
-                      <Avatar
-                        size={isMobile ? 32 : 40}
-                        src={logo}
-                        shape="square"
-                      />
-                    )}
-                    <Title level={5} style={{ margin: 0 }}>
-                      {entity.title}
-                    </Title>
-                  </div>
-                  <div className="show-entity-content">{content(item)}</div>
-                  {actions && (
-                    <div className="show-entity-actions">
-                      {actions(item).map((a, i) => (
-                        <Fragment key={i}>
-                          {i > 0 && <Divider type="vertical" />}
-                          {a}
-                        </Fragment>
-                      ))}
-                    </div>
-                  )}
-                </div>
+            <article key={idx} className="pass">
+              <div className="pass-media">
+                <img src={entity.image.url} alt={entity.image.name} />
               </div>
-            </Card>
+              <div className="pass-main">
+                <div className="pass-heading">
+                  {entity.avatar}
+                  <Typography.Title level={3} className="pass-title">
+                    {entity.title}
+                  </Typography.Title>
+                </div>
+                {entity.description && (
+                  <p className="pass-description">{entity.description}</p>
+                )}
+                <div className="pass-content">{content(item)}</div>
+                {actions && (
+                  <div className="pass-actions">
+                    {actions(item).map((a, i) => (
+                      <span key={i} className="pass-action">
+                        {a}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {entity.footerImage && (
+                <div className="pass-stub">{entity.footerImage}</div>
+              )}
+            </article>
           );
         }}
       />
       {pagination && pagination.total > 0 && (
-        <div className="center-content mt-5">
+        <div className="show-entities-pagination">
           <Pagination
             {...pagination}
             pageSizeOptions={PAGE_SIZE_OPTIONS}

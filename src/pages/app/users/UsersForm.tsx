@@ -22,7 +22,6 @@ const UserForm: FC<UserSystemFormProps> = ({
   onCancel,
   values,
   open,
-  create,
   onOk,
 }) => {
   const [form] = Form.useForm<UserSystemFormData>();

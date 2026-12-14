@@ -5,7 +5,7 @@ import Title from "antd/es/typography/Title";
 import TableEntities, { TableEntitiesRef } from "../../../common/TableEntities";
 import { DeleteOutlined } from "@ant-design/icons";
 import { FilterValue } from "antd/es/table/interface";
-import { Filter } from "odata-query";
+import { Filter } from "../../../types/odata";
 import { UserSystem, UserSystemFormType } from "../../../types/auth";
 import UserForm from "./UsersForm";
 import { PageQuery } from "../../../types/api";
@@ -90,7 +90,7 @@ const UsersApp = () => {
     const roleColumn = {
       title: "Role",
       key: "role",
-      render: (v: UserSystem) => <Tag color="green">Employee</Tag>,
+      render: () => <Tag color="green">Employee</Tag>,
     };
 
     const actionsColumn = {

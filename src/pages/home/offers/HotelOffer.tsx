@@ -1,5 +1,5 @@
 import { Col, message, Row, Tooltip } from "antd";
-import { Filter } from "odata-query";
+import { Filter } from "../../../types/odata";
 import { useContext, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { hotelOffer } from "../../../api/offers";
@@ -8,7 +8,7 @@ import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
 import { isGuid } from "../../../common/functions";
 import ShowEntities from "../../../common/ShowEntities";
 import SlideCard from "../../../common/SlideCard";
-import { UserContext } from "../../../context/UserProvider";
+import { UserContext } from "../../../context/UserContext";
 import { HotelOfferType, ReactionState } from "../../../types/offers";
 import { Hotel } from "../../../types/services";
 import ShowHotelOffer from "../../show/offers/ShowHotelOffer";
@@ -20,11 +20,14 @@ import {
   selectedReaction,
 } from "../../../common/offers/reactions";
 import dayjs from "dayjs";
-import { offerAvailability } from "../../../common/offers/functions";
+import {
+  availableOfferFilter,
+  offerAvailability,
+} from "../../../common/offers/functions";
 import ReserveOnline from "../../../common/ReserveOnline";
 import OfferFooterImage from "../../../common/OfferFooterImage";
 import { usePagination } from "../../../common/pagination";
-import { odataOptions } from "../../../common/RemoteSelect";
+import { odataOptions } from "../../../common/odataOptions";
 
 const hotelOptions = odataOptions(hotel().get, {
   select: ["id", "name"],
@@ -100,13 +103,16 @@ const HotelOffer = () => {
     setLoading(true);
 
     const toDate = dayjs().toDate().valueOf();
-    const finalFilter = { and: [filter, { startDate: { ge: toDate } }] };
+    const finalFilter = {
+      and: [filter, { startDate: { ge: toDate } }, availableOfferFilter],
+    };
 
     const result = await get({
       ...pagination.query,
       select: [
         "id",
         "availability",
+        "reserved",
         "name",
         "description",
         "startDate",
@@ -128,16 +134,13 @@ const HotelOffer = () => {
         },
         reactions: { select: ["reactionState", "touristId", "id"] },
         facilities: { select: ["id", "name"] },
-        reserves: { select: ["cant"] },
       },
       filter: finalFilter,
     });
 
     if (result.ok) {
-      // sold out offers cannot be filtered in the server (availability minus
-      // the reserves), so a page may show fewer offers than its size
       const page = result.value || [];
-      setData(page.filter((x) => offerAvailability(x) > 0));
+      setData(page);
       pagination.onLoaded(page.length, result.total ?? page.length);
     } else message.error(result.message);
 

@@ -5,7 +5,7 @@ import Title from "antd/es/typography/Title";
 import { Excursion, ExcursionFormType } from "../../../types/services";
 import TableEntities, { TableEntitiesRef } from "../../../common/TableEntities";
 import { EditOutlined, EyeOutlined, DeleteOutlined } from "@ant-design/icons";
-import { Filter } from "odata-query";
+import { Filter } from "../../../types/odata";
 import ExcursionForm from "./ExcursionForm";
 import ShowExcursion from "../../show/services/ShowExcursion";
 import { anyOfferPackage, buildFilter } from "../../../common/service/filter";

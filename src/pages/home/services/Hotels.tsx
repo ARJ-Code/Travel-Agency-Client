@@ -9,7 +9,7 @@ import ShowPlace, { ShowMiniPlace } from "../../show/services/ShowPlace";
 import ShowHotel from "../../show/services/ShowHotel";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
 import { useNavigate, useSearchParams } from "react-router";
-import { Filter } from "odata-query";
+import { Filter } from "../../../types/odata";
 import SlideCard from "../../../common/SlideCard";
 import { HotelCategoryComp } from "../../../common/service/HotelCategory";
 import { usePagination } from "../../../common/pagination";

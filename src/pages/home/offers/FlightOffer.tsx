@@ -9,10 +9,10 @@ import { flightOffer } from "../../../api/offers";
 import ShowFlightOffer from "../../show/offers/ShowFlightOffer";
 import { Flight } from "../../../types/services";
 import { useSearchParams } from "react-router";
-import { Filter } from "odata-query";
+import { Filter } from "../../../types/odata";
 import { flight } from "../../../api/services";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
-import { UserContext } from "../../../context/UserProvider";
+import { UserContext } from "../../../context/UserContext";
 import { useContext } from "react";
 import { isGuid } from "../../../common/functions";
 import {
@@ -20,11 +20,14 @@ import {
   selectedReaction,
 } from "../../../common/offers/reactions";
 import dayjs from "dayjs";
-import { offerAvailability } from "../../../common/offers/functions";
+import {
+  availableOfferFilter,
+  offerAvailability,
+} from "../../../common/offers/functions";
 import ReserveOnline from "../../../common/ReserveOnline";
 import OfferFooterImage from "../../../common/OfferFooterImage";
 import { usePagination } from "../../../common/pagination";
-import { odataOptions } from "../../../common/RemoteSelect";
+import { odataOptions } from "../../../common/odataOptions";
 
 const flightOptions = odataOptions(flight().get, {
   select: ["id", "company"],
@@ -112,13 +115,16 @@ const FlightOffer = () => {
     setLoading(true);
 
     const toDate = dayjs().toDate().valueOf();
-    const finalFilter = { and: [filter, { startDate: { ge: toDate } }] };
+    const finalFilter = {
+      and: [filter, { startDate: { ge: toDate } }, availableOfferFilter],
+    };
 
     const result = await get({
       ...pagination.query,
       select: [
         "id",
         "availability",
+        "reserved",
         "name",
         "description",
         "startDate",
@@ -142,16 +148,13 @@ const FlightOffer = () => {
         },
         reactions: { select: ["reactionState", "touristId", "id"] },
         facilities: { select: ["id", "name"] },
-        reserves: { select: ["cant"] },
       },
       filter: finalFilter,
     });
 
     if (result.ok) {
-      // sold out offers cannot be filtered in the server (availability minus
-      // the reserves), so a page may show fewer offers than its size
       const page = result.value || [];
-      setData(page.filter((x) => offerAvailability(x) > 0));
+      setData(page);
       pagination.onLoaded(page.length, result.total ?? page.length);
     } else message.error(result.message);
 

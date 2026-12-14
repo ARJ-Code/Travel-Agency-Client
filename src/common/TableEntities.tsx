@@ -95,11 +95,11 @@ const TableEntities = <T extends object>(
   }, [search, filterValues, pagination.current, pagination.pageSize]);
 
   return (
-    <>
+    <div className="table-panel">
       <Row justify="space-between" align="middle" gutter={[8, 8]}>
         <Col>
           <Typography>
-            <Title level={3} style={{ margin: 0 }}>
+            <Title level={3} className="table-panel-title">
               {title}
             </Title>
           </Typography>
@@ -202,7 +202,7 @@ const TableEntities = <T extends object>(
           </div>
         </Col>
       </Row>
-    </>
+    </div>
   );
 };
 

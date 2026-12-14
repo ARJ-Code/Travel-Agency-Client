@@ -4,11 +4,11 @@ import { reserveOnline, reserveTicket } from "../../../api/reserves";
 import { Col, Row, Tag, Tooltip, Typography, message } from "antd";
 import TableEntities from "../../../common/TableEntities";
 import { FilterItem } from "../../../common/FilterSearch";
-import { Filter } from "odata-query";
+import { Filter } from "../../../types/odata";
 import { city } from "../../../api/services";
 import { EyeOutlined } from "@ant-design/icons";
 import ShowUsersInReserve from "../../reserve/ShowUsersReserve";
-import { odataOptions } from "../../../common/RemoteSelect";
+import { odataOptions } from "../../../common/odataOptions";
 import { PageQuery } from "../../../types/api";
 
 // catalog searched in the server while typing
@@ -53,8 +53,8 @@ const ReservesAgency = () => {
   const buildFilter = (filter: Record<string, string>): Filter => {
     const f: Filter[] = [];
 
-    if (filter?.typeReservation === "0") f.push({ cant: { eq: 1 } });
-    if (filter?.typeReservation === "1") f.push({ cant: { ne: 1 } });
+    if (filter?.typeReservation === "0") f.push({ quantity: { eq: 1 } });
+    if (filter?.typeReservation === "1") f.push({ quantity: { ne: 1 } });
 
     if (filter?.city) {
       const x = { cityId: { eq: { type: "guid", value: filter.city } } };
@@ -104,7 +104,7 @@ const ReservesAgency = () => {
 
     const response = await getTicket({
       ...page,
-      select: ["id", "cant"],
+      select: ["id", "quantity"],
       expand: {
         user: { select: ["name", "email"] },
         userIdentities: {
@@ -147,7 +147,7 @@ const ReservesAgency = () => {
 
     const response = await getOnline({
       ...page,
-      select: ["id", "cant"],
+      select: ["id", "quantity"],
       expand: {
         user: { select: ["name", "email"] },
         userIdentities: {
@@ -265,8 +265,8 @@ const ReservesAgency = () => {
                 },
                 {
                   title: "Cant",
-                  key: "cant",
-                  render: (v: ReserveTicket) => <>{v.cant}</>,
+                  key: "quantity",
+                  render: (v: ReserveTicket) => <>{v.quantity}</>,
                 },
                 {
                   title: "Actions",
@@ -332,8 +332,8 @@ const ReservesAgency = () => {
                 },
                 {
                   title: "Cant",
-                  key: "cant",
-                  render: (v: ReserveOnline) => <>{v.cant}</>,
+                  key: "quantity",
+                  render: (v: ReserveOnline) => <>{v.quantity}</>,
                 },
                 {
                   title: "Actions",

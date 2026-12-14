@@ -9,7 +9,7 @@ import {
 import TableEntities, { TableEntitiesRef } from "../../../common/TableEntities";
 import { EditOutlined, EyeOutlined, DeleteOutlined } from "@ant-design/icons";
 import { FilterValue } from "antd/es/table/interface";
-import { Filter } from "odata-query";
+import { Filter } from "../../../types/odata";
 import ShowActivity from "../../show/services/ShowActivity";
 import TouristActivityForm from "./ActivityForm";
 import { PageQuery } from "../../../types/api";

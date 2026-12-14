@@ -6,7 +6,7 @@ import { City, CityFormType } from "../../../types/services";
 import TableEntities, { TableEntitiesRef } from "../../../common/TableEntities";
 import { EditOutlined, EyeOutlined, DeleteOutlined } from "@ant-design/icons";
 import { FilterValue } from "antd/es/table/interface";
-import { Filter } from "odata-query";
+import { Filter } from "../../../types/odata";
 import ShowCity from "../../show/services/ShowCity";
 import CityForm from "./CityForm";
 import { PageQuery } from "../../../types/api";

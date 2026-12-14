@@ -1,7 +1,7 @@
 import { AuthRouter } from "./AuthRouter";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { useContext, useEffect } from "react";
-import { UserContext } from "../context/UserProvider";
+import { UserContext } from "../context/UserContext";
 import { authService } from "../api/auth";
 import { ApiResponse } from "../types/api";
 import { User } from "../types/auth";

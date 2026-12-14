@@ -1,5 +1,5 @@
 import { message, Row, Col, Typography, Tag, Tooltip } from "antd";
-import { Filter } from "odata-query";
+import { Filter } from "../../types/odata";
 import { useState } from "react";
 import { reserveOnline } from "../../api/reserves";
 import { city } from "../../api/services";
@@ -10,7 +10,7 @@ import { endDate, startDate } from "../../common/packages/functions";
 import dayjs from "dayjs";
 import ShowUsersInReserve from "./ShowUsersReserve";
 import { EyeOutlined } from "@ant-design/icons";
-import { odataOptions } from "../../common/RemoteSelect";
+import { odataOptions } from "../../common/odataOptions";
 import { PageQuery } from "../../types/api";
 
 // catalog searched in the server while typing
@@ -51,8 +51,8 @@ const ReservesTourist = () => {
   const buildFilter = (filter: Record<string, string>): Filter => {
     const f: Filter[] = [];
 
-    if (filter?.typeReservation === "0") f.push({ cant: { eq: 1 } });
-    if (filter?.typeReservation === "1") f.push({ cant: { ne: 1 } });
+    if (filter?.typeReservation === "0") f.push({ quantity: { eq: 1 } });
+    if (filter?.typeReservation === "1") f.push({ quantity: { ne: 1 } });
 
     if (filter?.city) {
       const x = { cityId: { eq: { type: "guid", value: filter.city } } };
@@ -102,7 +102,7 @@ const ReservesTourist = () => {
 
     const response = await getOnline({
       ...page,
-      select: ["id", "cant"],
+      select: ["id", "quantity"],
       expand: {
         payment: {
           select: ["price"],
@@ -205,8 +205,8 @@ const ReservesTourist = () => {
                 },
                 {
                   title: "Cant",
-                  key: "cant",
-                  render: (v: ReserveOnline) => <>{v.cant}</>,
+                  key: "quantity",
+                  render: (v: ReserveOnline) => <>{v.quantity}</>,
                 },
                 {
                   title: "Actions",

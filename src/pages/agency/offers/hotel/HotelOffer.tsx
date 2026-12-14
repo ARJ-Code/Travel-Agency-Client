@@ -1,6 +1,6 @@
 import { useContext, useRef, useState } from "react";
 import { FilterValue } from "antd/es/table/interface";
-import { Filter } from "odata-query";
+import { Filter } from "../../../../types/odata";
 import { Button, Col, Row, Tooltip, Typography, message, Tag } from "antd";
 import Title from "antd/es/typography/Title";
 import { EyeOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
@@ -12,7 +12,7 @@ import TableEntities, {
 import HotelOfferForm from "./HotelOfferForm";
 import ShowHotelOffer from "../../../show/offers/ShowHotelOffer";
 import { UserAgencyContext } from "../../../../types/auth";
-import { UserContext } from "../../../../context/UserProvider";
+import { UserContext } from "../../../../context/UserContext";
 import { HotelOfferType, HotelOfferFormType } from "../../../../types/offers";
 import { HotelCategoryComp } from "../../../../common/service/HotelCategory";
 import { PageQuery } from "../../../../types/api";

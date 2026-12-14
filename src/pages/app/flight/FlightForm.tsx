@@ -14,7 +14,8 @@ import Title from "antd/es/typography/Title";
 import { city } from "../../../api/services";
 import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
-import RemoteSelect, { odataOptions } from "../../../common/RemoteSelect";
+import RemoteSelect from "../../../common/RemoteSelect";
+import { odataOptions } from "../../../common/odataOptions";
 
 dayjs.extend(duration);
 

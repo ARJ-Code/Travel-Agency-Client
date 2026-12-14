@@ -1,11 +1,12 @@
 import { Form, Input, InputNumber, message, Modal, Typography } from "antd";
 import { FC, useContext, useEffect, useMemo, useState } from "react";
-import { Filter } from "odata-query";
+import { Filter } from "../../../types/odata";
 import { excursionOffer, flightOffer, hotelOffer } from "../../../api/offers";
-import RemoteSelect, { odataOptions } from "../../../common/RemoteSelect";
+import RemoteSelect from "../../../common/RemoteSelect";
+import { odataOptions } from "../../../common/odataOptions";
 import { PackageFormType } from "../../../types/packages";
 import Title from "antd/es/typography/Title";
-import { UserContext } from "../../../context/UserProvider";
+import { UserContext } from "../../../context/UserContext";
 import { UserAgencyContext } from "../../../types/auth";
 import dayjs from "dayjs";
 

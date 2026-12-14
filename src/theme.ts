@@ -1,28 +1,60 @@
 import type { ThemeConfig } from "antd";
 
-// the navy of the logo; gold is the background of the home and auth screens
-export const PRIMARY = "#04154d";
-export const SIDER_BG = "#001529";
+// The palette of the logo: a gold sun over a navy mountain. Keep in sync with
+// the custom properties of styles/base/_base.scss.
+export const MIDNIGHT = "#0e1e45"; // primary, sider, titles
+export const SUN = "#f2b33d"; // accent: prices, highlights
+export const MIST = "#f2f4f8"; // background of the app
+export const INK = "#1b2236"; // text
+export const SLATE = "#5d667a"; // secondary text
+export const LINE = "#e3e7ef"; // borders
+
+export const PRIMARY = MIDNIGHT;
+export const SIDER_BG = MIDNIGHT;
+
+export const BODY_FONT = '"Public Sans", Helvetica, Arial, sans-serif';
+export const DISPLAY_FONT = '"Bricolage Grotesque", "Public Sans", sans-serif';
 
 const theme: ThemeConfig = {
   token: {
-    colorPrimary: PRIMARY,
-    colorLink: "#1d3fa8",
-    borderRadius: 8,
-    fontFamily: "Helvetica, Arial, sans-serif",
+    colorPrimary: MIDNIGHT,
+    colorLink: "#2448a8",
+    colorText: INK,
+    colorTextSecondary: SLATE,
+    colorBorder: LINE,
+    colorBorderSecondary: LINE,
+    colorBgLayout: MIST,
+    colorWarning: SUN,
+    borderRadius: 10,
+    fontFamily: BODY_FONT,
+    fontSize: 15,
   },
   components: {
     Layout: {
-      siderBg: SIDER_BG,
-      triggerBg: "#002140",
+      siderBg: MIDNIGHT,
+      triggerBg: "#091532",
       headerBg: "#ffffff",
-      headerHeight: 56,
-      headerPadding: "0 16px",
-      bodyBg: "#f5f6fa",
+      headerHeight: 60,
+      headerPadding: "0 24px",
+      bodyBg: MIST,
     },
     Menu: {
-      darkItemBg: SIDER_BG,
-      darkSubMenuItemBg: "#000c17",
+      darkItemBg: MIDNIGHT,
+      darkSubMenuItemBg: "#091532",
+      darkItemSelectedBg: "rgba(242, 179, 61, 0.16)",
+      darkItemSelectedColor: SUN,
+      itemBorderRadius: 8,
+    },
+    Typography: {
+      fontFamilyCode: BODY_FONT,
+    },
+    Table: {
+      headerBg: "#f7f8fb",
+      headerColor: SLATE,
+      rowHoverBg: "#f7f8fb",
+    },
+    Modal: {
+      titleFontSize: 20,
     },
   },
 };

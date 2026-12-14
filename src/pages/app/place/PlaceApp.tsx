@@ -6,7 +6,7 @@ import { TouristPlace, TouristPlaceFormType } from "../../../types/services";
 import TableEntities, { TableEntitiesRef } from "../../../common/TableEntities";
 import { EditOutlined, EyeOutlined, DeleteOutlined } from "@ant-design/icons";
 import { FilterValue } from "antd/es/table/interface";
-import { Filter } from "odata-query";
+import { Filter } from "../../../types/odata";
 import PlaceForm from "./PlaceForm";
 import ShowPlace from "../../show/services/ShowPlace";
 import { PageQuery } from "../../../types/api";

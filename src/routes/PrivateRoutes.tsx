@@ -1,7 +1,7 @@
 import { FunctionComponent, useContext } from "react";
 import { Navigate } from "react-router";
 import { Roles } from "../types/auth";
-import { UserContext } from "../context/UserProvider";
+import { UserContext } from "../context/UserContext";
 
 type Props = {
   requiredRoles: Roles[];
