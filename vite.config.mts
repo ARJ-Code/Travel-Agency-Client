@@ -11,5 +11,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["src/setupTests.ts"],
+    // the tests answer with a fake API; no request leaves the machine
+    env: { VITE_API_URL: "http://api.test" },
   },
 });

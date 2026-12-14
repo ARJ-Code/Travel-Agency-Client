@@ -19,9 +19,14 @@ docker build -t travel-agency-client .         # image: build + server.js
 scripts/release.sh <major|minor|patch|X.Y.Z> [--dry-run]   # see Releases
 ```
 
-There are no tests yet: Vitest runs with `--passWithNoTests`, with jsdom,
-Testing Library and the jest-dom matchers (`src/setupTests.ts`). Put tests
-next to the code as `*.test.tsx`. CI runs lint, tests and the build.
+Tests are Vitest with jsdom, Testing Library and the jest-dom matchers
+(`src/setupTests.ts`, which also stubs `matchMedia` and `ResizeObserver` for
+antd), next to the code as `*.test.ts(x)`: the API layer, pagination,
+availability and prices, formatting, `RemoteSelect`, and pages rendered whole
+against a fake API (`src/test/api.ts`, `fakeApi`), which also checks the
+queries they send. Builders of test data are in `src/test/builders.ts`. The
+tests use `fireEvent` (there is no user-event nor a browser runner). CI runs
+lint, tests and the build.
 
 ## Configuration
 
