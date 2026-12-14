@@ -96,7 +96,11 @@
   position: sticky;
   top: 0;
   z-index: 10;
+  // a flex item of the scrolling layout: without this it shrinks to its
+  // content when the page is taller than the screen
+  flex-shrink: 0;
   height: 64px;
+  box-sizing: border-box;
   padding: 0 32px;
   display: flex;
   align-items: center;
