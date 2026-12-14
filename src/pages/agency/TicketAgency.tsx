@@ -1,8 +1,7 @@
-import { Col, message, Row, Tag, Tooltip, Typography } from "antd";
-import { FilterValue } from "antd/es/table/interface";
-import { Filter } from "../../types/odata";
+import { Button, message, Space, Tag, Tooltip, Typography } from "antd";
 import { useState, useRef, useContext } from "react";
 import { EyeOutlined, ShoppingCartOutlined } from "@ant-design/icons";
+import dayjs from "dayjs";
 import {
   endDate,
   availablePackageFilter,
@@ -13,354 +12,214 @@ import {
 import { packageOffer } from "../../api/offers";
 import TableEntities, { TableEntitiesRef } from "../../common/TableEntities";
 import { UserContext } from "../../context/UserContext";
-import { UserAgencyContext } from "../../types/auth";
+import { UserAgencyContext, UserIdentityForm } from "../../types/auth";
 import { Package } from "../../types/packages";
+import { Offer } from "../../types/offers";
+import { Filter } from "../../types/odata";
+import { PageQuery } from "../../types/api";
 import ShowPackage from "../show/offers/ShowPackage";
-import dayjs from "dayjs";
 import ReserveForm from "../reserve/ReserveForm";
 import { reserveTicket } from "../../api/reserves";
-import { ReserveTicketForm } from "../../types/reserves";
-import { PageQuery } from "../../types/api";
 
+// the three kinds of offers of a package, and the color of their tags
+const offerKinds = [
+  { key: "hotelOffers", color: "blue" },
+  { key: "flightOffers", color: "green" },
+  { key: "excursionOffers", color: "gold" },
+] as const;
+
+const offerFields = {
+  select: [
+    "id",
+    "name",
+    "description",
+    "availability",
+    "reserved",
+    "price",
+    "type",
+    "startDate",
+    "endDate",
+  ],
+  expand: { image: { select: ["id", "name", "url"] } },
+};
+
+const day = (date: number) => dayjs(date).format("DD/MM/YYYY");
+
+// The agency sells tickets for its packages and offers that have places and
+// have not started.
 const TicketAgency = () => {
   const { get } = packageOffer();
   const { create } = reserveTicket();
+  const { user } = useContext(UserContext);
+
   const [loading, setLoading] = useState<boolean>(false);
-
-  const [reserveModal, setReserveModal] = useState<boolean>(false);
-
-  const [selected, setSelected] = useState<Package>();
-  const [showModal, setShowModal] = useState<boolean>(false);
+  const [showing, setShowing] = useState<Package>();
+  const [reserving, setReserving] = useState<Package>();
 
   const tableRef = useRef<TableEntitiesRef>({
     reload: () => {},
     reset: () => {},
   });
-  const { user } = useContext(UserContext);
-  const toDate = dayjs().toDate().valueOf();
-
-  const reserve = async (form: ReserveTicketForm) => {
-    setLoading(true);
-
-    const response = await create(form);
-
-    if (response.ok) {
-      message.success("Reserve created");
-      tableRef.current.reload();
-    }
-
-    setLoading(false);
-    return response;
-  };
 
   const load = async (
-    _: Record<string, FilterValue | null>,
+    _: Record<string, string>,
     search: string,
     page: PageQuery,
     setDataValue: (data: Package[], total?: number) => void
   ) => {
     setLoading(true);
-    const searchFilter: Filter = { Name: { contains: search } };
-    const finalFilter: Filter = {
-      and: [
-        searchFilter,
-        availablePackageFilter,
-        {
-          flightOffers: {
-            all: {
-              agencyId: {
-                eq: {
-                  type: "guid",
-                  value: (user as UserAgencyContext).agencyId,
-                },
-              },
-              startDate: {
-                ge: toDate,
-              },
-            },
-          },
+    const agencyId = (user as UserAgencyContext).agencyId;
+    // every offer of the package is of this agency and has not started
+    const ownUpcoming: Filter[] = offerKinds.map(({ key }) => ({
+      [key]: {
+        all: {
+          agencyId: { eq: { type: "guid", value: agencyId } },
+          startDate: { ge: Date.now() },
         },
-        {
-          excursionOffers: {
-            all: {
-              agencyId: {
-                eq: {
-                  type: "guid",
-                  value: (user as UserAgencyContext).agencyId,
-                },
-              },
-              startDate: {
-                ge: toDate,
-              },
-            },
-          },
-        },
-        {
-          hotelOffers: {
-            all: {
-              agencyId: {
-                eq: {
-                  type: "guid",
-                  value: (user as UserAgencyContext).agencyId,
-                },
-              },
-              startDate: {
-                ge: toDate,
-              },
-            },
-          },
-        },
-      ],
-    };
+      },
+    }));
 
     const response = await get({
       ...page,
       select: ["id", "description", "name", "discount", "isSingleOffer"],
-      expand: {
-        flightOffers: {
-          select: [
-            "id",
-            "name",
-            "description",
-            "availability",
-            "reserved",
-            "price",
-            "type",
-            "startDate",
-            "endDate",
-          ],
-          expand: {
-            image: { select: ["id", "name", "url"] },
-          },
-        },
-        hotelOffers: {
-          select: [
-            "id",
-            "name",
-            "description",
-            "availability",
-            "reserved",
-            "price",
-            "type",
-            "startDate",
-            "endDate",
-          ],
-          expand: {
-            image: { select: ["id", "name", "url"] },
-          },
-        },
-        excursionOffers: {
-          select: [
-            "id",
-            "name",
-            "description",
-            "availability",
-            "reserved",
-            "price",
-            "type",
-            "startDate",
-            "endDate",
-          ],
-          expand: {
-            image: { select: ["id", "name", "url"] },
-          },
-        },
+      expand: Object.fromEntries(
+        offerKinds.map(({ key }) => [key, offerFields])
+      ),
+      filter: {
+        and: [
+          { Name: { contains: search } },
+          availablePackageFilter,
+          ...ownUpcoming,
+        ],
       },
-      filter: finalFilter,
     });
 
-    if (response.ok) {
-      const data = response.value || [];
-
-      setDataValue(data, response.total);
-    } else {
-      message.error(response.message);
-    }
+    if (response.ok) setDataValue(response.value || [], response.total);
+    else message.error(response.message);
     setLoading(false);
   };
 
+  // the first person of the ticket pays it
+  const sell = async (pack: Package, people: UserIdentityForm[]) => {
+    const response = await create({
+      id: pack.id,
+      isSingleOffer: false,
+      userIdentities: people,
+      userIdentity: people[0],
+    });
+
+    if (response.ok) {
+      message.success("Ticket sold");
+      setReserving(undefined);
+      tableRef.current.reload();
+    }
+    return response;
+  };
+
   return (
-    <>
-      <div className="m-5">
-        <Row justify="space-between" className="app-header">
-          <Col>
-            <Typography>
-              <Typography.Title>Ticket</Typography.Title>
-            </Typography>
-          </Col>
-        </Row>
-        <Row className="content-center m-10">
-          <Col span={24}>
-            <TableEntities
-              ref={tableRef}
-              title="Packages - Offers"
-              loading={loading}
-              columns={[
-                {
-                  title: "Name",
-                  key: "name",
-                  render: (v: Package) => <>{v.name}</>,
-                },
-                {
-                  title: "Discount",
-                  key: "discount",
-                  render: (v: Package) => <>{`${v.discount}% `}</>,
-                },
-                {
-                  title: "Availability",
-                  key: "availability",
-                  render: (v: Package) => <>{getPackageAvailability(v)}</>,
-                },
-                {
-                  title: "Type",
-                  key: "type",
-                  render: (v: Package) => (
-                    <>
-                      {v.isSingleOffer ? (
-                        <Tag color="blue">Offer</Tag>
-                      ) : (
-                        <Tag color="green">Package</Tag>
-                      )}
-                    </>
-                  ),
-                },
-                {
-                  key: "start",
-                  title: "Initial Date",
-                  render: (v: Package) => (
-                    <>{dayjs(startDate(v)).format("DD/MM/YYYY")}</>
-                  ),
-                },
-                {
-                  key: "end",
-                  title: "Final Date",
-                  render: (v: Package) => (
-                    <>{dayjs(endDate(v)).format("DD/MM/YYYY")}</>
-                  ),
-                },
-                {
-                  title: "Hotel Offers",
-                  key: "hotelOffers",
-                  render: (v: Package) => (
-                    <>
-                      <Row>
-                        {v.hotelOffers.map((f, idx) => (
-                          <Tag key={idx} color="blue">
-                            {f.name}
-                          </Tag>
-                        ))}
-                      </Row>
-                    </>
-                  ),
-                },
-                {
-                  title: "Flight Offers",
-                  key: "flightOffers",
-                  render: (v: Package) => (
-                    <>
-                      <Row>
-                        {v.flightOffers.map((f, idx) => (
-                          <Tag key={idx} color="green">
-                            {f.name}
-                          </Tag>
-                        ))}
-                      </Row>
-                    </>
-                  ),
-                },
-                {
-                  title: "Excursion Offers",
-                  key: "excursionOffers",
-                  render: (v: Package) => (
-                    <>
-                      <Row>
-                        {v.excursionOffers.map((f, idx) => (
-                          <Tag key={idx} color="yellow">
-                            {f.name}
-                          </Tag>
-                        ))}
-                      </Row>
-                    </>
-                  ),
-                },
-
-                {
-                  title: "Price",
-                  key: "price",
-                  render: (v: Package) => <>{`$ ${getPackagePrice(v)}`}</>,
-                },
-
-                {
-                  title: "Actions",
-                  key: "Actions",
-                  render: (v: Package) => (
-                    <Row gutter={5}>
-                      <Col>
-                        <Tooltip title="Show">
-                          <EyeOutlined
-                            onClick={() => {
-                              setSelected(v);
-                              setShowModal(true);
-                            }}
-                          />
-                        </Tooltip>
-                      </Col>
-                      <Col>
-                        <Tooltip title="Reserve">
-                          <ShoppingCartOutlined
-                            style={{ fontSize: "14px", cursor: "pointer" }}
-                            onClick={() => {
-                              setSelected(v);
-                              setReserveModal(true);
-                            }}
-                          />
-                        </Tooltip>
-                      </Col>
-                    </Row>
-                  ),
-                },
-              ]}
-              load={load}
-            />
-          </Col>
-        </Row>
+    <div className="m-5">
+      <div className="app-header">
+        <Typography.Title>Sell tickets</Typography.Title>
+      </div>
+      <div className="m-10">
+        <TableEntities
+          ref={tableRef}
+          title="Packages and offers"
+          loading={loading}
+          load={load}
+          columns={[
+            { title: "Name", key: "name", render: (v: Package) => v.name },
+            {
+              title: "Type",
+              key: "type",
+              render: (v: Package) =>
+                v.isSingleOffer ? (
+                  <Tag color="blue">Offer</Tag>
+                ) : (
+                  <Tag color="green">Package</Tag>
+                ),
+            },
+            {
+              title: "Includes",
+              key: "offers",
+              render: (v: Package) => (
+                <Space size={[0, 4]} wrap>
+                  {offerKinds.flatMap(({ key, color }) =>
+                    (v[key] as Offer[]).map((o) => (
+                      <Tag key={o.id} color={color}>
+                        {o.name}
+                      </Tag>
+                    ))
+                  )}
+                </Space>
+              ),
+            },
+            {
+              title: "Dates",
+              key: "dates",
+              render: (v: Package) => `${day(startDate(v))} to ${day(endDate(v))}`,
+            },
+            {
+              title: "Places",
+              key: "availability",
+              render: (v: Package) => getPackageAvailability(v),
+            },
+            {
+              title: "Discount",
+              key: "discount",
+              render: (v: Package) => `${v.discount} %`,
+            },
+            {
+              title: "Price",
+              key: "price",
+              render: (v: Package) => `$ ${getPackagePrice(v).toFixed(2)}`,
+            },
+            {
+              title: "Actions",
+              key: "actions",
+              fixed: "right",
+              render: (v: Package) => (
+                <Space size={2}>
+                  <Tooltip title="Show">
+                    <Button
+                      type="text"
+                      icon={<EyeOutlined />}
+                      aria-label="Show package"
+                      onClick={() => setShowing(v)}
+                    />
+                  </Tooltip>
+                  <Tooltip title="Sell a ticket">
+                    <Button
+                      type="text"
+                      icon={<ShoppingCartOutlined />}
+                      aria-label="Sell a ticket"
+                      onClick={() => setReserving(v)}
+                    />
+                  </Tooltip>
+                </Space>
+              ),
+            },
+          ]}
+        />
       </div>
 
-      {selected && (
+      {showing && (
         <ShowPackage
-          open={showModal}
-          onOk={() => {
-            setShowModal(false);
-            setSelected(undefined);
-          }}
-          packageOffer={selected}
+          open={true}
+          onOk={() => setShowing(undefined)}
+          packageOffer={showing}
         />
       )}
-      {selected && (
+      {reserving && (
         <ReserveForm
           isOnline={false}
-          availability={getPackageAvailability(selected)}
-          open={reserveModal}
-          onOk={async (form) => {
-            const response = await reserve({
-              userIdentities: form.userIdentities,
-              id: selected.id,
-              isSingleOffer: false,
-              userIdentity: form.userIdentities[0],
-            });
-            if (response.ok) {
-              setReserveModal(false);
-              setSelected(undefined);
-            }
-            return response;
-          }}
-          onCancel={() => {
-            setReserveModal(false);
-            setSelected(undefined);
-          }}
+          availability={getPackageAvailability(reserving)}
+          open={true}
+          onOk={(form) => sell(reserving, form.userIdentities)}
+          onCancel={() => setReserving(undefined)}
         />
       )}
-    </>
+    </div>
   );
 };
 
