@@ -6,7 +6,7 @@ const baseUrl: string | undefined = import.meta.env.VITE_API_URL;
 
 export const fetchNoToken = (
   endpoint: string,
-  data: any,
+  data: unknown,
   method: HttpMethods = HttpMethods.GET
 ): Promise<Response> => {
   const url = `${baseUrl}/${endpoint}`;
@@ -26,7 +26,7 @@ export const fetchNoToken = (
 
 export const fetchWithToken = (
   endpoint: string,
-  data: any,
+  data: unknown,
   method: HttpMethods = HttpMethods.GET
 ): Promise<Response> => {
   const url = `${baseUrl}/${endpoint}`;

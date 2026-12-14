@@ -1,9 +1,9 @@
 import { ApiResponse } from "../types/api";
 
-export const buildMessage = (responses: ApiResponse<any>[]) => {
+export const buildMessage = (responses: ApiResponse<unknown>[]) => {
   let msg = "";
 
-  const aux = (response: ApiResponse<any>) => {
+  const aux = (response: ApiResponse<unknown>) => {
     if (!response.ok) {
       if (msg.length === 0) msg = response.message;
       else msg = `${msg}, ${response.message}`;

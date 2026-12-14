@@ -19,7 +19,7 @@ export interface UserIdentityForm {
 }
 
 export interface UserTouristContext extends User {
-  useIdentity: UserIdentity;
+  userIdentity: UserIdentity;
 }
 
 export interface UserAgencyContext extends User {

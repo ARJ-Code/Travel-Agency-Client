@@ -2,7 +2,7 @@ import { Button, Modal, Table, Typography } from "antd";
 import { UserIdentity } from "../../types/auth";
 import { FC, useRef } from "react";
 import { useReactToPrint } from "react-to-print";
-import PrintDocument from "../../common/PrintDocumnet";
+import PrintDocument from "../../common/PrintDocument";
 
 export interface ShowUsersInReserveProps {
   users: UserIdentity[];

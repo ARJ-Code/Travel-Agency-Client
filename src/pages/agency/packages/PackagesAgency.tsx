@@ -321,7 +321,6 @@ const PackagesAgency = () => {
       <PackageForm
         onOk={(form: PackageFormType) => {
           setCreateModal(false);
-          console.log(form);
           createPackage(form);
         }}
         onCancel={() => setCreateModal(false)}

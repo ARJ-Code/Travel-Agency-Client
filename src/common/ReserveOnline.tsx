@@ -1,7 +1,7 @@
 import { ShoppingCartOutlined } from "@ant-design/icons";
 import { UserContext } from "../context/UserContext";
 import { useContext, FC, useState } from "react";
-import { Roles } from "../types/auth";
+import { Roles, UserTouristContext } from "../types/auth";
 import { Button, message } from "antd";
 import { reserveOnline } from "../api/reserves";
 import { ReserveOnlineForm } from "../types/reserves";
@@ -27,7 +27,7 @@ const ReserveOnline: FC<ReserveOnlineProps> = ({
   const { user } = useContext(UserContext);
   const { create } = reserveOnline();
 
-  const userIdentity = (user as any)?.userIdentity;
+  const userIdentity = (user as UserTouristContext | null)?.userIdentity;
   const [show, setShow] = useState<boolean>(false);
 
   const reserve = async (form: ReserveOnlineForm) => {
@@ -62,9 +62,9 @@ const ReserveOnline: FC<ReserveOnlineProps> = ({
             isOnline={true}
             availability={availability}
             userIdentity={{
-              name: userIdentity.name,
-              nationality: userIdentity.nationality,
-              identityDocument: userIdentity.identityDocument,
+              name: userIdentity?.name ?? "",
+              nationality: userIdentity?.nationality ?? "",
+              identityDocument: userIdentity?.identityDocument ?? "",
             }}
             open={show}
             onOk={(form) => {

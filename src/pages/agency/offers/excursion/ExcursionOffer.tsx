@@ -92,7 +92,6 @@ const ExcursionOffer = () => {
       filter: searchFilter,
     });
 
-    console.log(response.value);
 
     if (response.ok) {
       setDataValue(response.value || [], response.total);

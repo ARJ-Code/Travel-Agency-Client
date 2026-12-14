@@ -262,3 +262,9 @@
   align-items: center;
   gap: 8px;
 }
+
+.page-loading {
+  display: grid;
+  place-items: center;
+  min-height: 50vh;
+}

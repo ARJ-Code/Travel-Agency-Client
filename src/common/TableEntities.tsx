@@ -6,7 +6,7 @@ import { PrinterOutlined, UndoOutlined } from "@ant-design/icons";
 import React, { forwardRef, useImperativeHandle } from "react";
 import { FilterItem } from "./FilterSearch";
 import { useReactToPrint } from "react-to-print";
-import PrintDocument from "./PrintDocumnet";
+import PrintDocument from "./PrintDocument";
 import { useIsMobile } from "./responsive";
 import { PAGE_SIZE_OPTIONS, usePagination } from "./pagination";
 import RemoteSelect from "./RemoteSelect";

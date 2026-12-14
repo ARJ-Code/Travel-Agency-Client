@@ -57,7 +57,6 @@ const ActivityApp = () => {
 
   const createTouristActivity = async (form: TouristActivityFormType) => {
     setLoading(true);
-    console.log(form);
     const response = await create(form);
 
     if (response.ok) {

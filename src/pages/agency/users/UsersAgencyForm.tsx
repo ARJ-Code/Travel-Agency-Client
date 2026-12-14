@@ -18,9 +18,6 @@ export interface UserAgencyFormProps {
   open: boolean;
 }
 
-const handleChange = (value: string) => {
-  console.log(`selected ${value}`);
-};
 
 const UserAgencyForm: FC<UserAgencyFormProps> = ({
   onCancel,
@@ -101,7 +98,6 @@ const UserAgencyForm: FC<UserAgencyFormProps> = ({
         <Form.Item name="role" label="Role" rules={[{ required: true }]}>
           <Select
             placeholder="Select a Role"
-            onChange={handleChange}
             options={[
               { value: "ManagerAgency", label: "Manager" },
               { value: "EmployeeAgency", label: "Employee" },

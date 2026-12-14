@@ -1,6 +1,5 @@
-import { AuthRouter } from "./AuthRouter";
 import { BrowserRouter, Route, Routes } from "react-router";
-import { useContext, useEffect } from "react";
+import { lazy, Suspense, useContext, useEffect } from "react";
 import { UserContext } from "../context/UserContext";
 import { authService } from "../api/auth";
 import { ApiResponse } from "../types/api";
@@ -9,6 +8,11 @@ import { useState } from "react";
 import MySpin from "../layout/MySpin";
 import MyLayout from "../layout/MyLayout";
 import SessionExpired from "./SessionExpired";
+import PageLoading from "../layout/PageLoading";
+
+const AuthRouter = lazy(() =>
+  import("./AuthRouter").then((m) => ({ default: m.AuthRouter }))
+);
 
 const TravelAgencyRouter = () => {
   const { login, user } = useContext(UserContext);
@@ -48,7 +52,14 @@ const TravelAgencyRouter = () => {
         <BrowserRouter>
           <SessionExpired />
           <Routes>
-            <Route path="/auth/*" element={<AuthRouter />}></Route>
+            <Route
+              path="/auth/*"
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <AuthRouter />
+                </Suspense>
+              }
+            ></Route>
             <Route path="*" element={<MyLayout />}></Route>
           </Routes>
         </BrowserRouter>

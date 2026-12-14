@@ -5,7 +5,7 @@ import { UserContext } from "../context/UserContext";
 
 type Props = {
   requiredRoles: Roles[];
-  component: React.ComponentType<any>;
+  component: React.ComponentType;
 };
 
 const PrivateRoutes: FunctionComponent<Props> = ({
