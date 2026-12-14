@@ -1,6 +1,6 @@
 import { Drawer, Form, FormInstance } from "antd";
 import { DefaultOptionType } from "antd/es/select";
-import { CSSProperties, FC, useEffect, useState } from "react";
+import { CSSProperties, FC, useState } from "react";
 import { SetURLSearchParams, useSearchParams } from "react-router";
 
 import { useIsMobile } from "./responsive";
@@ -49,49 +49,57 @@ const FilterSearch: FC<FilterSearchProps> = ({
 
   const [form] = Form.useForm();
 
-  const reset = () => {
-    setSearchParams();
-    form.resetFields();
-    setFilterActive(false);
-    setPriceRange([0, 100]);
+  // a link may come with a price range: start with it applied
+  const urlMin = Number(searchParams.get("minPrice"));
+  const urlMax = Number(searchParams.get("maxPrice"));
+  const fromUrl = urlMin > 0 && urlMax > 0;
+
+  const [priceRange, setPriceRangeState] = useState<number[]>(
+    fromUrl ? [urlMin, urlMax] : [0, 100]
+  );
+  const [filterActive, setFilterActiveState] = useState<boolean>(fromUrl);
+
+  const writePrice = (active: boolean, range: number[]) => {
+    const params = Object.fromEntries(searchParams);
+    if (active) {
+      params["minPrice"] = range[0].toString();
+      params["maxPrice"] = range[1].toString();
+    } else {
+      delete params["minPrice"];
+      delete params["maxPrice"];
+    }
+    setSearchParams(params);
   };
 
-  const [priceRange, setPriceRange] = useState<number[]>([0, 100]);
-
-  // Handle the change in the slider
-  const handleSliderChange = (value: number[]) => {
-    setPriceRange(value);
+  // the filter button applies the range or removes it
+  const setFilterActive = (active: boolean) => {
+    setFilterActiveState(active);
+    writePrice(active, priceRange);
   };
 
-  // Handle the change in the input numbers
+  // moving the range takes it out until it is applied again
+  const setPriceRange = (range: number[]) => {
+    setPriceRangeState(range);
+    if (filterActive) {
+      setFilterActiveState(false);
+      writePrice(false, range);
+    }
+  };
+
+  const handleSliderChange = (value: number[]) => setPriceRange(value);
+
   const handleInputNumberChange = (index: number, value: number) => {
     const newPriceRange = [...priceRange];
     newPriceRange[index] = value;
     setPriceRange(newPriceRange);
   };
 
-  const [filterActive, setFilterActive] = useState<boolean>(false);
-
-  useEffect(() => {
-    const params = Object.fromEntries(searchParams);
-    if (filterActive) {
-      params["minPrice"] = priceRange[0].toString();
-      params["maxPrice"] = priceRange[1].toString();
-    } else {
-      delete params["minPrice"];
-      delete params["maxPrice"];
-    }
-
-    setSearchParams(params);
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterActive]);
-
-  useEffect(() => {
-    if (filterActive) setFilterActive(false);
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [priceRange]);
+  const reset = () => {
+    setSearchParams();
+    form.resetFields();
+    setFilterActiveState(false);
+    setPriceRangeState([0, 100]);
+  };
 
   if (isSmallScreen)
     return (
