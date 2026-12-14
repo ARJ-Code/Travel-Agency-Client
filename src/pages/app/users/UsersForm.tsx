@@ -1,7 +1,8 @@
 import { FC, useEffect } from "react";
+import { Form, Input } from "antd";
 import { UserSystemFormType } from "../../../types/auth";
-import { Form, Input, Modal, Typography } from "antd";
-import Title from "antd/es/typography/Title";
+import FormModal from "../../../common/FormModal";
+import { EntityFormProps } from "../../../common/CrudPage";
 
 export interface UserSystemFormData {
   name: string;
@@ -10,95 +11,75 @@ export interface UserSystemFormData {
   role: string;
 }
 
-export interface UserSystemFormProps {
-  onOk: (form: UserSystemFormType) => void;
-  onCancel: () => void;
-  values?: UserSystemFormData;
-  create: boolean;
-  open: boolean;
-}
+// only creates: the users of the system are not edited
+export type UserSystemFormProps = EntityFormProps<
+  UserSystemFormType,
+  UserSystemFormData
+>;
 
-const UserForm: FC<UserSystemFormProps> = ({
-  onCancel,
-  values,
-  open,
-  onOk,
-}) => {
+const UserForm: FC<UserSystemFormProps> = ({ onOk, onCancel, open }) => {
   const [form] = Form.useForm<UserSystemFormData>();
 
   useEffect(() => {
     if (open) form.resetFields();
-    if (values) form.setFieldsValue({ ...values });
-  }, [open, form, values]);
+  }, [open, form]);
 
   return (
-    <Modal
+    <FormModal
       open={open}
-      title={
-        <Typography>
-          <Title level={3}>User</Title>
-        </Typography>
-      }
-      onOk={form.submit}
+      title="New user"
+      form={form}
       onCancel={onCancel}
+      okText="Create user"
+      onFinish={(values) =>
+        onOk({
+          name: values.name,
+          email: values.email,
+          password: values.password,
+          role: values.role,
+        })
+      }
     >
-      <Form
-        layout="vertical"
-        style={{ marginTop: "20px" }}
-        form={form}
-        onFinish={(values: UserSystemFormData) => {
-          onOk({
-            name: values.name,
-            email: values.email,
-            password: values.password,
-            role: values.role,
-          });
-        }}
+      <Form.Item
+        name="name"
+        label="Name"
+        rules={[{ required: true, message: "Introduce the name" }]}
       >
-        <Form.Item
-          name="name"
-          label="Name"
-          rules={[{ required: true, message: "Introduce the name" }]}
-        >
-          <Input placeholder="Introduce the name" />
-        </Form.Item>
-
-        <Form.Item
-          name="email"
-          label="Email"
-          rules={[
-            {
-              required: true,
-              message: "Introduce the email ",
-              type: "email",
+        <Input placeholder="Jane Doe" />
+      </Form.Item>
+      <Form.Item
+        name="email"
+        label="Email"
+        rules={[
+          {
+            required: true,
+            message: "Introduce the email",
+            type: "email",
+          },
+        ]}
+      >
+        <Input placeholder="jane@example.com" />
+      </Form.Item>
+      <Form.Item
+        name="password"
+        label="Password"
+        className="span-2"
+        rules={[
+          { required: true, message: "Introduce the password" },
+          {
+            validator(_, value: string) {
+              if (value && value.length < 6)
+                return Promise.reject(
+                  new Error("The password must have at least 6 characters")
+                );
+              return Promise.resolve();
             },
-          ]}
-        >
-          <Input placeholder="Introduce the email" />
-        </Form.Item>
-
-        <Form.Item
-          name="password"
-          label="Password"
-          rules={[
-            { required: true, message: "Introduce the password" },
-            {
-              validator(_, value: string) {
-                if (value && value.length < 6)
-                  return Promise.reject(
-                    new Error(
-                      "The password must have at least 6 characters"
-                    )
-                  );
-                return Promise.resolve();
-              },
-            },
-          ]}
-        >
-          <Input placeholder="Introduce the password" />
-        </Form.Item>
-      </Form>
-    </Modal>
+          },
+        ]}
+      >
+        <Input.Password placeholder="At least 6 characters" />
+      </Form.Item>
+    </FormModal>
   );
 };
 

@@ -1,12 +1,13 @@
 import { FC, useEffect, useState } from "react";
+import { Form, Input, message } from "antd";
 import { TouristPlaceFormType } from "../../../types/services";
-import { Form, Input, Modal, Typography, message } from "antd";
-import Title from "antd/es/typography/Title";
 import UploadImage from "../../../common/UploadImage";
 import { Image } from "../../../types/api";
 import { city } from "../../../api/services";
 import RemoteSelect from "../../../common/RemoteSelect";
 import { odataOptions } from "../../../common/odataOptions";
+import FormModal from "../../../common/FormModal";
+import { EntityFormProps } from "../../../common/CrudPage";
 
 // catalog searched in the server while typing
 const cityOptions = odataOptions(city().get, {
@@ -21,92 +22,85 @@ export interface PlaceFormData {
   cityId: string;
   image: Image;
 }
-export interface PlaceFormProps {
-  onOk: (form: TouristPlaceFormType) => void;
-  onCancel: () => void;
-  values?: PlaceFormData;
-  open: boolean;
-}
+
+export type PlaceFormProps = EntityFormProps<
+  TouristPlaceFormType,
+  PlaceFormData
+>;
 
 const PlaceForm: FC<PlaceFormProps> = ({ onOk, onCancel, values, open }) => {
   const [form] = Form.useForm<PlaceFormData>();
-
-  useEffect(() => {
-    if (open) form.resetFields();
-    if (values) {
-      form.setFieldsValue({ ...values });
-      setImage(values.image);
-    } else setImage(undefined);
-  }, [open, form, values]);
-
   const [image, setImage] = useState<Image>();
 
+  useEffect(() => {
+    if (!open) return;
+    form.resetFields();
+    if (values) form.setFieldsValue(values);
+    setImage(values?.image);
+  }, [open, form, values]);
+
   return (
-    <Modal
+    <FormModal
       open={open}
-      title={
-        <Typography>
-          <Title level={3}>Place</Title>
-        </Typography>
-      }
-      onOk={form.submit}
+      title={values ? "Edit place" : "New place"}
+      form={form}
       onCancel={onCancel}
+      okText={values ? "Save changes" : "Create place"}
+      onFinish={async (values) => {
+        if (!image) {
+          message.error("Upload an image of the place");
+          return;
+        }
+        return onOk({
+          name: values.name,
+          description: values.description,
+          address: values.address,
+          cityId: values.cityId,
+          imageId: image.id,
+        });
+      }}
     >
-      <Form
-        layout="vertical"
-        style={{ marginTop: "20px" }}
-        form={form}
-        onFinish={(values: PlaceFormData) => {
-          if (image)
-            onOk({
-              name: values.name,
-              description: values.description,
-              address: values.address,
-              cityId: values.cityId,
-              imageId: image.id,
-            });
-          else {
-            message.error("You must upload an image");
-          }
-        }}
+      <Form.Item
+        name="name"
+        label="Name"
+        rules={[{ required: true, message: "Introduce the name" }]}
       >
-        <Form.Item
-          name="name"
-          label="Name"
-          rules={[{ required: true, message: "Introduce the name" }]}
-        >
-          <Input placeholder="Introduce the name" />
-        </Form.Item>
-        <Form.Item
-          name="description"
-          label="Description"
-          rules={[{ required: true, message: "Introduce the description" }]}
-        >
-          <Input.TextArea placeholder="Introduce the description" />
-        </Form.Item>
-        <Form.Item
-          name="address"
-          label="Address"
-          rules={[{ required: true, message: "Introduce the address" }]}
-        >
-          <Input placeholder="Introduce the address" />
-        </Form.Item>
-
-        <Form.Item
-          name="cityId"
-          label="City"
-          rules={[{ required: true, message: "Select the city" }]}
-        >
-          <RemoteSelect
-            fetchOptions={cityOptions}
-            allowClear
-            placeholder="Select the city"
-          />
-        </Form.Item>
-
+        <Input placeholder="El Capitolio" />
+      </Form.Item>
+      <Form.Item
+        name="cityId"
+        label="City"
+        rules={[{ required: true, message: "Select the city" }]}
+      >
+        <RemoteSelect
+          fetchOptions={cityOptions}
+          allowClear
+          placeholder="Search a city"
+        />
+      </Form.Item>
+      <Form.Item
+        name="address"
+        label="Address"
+        className="span-2"
+        rules={[{ required: true, message: "Introduce the address" }]}
+      >
+        <Input placeholder="Paseo del Prado, between San José and Dragones" />
+      </Form.Item>
+      <Form.Item
+        name="description"
+        label="Description"
+        className="span-2"
+        rules={[{ required: true, message: "Introduce the description" }]}
+      >
+        <Input.TextArea
+          rows={3}
+          placeholder="What makes the place worth a visit"
+        />
+      </Form.Item>
+      <Form.Item label="Image" required className="span-2">
         <UploadImage setImage={setImage} image={image} />
-      </Form>
-    </Modal>
+      </Form.Item>
+    </FormModal>
   );
 };
 
