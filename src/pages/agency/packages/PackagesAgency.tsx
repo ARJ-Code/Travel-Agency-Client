@@ -16,6 +16,7 @@ import {
   startDate,
 } from "../../../common/packages/functions";
 import dayjs from "dayjs";
+import { PageQuery } from "../../../types/api";
 
 const PackagesAgency = () => {
   const { get, create, edit, remove } = packageOffer();
@@ -36,7 +37,8 @@ const PackagesAgency = () => {
   const load = async (
     _: Record<string, FilterValue | null>,
     search: string,
-    setDataValue: (data: Package[]) => void
+    page: PageQuery,
+    setDataValue: (data: Package[], total?: number) => void
   ) => {
     setLoading(true);
     const searchFilter: Filter = { Name: { contains: search } };
@@ -86,6 +88,7 @@ const PackagesAgency = () => {
     };
 
     const response = await get({
+      ...page,
       expand: {
         flightOffers: {
           select: [
@@ -128,8 +131,7 @@ const PackagesAgency = () => {
     });
 
     if (response.ok) {
-      const data = response.value || [];
-      setDataValue(data);
+      setDataValue(response.value || [], response.total);
     } else {
       message.error(response.message);
     }

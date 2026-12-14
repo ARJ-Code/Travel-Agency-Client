@@ -9,6 +9,7 @@ import { FilterValue } from "antd/es/table/interface";
 import { Filter } from "odata-query";
 import PlaceForm from "./PlaceForm";
 import ShowPlace from "../../show/services/ShowPlace";
+import { PageQuery } from "../../../types/api";
 
 const PlaceApp = () => {
   const { get, create, edit, remove } = touristPlace();
@@ -28,13 +29,15 @@ const PlaceApp = () => {
   const load = async (
     _: Record<string, FilterValue | null>,
     search: string,
-    setDataValue: (data: TouristPlace[]) => void
+    page: PageQuery,
+    setDataValue: (data: TouristPlace[], total?: number) => void
   ) => {
     setLoading(true);
 
     const searchFilter: Filter = { Name: { contains: search } };
 
     const response = await get({
+      ...page,
       select: ["id", "description", "name", "address"],
       expand: {
         image: { select: ["id", "url", "name"] },
@@ -44,8 +47,7 @@ const PlaceApp = () => {
     });
 
     if (response.ok) {
-      const data = response.value || [];
-      setDataValue(data);
+      setDataValue(response.value || [], response.total);
     } else {
       message.error(response.message);
     }

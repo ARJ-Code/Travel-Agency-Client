@@ -86,7 +86,6 @@ const MySider: FC<MySiderProps> = ({ collapsed, onNavigate }) => {
               getItem("Flight", "/agency/offer/flight", <SendOutlined />),
             ]),
             getItem("Packages", "/agency/package", <GiftOutlined />),
-            getItem("Reserves", "/agency/reserve", <CreditCardOutlined />),
           ]
         : [];
 
@@ -94,7 +93,11 @@ const MySider: FC<MySiderProps> = ({ collapsed, onNavigate }) => {
       "Agency",
       "sub:agency",
       <ShopOutlined />,
-      [getItem("Ticket", "/agency/ticket", <TagsOutlined />)]
+      // every agency role sells tickets and sees the reserves of its agency
+      [
+        getItem("Ticket", "/agency/ticket", <TagsOutlined />),
+        getItem("Reserves", "/agency/reserve", <CreditCardOutlined />),
+      ]
         .concat(agencyManager)
         .concat(agencyAdmin)
     );

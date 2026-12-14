@@ -1,16 +1,27 @@
 import { FC, useEffect, useState } from "react";
-import {
-  ExcursionFormType,
-  Hotel,
-  TouristActivity,
-  TouristPlace,
-} from "../../../types/services";
-import { Form, Input, Modal, Select, Typography, message } from "antd";
+import { ExcursionFormType } from "../../../types/services";
+import { Form, Input, Modal, Typography, message } from "antd";
 import Title from "antd/es/typography/Title";
 import { hotel, touristActivity, touristPlace } from "../../../api/services";
-import { buildMessage } from "../../../common/functions";
 import { Image } from "../../../types/api";
 import UploadImage from "../../../common/UploadImage";
+import RemoteSelect, { odataOptions } from "../../../common/RemoteSelect";
+
+// catalogs searched in the server while typing
+const placeOptions = odataOptions(touristPlace().get, {
+  select: ["id", "name"],
+  label: (x) => x.name,
+});
+
+const activityOptions = odataOptions(touristActivity().get, {
+  select: ["id", "name"],
+  label: (x) => x.name,
+});
+
+const hotelOptions = odataOptions(hotel().get, {
+  select: ["id", "name"],
+  label: (x) => x.name,
+});
 
 export interface ExcursionFormData {
   name: string;
@@ -34,35 +45,7 @@ const ExcursionForm: FC<ExcursionFormProps> = ({
 }) => {
   const [form] = Form.useForm<ExcursionFormData>();
 
-  const [places, setPlaces] = useState<TouristPlace[]>([]);
-  const [activities, setActivities] = useState<TouristActivity[]>([]);
-  const [hotels, setHotels] = useState<Hotel[]>([]);
-
   const [image, setImage] = useState<Image>();
-
-  const load = async () => {
-    const responsePlaces = await touristPlace().get({ select: ["id", "name"] });
-    const responseActivities = await touristActivity().get({
-      select: ["id", "name"],
-    });
-    const responseHotels = await hotel().get({
-      select: ["id", "name"],
-    });
-
-    if (responsePlaces.ok && responseActivities.ok && responseActivities.ok) {
-      setPlaces(responsePlaces.value!);
-      setActivities(responseActivities.value!);
-      setHotels(responseHotels.value!);
-    } else {
-      message.error(
-        buildMessage([responseActivities, responseHotels, responsePlaces])
-      );
-    }
-  };
-
-  useEffect(() => {
-    load();
-  }, []);
 
   useEffect(() => {
     if (open) form.resetFields();
@@ -108,21 +91,10 @@ const ExcursionForm: FC<ExcursionFormProps> = ({
         </Form.Item>
 
         <Form.Item label="Hotels" name="hotels">
-          <Select
+          <RemoteSelect
+            fetchOptions={hotelOptions}
             mode="multiple"
-            showSearch
             allowClear
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={hotels.map((x) => ({
-              value: x.id,
-              label: x.name,
-              key: x.id,
-            }))}
             placeholder="Select the hotels"
           />
         </Form.Item>
@@ -132,21 +104,10 @@ const ExcursionForm: FC<ExcursionFormProps> = ({
           label="Places"
           rules={[{ required: true, message: "Select the places" }]}
         >
-          <Select
+          <RemoteSelect
+            fetchOptions={placeOptions}
             mode="multiple"
             allowClear
-            showSearch
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={places.map((x) => ({
-              value: x.id,
-              label: x.name,
-              key: x.id,
-            }))}
             placeholder="Select the places"
           />
         </Form.Item>
@@ -156,21 +117,10 @@ const ExcursionForm: FC<ExcursionFormProps> = ({
           label="Activities"
           rules={[{ required: true, message: "Select the activities" }]}
         >
-          <Select
+          <RemoteSelect
+            fetchOptions={activityOptions}
             mode="multiple"
             allowClear
-            showSearch
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={activities.map((x) => ({
-              value: x.id,
-              label: x.name,
-              key: x.id,
-            }))}
             placeholder="Select the activities"
           />
         </Form.Item>

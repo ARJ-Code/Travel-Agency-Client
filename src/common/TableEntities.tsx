@@ -8,6 +8,9 @@ import { FilterItem } from "./FilterSearch";
 import { useReactToPrint } from "react-to-print";
 import PrintDocument from "./PrintDocumnet";
 import { useIsMobile } from "./responsive";
+import { PAGE_SIZE_OPTIONS, usePagination } from "./pagination";
+import RemoteSelect from "./RemoteSelect";
+import { PageQuery } from "../types/api";
 
 export interface TableEntitiesRef {
   reset: () => void;
@@ -17,10 +20,13 @@ export interface TableEntitiesRef {
 export interface TableEntitiesProps<T> {
   title: string;
   loading: boolean;
+  // loads a page: pass page to the get of the controller (top, skip, count)
+  // and the total of the response to setDataValue
   load: (
     filters: Record<string, any>,
     search: string,
-    setDataValue: (data: T[]) => void
+    page: PageQuery,
+    setDataValue: (data: T[], total?: number) => void
   ) => void;
   columns: ColumnsType<T>;
   filters?: FilterItem[];
@@ -44,9 +50,33 @@ const TableEntities = <T extends object>(
   const [dataValue, setDataValue] = useState<T[]>([]);
   const [form] = Form.useForm();
 
+  // a new search or filter goes back to the first page
+  const pagination = usePagination(
+    10,
+    JSON.stringify({ search, filterValues })
+  );
+
+  const setPage = (data: T[], total?: number) => {
+    setDataValue(data);
+    pagination.onLoaded(data.length, total ?? data.length);
+  };
+
+  const loadPage = () =>
+    load(filterValues, search, pagination.query, setPage);
+
   const isMobile = useIsMobile();
   const componentRef = useRef<HTMLDivElement>(null);
   const print = useReactToPrint({ contentRef: componentRef });
+
+  const onFilterChange = (f: FilterItem, value?: string) => {
+    const params = { ...filterValues };
+    const key = f.key ?? f.name.toLowerCase();
+
+    if (value) params[key] = value;
+    else delete params[key];
+
+    setFilterValues(params);
+  };
 
   const reset = () => {
     setSearch("");
@@ -56,13 +86,13 @@ const TableEntities = <T extends object>(
 
   useImperativeHandle(ref, () => ({
     reset: reset,
-    reload: () => load(filterValues, search, setDataValue),
+    reload: loadPage,
   }));
 
   useEffect(() => {
-    load(filterValues, search, setDataValue);
+    loadPage();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search, filterValues]);
+  }, [search, filterValues, pagination.current, pagination.pageSize]);
 
   return (
     <>
@@ -80,28 +110,30 @@ const TableEntities = <T extends object>(
               {filters.map((f, idx) => (
                 <Col key={idx} className="table-header-filter">
                   <Form.Item name={idx}>
-                    <Select
-                      onChange={(e) => {
-                        const params = { ...filterValues };
-                        const key = f.key ?? f.name.toLowerCase();
-
-                        if (e) params[key] = e;
-                        else delete params[key];
-
-                        setFilterValues(params);
-                      }}
-                      style={isMobile ? { width: "100%" } : f.styles}
-                      showSearch={f.search}
-                      filterOption={(input, option) =>
-                        (option?.label
-                          ?.toString()
-                          ?.toLowerCase()
-                          ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-                      }
-                      allowClear
-                      options={f.options}
-                      placeholder={f.name}
-                    />
+                    {f.fetchOptions ? (
+                      <RemoteSelect
+                        fetchOptions={f.fetchOptions}
+                        onChange={(e) => onFilterChange(f, e)}
+                        style={isMobile ? { width: "100%" } : f.styles}
+                        allowClear
+                        placeholder={f.name}
+                      />
+                    ) : (
+                      <Select
+                        onChange={(e) => onFilterChange(f, e)}
+                        style={isMobile ? { width: "100%" } : f.styles}
+                        showSearch={f.search}
+                        filterOption={(input, option) =>
+                          (option?.label
+                            ?.toString()
+                            ?.toLowerCase()
+                            ?.indexOf(input.toLowerCase()) ?? -1) >= 0
+                        }
+                        allowClear
+                        options={f.options}
+                        placeholder={f.name}
+                      />
+                    )}
                   </Form.Item>
                 </Col>
               ))}
@@ -144,7 +176,17 @@ const TableEntities = <T extends object>(
                 <>
                   <Table
                     loading={loading}
-                    pagination={false}
+                    pagination={{
+                      current: pagination.current,
+                      pageSize: pagination.pageSize,
+                      total: pagination.total,
+                      onChange: pagination.onChange,
+                      pageSizeOptions: PAGE_SIZE_OPTIONS,
+                      showSizeChanger: !isMobile,
+                      showTotal: isMobile ? undefined : (t) => `${t} items`,
+                      // the printed page has no pagination
+                      className: "no-print",
+                    }}
                     rowKey="id"
                     size={isMobile ? "small" : "middle"}
                     scroll={{ x: "max-content" }}

@@ -25,9 +25,9 @@ export enum ReactionState {
   Dislike = 1,
 }
 
+// the API takes the tourist from the token
 export interface ReactionForm {
   reactionState: ReactionState;
-  touristId: string;
   offerId: string;
 }
 

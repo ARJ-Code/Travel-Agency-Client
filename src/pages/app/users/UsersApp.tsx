@@ -8,6 +8,7 @@ import { FilterValue } from "antd/es/table/interface";
 import { Filter } from "odata-query";
 import { UserSystem, UserSystemFormType } from "../../../types/auth";
 import UserForm from "./UsersForm";
+import { PageQuery } from "../../../types/api";
 
 const UsersApp = () => {
   const { get, create, remove } = userSystem();
@@ -23,7 +24,8 @@ const UsersApp = () => {
   const load = async (
     _: Record<string, FilterValue | null>,
     search: string,
-    setDataValue: (data: UserSystem[]) => void
+    page: PageQuery,
+    setDataValue: (data: UserSystem[], total?: number) => void
   ) => {
     setLoading(true);
 
@@ -32,13 +34,13 @@ const UsersApp = () => {
     };
 
     const response = await get({
+      ...page,
       select: ["id", "name", "email", "role"],
       filter: searchFilter,
     });
 
     if (response.ok) {
-      const data = response.value || [];
-      setDataValue(data);
+      setDataValue(response.value || [], response.total);
     } else {
       message.error(response.message);
     }

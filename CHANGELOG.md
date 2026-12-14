@@ -35,3 +35,15 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   between login and register no longer reload the page.
 - Built with Vite instead of Create React App, on React 19, Ant Design 6 and
   React Router 8. Node 22.22 or newer is required to build it.
+- Requires the Travel Agency API 2.0.0: plain HTTP responses (200, 201, 204)
+  and errors as ProblemDetails, whose `detail` is the message shown.
+- Every list is paginated in the server: the tables, with 10, 20, 50 or 100
+  rows per page and the total of rows, and the catalog of offers, services
+  and packages. Search and filters go to the server, so they cover every
+  page.
+- The selects of long catalogs (hotels, cities, facilities, places...) search
+  in the server while typing instead of loading the whole catalog.
+- When the session expires, the app logs out and goes to the login.
+- Agency employees see the reserves of their agency in the menu.
+- The reserve tables show the number of reserves of every page and the money
+  of the current page.

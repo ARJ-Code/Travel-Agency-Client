@@ -17,6 +17,7 @@ import { excursionOffer } from "../../../../api/offers";
 import { Filter } from "odata-query";
 import { UserContext } from "../../../../context/UserProvider";
 import { UserAgencyContext } from "../../../../types/auth";
+import { PageQuery } from "../../../../types/api";
 
 const ExcursionOffer = () => {
   const { get, create, edit, remove } = excursionOffer();
@@ -37,7 +38,8 @@ const ExcursionOffer = () => {
   const load = async (
     _: Record<string, FilterValue | null>,
     search: string,
-    setDataValue: (data: ExcursionOfferType[]) => void
+    page: PageQuery,
+    setDataValue: (data: ExcursionOfferType[], total?: number) => void
   ) => {
     setLoading(true);
 
@@ -53,6 +55,7 @@ const ExcursionOffer = () => {
     };
 
     const response = await get({
+      ...page,
       select: [
         "id",
         "name",
@@ -92,8 +95,7 @@ const ExcursionOffer = () => {
     console.log(response.value);
 
     if (response.ok) {
-      const data = response.value || [];
-      setDataValue(data);
+      setDataValue(response.value || [], response.total);
     } else {
       message.error(response.message);
     }

@@ -16,9 +16,9 @@ import {
 } from "../../../api/offers";
 import ShowExcursionOffer from "../../show/offers/ShowExcursionOffer";
 import { useSearchParams } from "react-router";
-import { Filter } from "odata-query";
+import { Filter, QueryOptions } from "odata-query";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
-import { buildMessage, isGuid } from "../../../common/functions";
+import { isGuid } from "../../../common/functions";
 import dayjs from "dayjs";
 import { Package } from "../../../types/packages";
 import ShowMiniOffer from "../../show/offers/ShowMiniOffer";
@@ -33,13 +33,29 @@ import {
 } from "../../../common/packages/functions";
 import OfferFooterImage from "../../../common/OfferFooterImage";
 import ReserveOnline from "../../../common/ReserveOnline";
+import { usePagination } from "../../../common/pagination";
+import { FetchOptions, odataOptions } from "../../../common/RemoteSelect";
+import { ApiResponse } from "../../../types/api";
+
+// the offers that have not started yet, searched in the server; the date is
+// taken in every search and not when the module loads
+const upcomingOfferOptions =
+  <T extends { id: string; name: string }>(
+    get: (query: Partial<QueryOptions<T>>) => Promise<ApiResponse<T[]>>
+  ): FetchOptions =>
+  (search, ids) =>
+    odataOptions(get, {
+      select: ["id", "name"],
+      label: (x) => x.name,
+      filter: { startDate: { ge: dayjs().toDate().valueOf() } },
+    })(search, ids);
+
+const excursionOfferOptions = upcomingOfferOptions(excursionOffer().get);
+const hotelOfferOptions = upcomingOfferOptions(hotelOffer().get);
+const flightOfferOptions = upcomingOfferOptions(flightOffer().get);
 
 const PackageOffer = () => {
   const { get } = packageOffer();
-
-  const { get: getExcursionOffer } = excursionOffer();
-  const { get: getHotelOffer } = hotelOffer();
-  const { get: getFlightOffer } = flightOffer();
 
   const [searchParams] = useSearchParams();
 
@@ -54,11 +70,8 @@ const PackageOffer = () => {
     useState<FlightOfferType>();
   const [data, setData] = useState<Package[]>([]);
 
-  const [hotelOffers, setHotelOffers] = useState<HotelOfferType[]>([]);
-  const [excursionOffers, setExcursionOffers] = useState<ExcursionOfferType[]>(
-    []
-  );
-  const [flightOffers, setFlightOffers] = useState<FlightOfferType[]>([]);
+  // the filters are in the url: changing them goes back to the first page
+  const pagination = usePagination(10, searchParams.toString());
 
   const buildFilter = (): Filter => {
     const f: Filter[] = [];
@@ -155,6 +168,7 @@ const PackageOffer = () => {
     };
 
     const result = await get({
+      ...pagination.query,
       select: ["id", "description", "name", "discount"],
       expand: {
         flightOffers: {
@@ -232,9 +246,13 @@ const PackageOffer = () => {
     });
 
     if (result.ok) {
+      // sold out packages and the price (the sum of the offers minus the
+      // discount) cannot be filtered in the server, so a page may show fewer
+      // packages than its size
+      const page = result.value || [];
       const filterPrice = buildPriceFilter();
       setData(
-        (result.value || []).filter((x) => {
+        page.filter((x) => {
           if (getPackageAvailability(x) <= 0) return false;
 
           if (filterPrice.length > 0) {
@@ -245,54 +263,19 @@ const PackageOffer = () => {
           return true;
         })
       );
+      pagination.onLoaded(page.length, result.total ?? page.length);
     } else message.error(result.message);
 
     setLoading(false);
   };
 
-  const loadOffers = async () => {
-    setLoading(true);
-
-    const resultExcursion = await getExcursionOffer({
-      select: ["id", "name"],
-      filter: { startDate: { ge: toDate } },
-    });
-
-    const resultHotel = await getHotelOffer({
-      select: ["id", "name"],
-      filter: { startDate: { ge: toDate } },
-    });
-
-    const resultFlight = await getFlightOffer({
-      select: ["id", "name"],
-      filter: { startDate: { ge: toDate } },
-    });
-
-    if (resultExcursion.ok && resultFlight.ok && resultHotel.ok) {
-      setExcursionOffers(resultExcursion.value!);
-      setHotelOffers(resultHotel.value!);
-      setFlightOffers(resultFlight.value!);
-    } else
-      message.error(buildMessage([resultExcursion, resultFlight, resultHotel]));
-
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    loadOffers();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   useEffect(() => {
     load(buildFilter());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+  }, [searchParams, pagination.current, pagination.pageSize]);
 
   const filterExcursionOffer: FilterItem = {
-    options: excursionOffers.map((x) => ({
-      label: x.name,
-      value: x.id,
-    })),
+    fetchOptions: excursionOfferOptions,
     name: "Excursion Offer",
     key: "excursionOffer",
     search: true,
@@ -300,10 +283,7 @@ const PackageOffer = () => {
   };
 
   const filterHotelOffer: FilterItem = {
-    options: hotelOffers.map((x) => ({
-      label: x.name,
-      value: x.id,
-    })),
+    fetchOptions: hotelOfferOptions,
     name: "Hotel Offer",
     key: "hotelOffer",
     search: true,
@@ -311,10 +291,7 @@ const PackageOffer = () => {
   };
 
   const filterFlightOffer: FilterItem = {
-    options: flightOffers.map((x) => ({
-      label: x.name,
-      value: x.id,
-    })),
+    fetchOptions: flightOfferOptions,
     name: "Flight Offer",
     key: "flightOffer",
     search: true,
@@ -347,6 +324,12 @@ const PackageOffer = () => {
           <ShowEntities
             loading={loading}
             data={data}
+            pagination={{
+              current: pagination.current,
+              pageSize: pagination.pageSize,
+              total: pagination.total,
+              onChange: pagination.onChange,
+            }}
             content={(value: Package) => {
               const hotelOffers = value.hotelOffers.map((x) => (
                 <div onClick={() => setSelectedHotelOffer(x)}>

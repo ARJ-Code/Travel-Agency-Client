@@ -23,10 +23,26 @@ import dayjs from "dayjs";
 import { offerAvailability } from "../../../common/offers/functions";
 import ReserveOnline from "../../../common/ReserveOnline";
 import OfferFooterImage from "../../../common/OfferFooterImage";
+import { usePagination } from "../../../common/pagination";
+import { odataOptions } from "../../../common/RemoteSelect";
+
+const flightOptions = odataOptions(flight().get, {
+  select: ["id", "company"],
+  expand: {
+    origin: {
+      select: ["name"],
+    },
+    destination: {
+      select: ["name"],
+    },
+  },
+  label: (x) =>
+    `Company ${x.company}, From ${x.origin.name} to ${x.destination.name}`,
+  searchField: "company",
+});
 
 const FlightOffer = () => {
   const { get } = flightOffer();
-  const { get: getFlight } = flight();
 
   const [searchParams] = useSearchParams();
   const { user } = useContext(UserContext);
@@ -36,7 +52,8 @@ const FlightOffer = () => {
   const [selectedFlight, setSelectedFlight] = useState<Flight>();
   const [data, setData] = useState<FlightOfferType[]>([]);
 
-  const [flights, setFlights] = useState<Flight[]>([]);
+  // the filters are in the url: changing them goes back to the first page
+  const pagination = usePagination(10, searchParams.toString());
 
   const buildFilter = (): Filter => {
     const f: Filter[] = [];
@@ -98,6 +115,7 @@ const FlightOffer = () => {
     const finalFilter = { and: [filter, { startDate: { ge: toDate } }] };
 
     const result = await get({
+      ...pagination.query,
       select: [
         "id",
         "availability",
@@ -129,49 +147,24 @@ const FlightOffer = () => {
       filter: finalFilter,
     });
 
-    if (result.ok)
-      setData((result.value || []).filter((x) => offerAvailability(x) > 0));
-    else message.error(result.message);
+    if (result.ok) {
+      // sold out offers cannot be filtered in the server (availability minus
+      // the reserves), so a page may show fewer offers than its size
+      const page = result.value || [];
+      setData(page.filter((x) => offerAvailability(x) > 0));
+      pagination.onLoaded(page.length, result.total ?? page.length);
+    } else message.error(result.message);
 
     setLoading(false);
   };
-
-  const loadFlight = async () => {
-    setLoading(true);
-
-    const result = await getFlight({
-      select: ["id", "company"],
-      expand: {
-        origin: {
-          select: ["name"],
-        },
-        destination: {
-          select: ["name"],
-        },
-      },
-    });
-
-    if (result.ok) setFlights(result.value || []);
-    else message.error(result.message);
-
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    loadFlight();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   useEffect(() => {
     load(buildFilter());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+  }, [searchParams, pagination.current, pagination.pageSize]);
 
   const filterFlight: FilterItem = {
-    options: flights.map((x) => ({
-      label: `Company ${x.company}, From ${x.origin.name} to ${x.destination.name}`,
-      value: x.id,
-    })),
+    fetchOptions: flightOptions,
     name: "Flight",
     search: true,
     styles: { width: "200px" },
@@ -193,6 +186,12 @@ const FlightOffer = () => {
           <ShowEntities
             loading={loading}
             data={data}
+            pagination={{
+              current: pagination.current,
+              pageSize: pagination.pageSize,
+              total: pagination.total,
+              onChange: pagination.onChange,
+            }}
             content={(value: FlightOfferType) => {
               return (
                 <SlideCard

@@ -1,13 +1,23 @@
 import { Fragment, ReactNode } from "react";
-import { Avatar, Card, Divider, Image, List } from "antd";
+import { Avatar, Card, Divider, Image, List, Pagination } from "antd";
 import logo from "../assets/logo.jpg";
 import { Image as ApiImage } from "../types/api";
 import { useIsMobile } from "./responsive";
 import Title from "antd/es/typography/Title";
+import { PAGE_SIZE_OPTIONS } from "./pagination";
+
+export interface ShowEntitiesPagination {
+  current: number;
+  pageSize: number;
+  total: number;
+  onChange: (page: number, pageSize: number) => void;
+}
 
 export interface ShowEntitiesProps<T> {
   data: T[];
   loading: boolean;
+  // the page of data in the server (usePagination)
+  pagination?: ShowEntitiesPagination;
   actions?: (value: T) => ReactNode[];
   content: (value: T) => ReactNode;
   convert: (value: T) => {
@@ -27,6 +37,7 @@ function ShowEntities<T>({
   content,
   convert,
   loading,
+  pagination,
 }: ShowEntitiesProps<T>) {
   const isMobile = useIsMobile();
 
@@ -93,6 +104,16 @@ function ShowEntities<T>({
           );
         }}
       />
+      {pagination && pagination.total > 0 && (
+        <div className="center-content mt-5">
+          <Pagination
+            {...pagination}
+            pageSizeOptions={PAGE_SIZE_OPTIONS}
+            showSizeChanger={!isMobile}
+            simple={isMobile}
+          />
+        </div>
+      )}
     </div>
   );
 }

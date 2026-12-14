@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ReserveOnline, ReserveTicket } from "../../../types/reserves";
 import { reserveOnline, reserveTicket } from "../../../api/reserves";
 import { Col, Row, Tag, Tooltip, Typography, message } from "antd";
@@ -6,9 +6,16 @@ import TableEntities from "../../../common/TableEntities";
 import { FilterItem } from "../../../common/FilterSearch";
 import { Filter } from "odata-query";
 import { city } from "../../../api/services";
-import { City } from "../../../types/services";
 import { EyeOutlined } from "@ant-design/icons";
 import ShowUsersInReserve from "../../reserve/ShowUsersReserve";
+import { odataOptions } from "../../../common/RemoteSelect";
+import { PageQuery } from "../../../types/api";
+
+// catalog searched in the server while typing
+const cityOptions = odataOptions(city().get, {
+  select: ["id", "name", "country"],
+  label: (x) => `${x.name}, ${x.country}`,
+});
 
 const ReservesAgency = () => {
   const [loadingTicket, setLoadingTicket] = useState<boolean>(false);
@@ -17,28 +24,14 @@ const ReservesAgency = () => {
   const [ticket, setTicket] = useState<number[]>([]);
   const [online, setOnline] = useState<number[]>([]);
 
-  const [cities, setCities] = useState<City[]>([]);
+  // the number of reserves of every page
+  const [ticketTotal, setTicketTotal] = useState<number>(0);
+  const [onlineTotal, setOnlineTotal] = useState<number>(0);
 
   const { get: getTicket } = reserveTicket();
   const { get: getOnline } = reserveOnline();
-  const { get: getCities } = city();
 
   const [selected, setSelected] = useState<ReserveTicket | ReserveOnline>();
-
-  const loadCities = async () => {
-    setLoadingTicket(true);
-    const result = await getCities({ select: ["id", "name", "country"] });
-
-    if (result.ok) setCities(result.value!);
-    else message.error(result.message);
-
-    setLoadingTicket(false);
-  };
-
-  useEffect(() => {
-    loadCities();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const filterTypeReservation: FilterItem = {
     options: [
@@ -52,13 +45,8 @@ const ReservesAgency = () => {
 
   const cityFilter: FilterItem = {
     name: "City",
-    options: cities.map((p, idx) => ({
-      key: idx,
-      label: `${p.name}, ${p.country}`,
-      value: p.id,
-    })),
+    fetchOptions: cityOptions,
     key: "city",
-    search: true,
     styles: { width: "150px" },
   };
 
@@ -106,7 +94,8 @@ const ReservesAgency = () => {
   const loadTicket = async (
     filter: Record<string, string>,
     search: string,
-    setDataValue: (data: ReserveTicket[]) => void
+    page: PageQuery,
+    setDataValue: (data: ReserveTicket[], total?: number) => void
   ) => {
     setLoadingTicket(true);
 
@@ -114,6 +103,7 @@ const ReservesAgency = () => {
     const finalFilter = { and: [filterSearch, buildFilter(filter)] };
 
     const response = await getTicket({
+      ...page,
       select: ["id", "cant"],
       expand: {
         user: { select: ["name", "email"] },
@@ -136,8 +126,9 @@ const ReservesAgency = () => {
     });
 
     if (response.ok) {
-      setDataValue(response.value!);
+      setDataValue(response.value!, response.total);
       setTicket(response.value!.map((x) => x.payment.price));
+      setTicketTotal(response.total ?? response.value!.length);
     } else message.error(response.message);
 
     setLoadingTicket(false);
@@ -146,7 +137,8 @@ const ReservesAgency = () => {
   const loadOnline = async (
     filter: Record<string, string>,
     search: string,
-    setDataValue: (data: ReserveOnline[]) => void
+    page: PageQuery,
+    setDataValue: (data: ReserveOnline[], total?: number) => void
   ) => {
     setLoadingOnline(true);
 
@@ -154,6 +146,7 @@ const ReservesAgency = () => {
     const finalFilter = { and: [filterSearch, buildFilter(filter)] };
 
     const response = await getOnline({
+      ...page,
       select: ["id", "cant"],
       expand: {
         user: { select: ["name", "email"] },
@@ -171,8 +164,9 @@ const ReservesAgency = () => {
     });
 
     if (response.ok) {
-      setDataValue(response.value!);
+      setDataValue(response.value!, response.total);
       setOnline(response.value!.map((x) => x.payment.price));
+      setOnlineTotal(response.total ?? response.value!.length);
     } else message.error(response.message);
 
     setLoadingOnline(false);
@@ -183,10 +177,10 @@ const ReservesAgency = () => {
       <Col>
         <Typography.Title
           level={5}
-        >{`Cant: ${ticket.length}`}</Typography.Title>
+        >{`Cant: ${ticketTotal}`}</Typography.Title>
       </Col>
       <Col>
-        <Typography.Title level={5}>{`Total: $ ${ticket
+        <Typography.Title level={5}>{`Page total: $ ${ticket
           .reduce((acc, current) => acc + current, 0)
           .toFixed(2)}`}</Typography.Title>
       </Col>
@@ -198,10 +192,10 @@ const ReservesAgency = () => {
       <Col>
         <Typography.Title
           level={5}
-        >{`Cant: ${online.length}`}</Typography.Title>
+        >{`Cant: ${onlineTotal}`}</Typography.Title>
       </Col>
       <Col>
-        <Typography.Title level={5}>{`Total: $ ${online
+        <Typography.Title level={5}>{`Page total: $ ${online
           .reduce((acc, current) => acc + current, 0)
           .toFixed(2)}`}</Typography.Title>
       </Col>

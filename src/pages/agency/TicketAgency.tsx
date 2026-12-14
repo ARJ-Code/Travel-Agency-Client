@@ -19,6 +19,7 @@ import dayjs from "dayjs";
 import ReserveForm from "../reserve/ReserveForm";
 import { reserveTicket } from "../../api/reserves";
 import { ReserveTicketForm } from "../../types/reserves";
+import { PageQuery } from "../../types/api";
 
 const TicketAgency = () => {
   const { get } = packageOffer();
@@ -53,7 +54,8 @@ const TicketAgency = () => {
   const load = async (
     _: Record<string, FilterValue | null>,
     search: string,
-    setDataValue: (data: Package[]) => void
+    page: PageQuery,
+    setDataValue: (data: Package[], total?: number) => void
   ) => {
     setLoading(true);
     const searchFilter: Filter = { Name: { contains: search } };
@@ -109,6 +111,7 @@ const TicketAgency = () => {
     };
 
     const response = await get({
+      ...page,
       select: ["id", "description", "name", "discount", "isSingleOffer"],
       expand: {
         flightOffers: {
@@ -166,7 +169,10 @@ const TicketAgency = () => {
     if (response.ok) {
       const data = response.value || [];
 
-      setDataValue(data.filter((x) => getPackageAvailability(x) > 0));
+      setDataValue(
+        data.filter((x) => getPackageAvailability(x) > 0),
+        response.total
+      );
     } else {
       message.error(response.message);
     }

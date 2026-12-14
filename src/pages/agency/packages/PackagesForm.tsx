@@ -1,20 +1,8 @@
-import {
-  Form,
-  Input,
-  InputNumber,
-  message,
-  Modal,
-  Select,
-  Typography,
-} from "antd";
-import { FC, useContext, useEffect, useState } from "react";
+import { Form, Input, InputNumber, message, Modal, Typography } from "antd";
+import { FC, useContext, useEffect, useMemo, useState } from "react";
+import { Filter } from "odata-query";
 import { excursionOffer, flightOffer, hotelOffer } from "../../../api/offers";
-import { buildMessage } from "../../../common/functions";
-import {
-  ExcursionOfferType,
-  FlightOfferType,
-  HotelOfferType,
-} from "../../../types/offers";
+import RemoteSelect, { odataOptions } from "../../../common/RemoteSelect";
 import { PackageFormType } from "../../../types/packages";
 import Title from "antd/es/typography/Title";
 import { UserContext } from "../../../context/UserProvider";
@@ -46,86 +34,39 @@ export const PackageForm: FC<PackageFormProps> = ({
   const [form] = Form.useForm<PackageFormData>();
   const { user } = useContext(UserContext);
 
-  const [excursionOffers, setExcursionOffers] = useState<ExcursionOfferType[]>(
-    []
-  );
-  const [flightOffers, setflightOffers] = useState<FlightOfferType[]>([]);
-  const [hotelOffers, setHotelOffers] = useState<HotelOfferType[]>([]);
-
   const [discount, setDiscount] = useState<number>(0);
 
-  const load = async () => {
-    const toDate = dayjs().toDate().valueOf();
-
-    const responseHotelOffers = await hotelOffer().get({
-      select: ["id", "name"],
-      filter: {
+  // catalogs searched in the server while typing: the future offers of the
+  // agency of the user
+  const agencyId = (user as UserAgencyContext).agencyId;
+  const { hotelOfferOptions, excursionOfferOptions, flightOfferOptions } =
+    useMemo(() => {
+      const toDate = dayjs().toDate().valueOf();
+      const filter: Filter = {
         and: [
-          {
-            agencyId: {
-              eq: { type: "guid", value: (user as UserAgencyContext).agencyId },
-            },
-          },
-          {
-            startDate: { ge: toDate },
-          },
+          { agencyId: { eq: { type: "guid", value: agencyId } } },
+          { startDate: { ge: toDate } },
         ],
-      },
-    });
-    const responseExcursionOffers = await excursionOffer().get({
-      select: ["id", "name"],
-      filter: {
-        and: [
-          {
-            agencyId: {
-              eq: { type: "guid", value: (user as UserAgencyContext).agencyId },
-            },
-          },
-          {
-            startDate: { ge: toDate },
-          },
-        ],
-      },
-    });
+      };
 
-    const responseFlightOffers = await flightOffer().get({
-      select: ["id", "name"],
-      filter: {
-        and: [
-          {
-            agencyId: {
-              eq: { type: "guid", value: (user as UserAgencyContext).agencyId },
-            },
-          },
-          {
-            startDate: { ge: toDate },
-          },
-        ],
-      },
-    });
-
-    if (
-      responseHotelOffers.ok &&
-      responseExcursionOffers.ok &&
-      responseExcursionOffers.ok
-    ) {
-      setHotelOffers(responseHotelOffers.value!);
-      setExcursionOffers(responseExcursionOffers.value!);
-      setflightOffers(responseFlightOffers.value!);
-    } else {
-      message.error(
-        buildMessage([
-          responseExcursionOffers,
-          responseFlightOffers,
-          responseHotelOffers,
-        ])
-      );
-    }
-  };
-  useEffect(() => {
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+      return {
+        hotelOfferOptions: odataOptions(hotelOffer().get, {
+          select: ["id", "name"],
+          label: (x) => x.name,
+          filter,
+        }),
+        excursionOfferOptions: odataOptions(excursionOffer().get, {
+          select: ["id", "name"],
+          label: (x) => x.name,
+          filter,
+        }),
+        flightOfferOptions: odataOptions(flightOffer().get, {
+          select: ["id", "name"],
+          label: (x) => x.name,
+          filter,
+        }),
+      };
+    }, [agencyId]);
 
   useEffect(() => {
     if (open) form.resetFields();
@@ -199,59 +140,28 @@ export const PackageForm: FC<PackageFormProps> = ({
         </Form.Item>
 
         <Form.Item name="hotelOffers" label="Hotel Offers">
-          <Select
+          <RemoteSelect
+            fetchOptions={hotelOfferOptions}
             mode="multiple"
             allowClear
-            showSearch
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={hotelOffers.map((x) => ({
-              value: x.id,
-              label: x.name,
-              key: x.id,
-            }))}
             placeholder="Select the hotel offers"
           />
         </Form.Item>
 
         <Form.Item name="excursionOffers" label="Excursion Offers">
-          <Select
+          <RemoteSelect
+            fetchOptions={excursionOfferOptions}
             mode="multiple"
             allowClear
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={excursionOffers.map((x) => ({
-              value: x.id,
-              label: x.name,
-              key: x.id,
-            }))}
             placeholder="Select the excursion offers"
           />
         </Form.Item>
 
         <Form.Item name="flightOffers" label="Flight Offers">
-          <Select
+          <RemoteSelect
+            fetchOptions={flightOfferOptions}
             mode="multiple"
             allowClear
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={flightOffers.map((x) => ({
-              value: x.id,
-              label: x.name,
-              key: x.id,
-            }))}
             placeholder="Select the flight offers"
           />
         </Form.Item>

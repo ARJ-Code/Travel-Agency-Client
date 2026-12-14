@@ -8,6 +8,7 @@ import { User } from "../types/auth";
 import { useState } from "react";
 import MySpin from "../layout/MySpin";
 import MyLayout from "../layout/MyLayout";
+import SessionExpired from "./SessionExpired";
 
 const TravelAgencyRouter = () => {
   const { login, user } = useContext(UserContext);
@@ -45,6 +46,7 @@ const TravelAgencyRouter = () => {
         <MySpin loading={loading} initial={true} />
       ) : (
         <BrowserRouter>
+          <SessionExpired />
           <Routes>
             <Route path="/auth/*" element={<AuthRouter />}></Route>
             <Route path="*" element={<MyLayout />}></Route>

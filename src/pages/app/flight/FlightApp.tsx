@@ -9,6 +9,7 @@ import { Filter } from "odata-query";
 import ShowFlight, { buildDuration } from "../../show/services/ShowFlight";
 import FlightForm from "./FlightForm";
 import { anyOfferPackage, buildFilter } from "../../../common/service/filter";
+import { PageQuery } from "../../../types/api";
 
 const FlightApp = () => {
   const { get, create, edit, remove } = flight();
@@ -28,7 +29,8 @@ const FlightApp = () => {
   const load = async (
     filter: Record<string, string>,
     search: string,
-    setDataValue: (data: Flight[]) => void
+    page: PageQuery,
+    setDataValue: (data: Flight[], total?: number) => void
   ) => {
     setLoading(true);
 
@@ -36,6 +38,7 @@ const FlightApp = () => {
     const finalFilter = { and: [searchFilter, buildFilter(filter)] };
 
     const response = await get({
+      ...page,
       select: ["id", "duration", "company", "originId", "destinationId"],
       expand: {
         origin: {
@@ -52,8 +55,7 @@ const FlightApp = () => {
     });
 
     if (response.ok) {
-      const data = response.value || [];
-      setDataValue(data);
+      setDataValue(response.value || [], response.total);
     } else {
       message.error(response.message);
     }

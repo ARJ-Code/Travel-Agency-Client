@@ -1,40 +1,35 @@
 import { message, Row, Col, Typography, Tag, Tooltip } from "antd";
 import { Filter } from "odata-query";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { reserveOnline } from "../../api/reserves";
 import { city } from "../../api/services";
 import { FilterItem } from "../../common/FilterSearch";
 import TableEntities from "../../common/TableEntities";
 import { ReserveOnline } from "../../types/reserves";
-import { City } from "../../types/services";
 import { endDate, startDate } from "../../common/packages/functions";
 import dayjs from "dayjs";
 import ShowUsersInReserve from "./ShowUsersReserve";
 import { EyeOutlined } from "@ant-design/icons";
+import { odataOptions } from "../../common/RemoteSelect";
+import { PageQuery } from "../../types/api";
+
+// catalog searched in the server while typing
+const cityOptions = odataOptions(city().get, {
+  select: ["id", "name", "country"],
+  label: (x) => `${x.name}, ${x.country}`,
+});
 
 const ReservesTourist = () => {
   const [loadingOnline, setLoadingOnline] = useState<boolean>(false);
 
   const [online, setOnline] = useState<number[]>([]);
 
-  const [cities, setCities] = useState<City[]>([]);
+  // the number of reserves of every page
+  const [onlineTotal, setOnlineTotal] = useState<number>(0);
 
   const { get: getOnline } = reserveOnline();
-  const { get: getCities } = city();
 
   const [selected, setSelected] = useState<ReserveOnline>();
-
-  const loadCities = async () => {
-    const result = await getCities({ select: ["id", "name", "country"] });
-
-    if (result.ok) setCities(result.value!);
-    else message.error(result.message);
-  };
-
-  useEffect(() => {
-    loadCities();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const filterTypeReservation: FilterItem = {
     options: [
@@ -48,13 +43,8 @@ const ReservesTourist = () => {
 
   const cityFilter: FilterItem = {
     name: "City",
-    options: cities.map((p, idx) => ({
-      key: idx,
-      label: `${p.name}, ${p.country}`,
-      value: p.id,
-    })),
+    fetchOptions: cityOptions,
     key: "city",
-    search: true,
     styles: { width: "150px" },
   };
 
@@ -102,7 +92,8 @@ const ReservesTourist = () => {
   const loadOnline = async (
     filter: Record<string, string>,
     search: string,
-    setDataValue: (data: ReserveOnline[]) => void
+    page: PageQuery,
+    setDataValue: (data: ReserveOnline[], total?: number) => void
   ) => {
     setLoadingOnline(true);
 
@@ -110,6 +101,7 @@ const ReservesTourist = () => {
     const finalFilter = { and: [filterSearch, buildFilter(filter)] };
 
     const response = await getOnline({
+      ...page,
       select: ["id", "cant"],
       expand: {
         payment: {
@@ -127,8 +119,9 @@ const ReservesTourist = () => {
     });
 
     if (response.ok) {
-      setDataValue(response.value!);
+      setDataValue(response.value!, response.total);
       setOnline(response.value!.map((x) => x.payment.price));
+      setOnlineTotal(response.total ?? response.value!.length);
     } else message.error(response.message);
 
     setLoadingOnline(false);
@@ -139,10 +132,10 @@ const ReservesTourist = () => {
       <Col>
         <Typography.Title
           level={5}
-        >{`Cant: ${online.length}`}</Typography.Title>
+        >{`Cant: ${onlineTotal}`}</Typography.Title>
       </Col>
       <Col>
-        <Typography.Title level={5}>{`Total: $ ${online
+        <Typography.Title level={5}>{`Page total: $ ${online
           .reduce((acc, current) => acc + current, 0)
           .toFixed(2)}`}</Typography.Title>
       </Col>

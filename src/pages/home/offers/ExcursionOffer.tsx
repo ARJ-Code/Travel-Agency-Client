@@ -25,10 +25,16 @@ import dayjs from "dayjs";
 import { offerAvailability } from "../../../common/offers/functions";
 import OfferFooterImage from "../../../common/OfferFooterImage";
 import ReserveOnline from "../../../common/ReserveOnline";
+import { usePagination } from "../../../common/pagination";
+import { odataOptions } from "../../../common/RemoteSelect";
+
+const excursionOptions = odataOptions(excursion().get, {
+  select: ["id", "name"],
+  label: (x) => x.name,
+});
 
 const ExcursionOffer = () => {
   const { get } = excursionOffer();
-  const { get: getExcursion } = excursion();
 
   const [searchParams] = useSearchParams();
   const { user } = useContext(UserContext);
@@ -38,7 +44,8 @@ const ExcursionOffer = () => {
   const [selectedExcursion, setSelectedExcursion] = useState<Excursion>();
   const [data, setData] = useState<ExcursionOfferType[]>([]);
 
-  const [excursions, setExcursions] = useState<Excursion[]>([]);
+  // the filters are in the url: changing them goes back to the first page
+  const pagination = usePagination(10, searchParams.toString());
 
   const buildFilter = (): Filter => {
     const f: Filter[] = [];
@@ -102,6 +109,7 @@ const ExcursionOffer = () => {
     const finalFilter = { and: [filter, { startDate: { ge: toDate } }] };
 
     const result = await get({
+      ...pagination.query,
       select: [
         "id",
         "availability",
@@ -144,41 +152,24 @@ const ExcursionOffer = () => {
       filter: finalFilter,
     });
 
-    if (result.ok)
-      setData((result.value || []).filter((x) => offerAvailability(x) > 0));
-    else message.error(result.message);
+    if (result.ok) {
+      // sold out offers cannot be filtered in the server (availability minus
+      // the reserves), so a page may show fewer offers than its size
+      const page = result.value || [];
+      setData(page.filter((x) => offerAvailability(x) > 0));
+      pagination.onLoaded(page.length, result.total ?? page.length);
+    } else message.error(result.message);
 
     setLoading(false);
   };
-
-  const loadExcursion = async () => {
-    setLoading(true);
-
-    const result = await getExcursion({
-      select: ["id", "name"],
-    });
-
-    if (result.ok) setExcursions(result.value || []);
-    else message.error(result.message);
-
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    loadExcursion();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   useEffect(() => {
     load(buildFilter());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+  }, [searchParams, pagination.current, pagination.pageSize]);
 
   const filterExcursion: FilterItem = {
-    options: excursions.map((x) => ({
-      label: x.name,
-      value: x.id,
-    })),
+    fetchOptions: excursionOptions,
     name: "Excursion",
     search: true,
     styles: { width: "200px" },
@@ -200,6 +191,12 @@ const ExcursionOffer = () => {
           <ShowEntities
             loading={loading}
             data={data}
+            pagination={{
+              current: pagination.current,
+              pageSize: pagination.pageSize,
+              total: pagination.total,
+              onChange: pagination.onChange,
+            }}
             content={(value: ExcursionOfferType) => {
               return (
                 <SlideCard

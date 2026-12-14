@@ -23,10 +23,16 @@ import dayjs from "dayjs";
 import { offerAvailability } from "../../../common/offers/functions";
 import ReserveOnline from "../../../common/ReserveOnline";
 import OfferFooterImage from "../../../common/OfferFooterImage";
+import { usePagination } from "../../../common/pagination";
+import { odataOptions } from "../../../common/RemoteSelect";
+
+const hotelOptions = odataOptions(hotel().get, {
+  select: ["id", "name"],
+  label: (x) => x.name,
+});
 
 const HotelOffer = () => {
   const { get } = hotelOffer();
-  const { get: getHotel } = hotel();
 
   const [searchParams] = useSearchParams();
   const { user } = useContext(UserContext);
@@ -36,7 +42,8 @@ const HotelOffer = () => {
   const [selectedHotel, setSelectedHotel] = useState<Hotel>();
   const [data, setData] = useState<HotelOfferType[]>([]);
 
-  const [hotels, setHotels] = useState<Hotel[]>([]);
+  // the filters are in the url: changing them goes back to the first page
+  const pagination = usePagination(10, searchParams.toString());
 
   const buildFilter = (): Filter => {
     const f: Filter[] = [];
@@ -96,6 +103,7 @@ const HotelOffer = () => {
     const finalFilter = { and: [filter, { startDate: { ge: toDate } }] };
 
     const result = await get({
+      ...pagination.query,
       select: [
         "id",
         "availability",
@@ -125,42 +133,23 @@ const HotelOffer = () => {
       filter: finalFilter,
     });
 
-    if (result.ok)
-      setData((result.value || []).filter((x) => offerAvailability(x) > 0));
-    else message.error(result.message);
+    if (result.ok) {
+      // sold out offers cannot be filtered in the server (availability minus
+      // the reserves), so a page may show fewer offers than its size
+      const page = result.value || [];
+      setData(page.filter((x) => offerAvailability(x) > 0));
+      pagination.onLoaded(page.length, result.total ?? page.length);
+    } else message.error(result.message);
 
     setLoading(false);
   };
-  const loadHotel = async () => {
-    setLoading(true);
-
-    const result = await getHotel({
-      select: ["id", "name"],
-      expand: {
-        touristPlace: { select: ["name"] },
-      },
-    });
-
-    if (result.ok) setHotels(result.value || []);
-    else message.error(result.message);
-
-    setLoading(false);
-  };
-  useEffect(() => {
-    loadHotel();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   useEffect(() => {
     load(buildFilter());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+  }, [searchParams, pagination.current, pagination.pageSize]);
 
   const filterHotel: FilterItem = {
-    options: hotels.map((x) => ({
-      label: x.name,
-      value: x.id,
-    })),
+    fetchOptions: hotelOptions,
     name: "Hotel",
     search: true,
     styles: { width: "200px" },
@@ -182,6 +171,12 @@ const HotelOffer = () => {
           <ShowEntities
             loading={loading}
             data={data}
+            pagination={{
+              current: pagination.current,
+              pageSize: pagination.pageSize,
+              total: pagination.total,
+              onChange: pagination.onChange,
+            }}
             content={(value: HotelOfferType) => {
               return (
                 <SlideCard

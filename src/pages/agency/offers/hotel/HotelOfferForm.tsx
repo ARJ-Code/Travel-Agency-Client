@@ -4,20 +4,31 @@ import {
   Form,
   Input,
   Modal,
-  Select,
   Typography,
   message,
   InputNumber,
 } from "antd";
 import { Image } from "../../../../types/api";
-import { Facility, FacilityType, Hotel } from "../../../../types/services";
+import { FacilityType } from "../../../../types/services";
 import { hotel } from "../../../../api/services";
 import UploadImage from "../../../../common/UploadImage";
 import Title from "antd/es/typography/Title";
 import dayjs from "dayjs";
 import { HotelOfferFormType } from "../../../../types/offers";
 import { facility } from "../../../../api/services";
-import { buildMessage } from "../../../../common/functions";
+import RemoteSelect, { odataOptions } from "../../../../common/RemoteSelect";
+
+// catalogs searched in the server while typing
+const hotelOptions = odataOptions(hotel().get, {
+  select: ["id", "name"],
+  label: (x) => x.name,
+});
+
+const hotelFacilityOptions = odataOptions(facility().get, {
+  select: ["id", "name"],
+  label: (x) => x.name,
+  filter: { type: FacilityType[FacilityType.Hotel] },
+});
 
 export interface HotelFormProps {
   onOk: (form: HotelOfferFormType) => void;
@@ -44,8 +55,6 @@ const HotelOfferForm: FC<HotelFormProps> = ({
   values,
   open,
 }) => {
-  const [hotels, setHotels] = useState<Hotel[]>([]);
-  const [hotelFacilities, setHotelFacilities] = useState<Facility[]>([]);
   const [form] = Form.useForm<HotelOfferFormData>();
 
   useEffect(() => {
@@ -59,28 +68,6 @@ const HotelOfferForm: FC<HotelFormProps> = ({
     }
   }, [open, form, values]);
   const [image, setImage] = useState<Image>();
-
-  const load = async () => {
-    const responseHotel = await hotel().get({
-      select: ["id", "name", "category"],
-    });
-
-    const responseFacilities = await facility().get({
-      select: ["id", "name"],
-      filter: { type: FacilityType[FacilityType.Hotel] },
-    });
-
-    if (responseHotel.ok && responseFacilities.ok) {
-      setHotels(responseHotel.value!);
-      setHotelFacilities(responseFacilities.value!);
-    } else {
-      message.error(buildMessage([responseHotel, responseFacilities]));
-    }
-  };
-
-  useEffect(() => {
-    load();
-  }, []);
 
   const disabledDateStart = (current: dayjs.Dayjs) => {
     return current && current < dayjs();
@@ -137,20 +124,9 @@ const HotelOfferForm: FC<HotelFormProps> = ({
           label="Hotel"
           rules={[{ required: true, message: "Select the hotel" }]}
         >
-          <Select
-            showSearch
+          <RemoteSelect
+            fetchOptions={hotelOptions}
             allowClear
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={hotels.map((x) => ({
-              value: x.id,
-              label: x.name,
-              key: x.id,
-            }))}
             placeholder="Select the hotel"
           />
         </Form.Item>
@@ -218,21 +194,10 @@ const HotelOfferForm: FC<HotelFormProps> = ({
         </Form.Item>
 
         <Form.Item name="facilities" label="Facilities">
-          <Select
+          <RemoteSelect
+            fetchOptions={hotelFacilityOptions}
             mode="multiple"
             allowClear
-            showSearch
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={hotelFacilities.map((x) => ({
-              value: x.id,
-              label: x.name,
-              key: x.id,
-            }))}
             placeholder="Select the facilities"
           />
         </Form.Item>

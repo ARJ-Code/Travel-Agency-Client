@@ -9,6 +9,7 @@ import { Filter } from "odata-query";
 import ExcursionForm from "./ExcursionForm";
 import ShowExcursion from "../../show/services/ShowExcursion";
 import { anyOfferPackage, buildFilter } from "../../../common/service/filter";
+import { PageQuery } from "../../../types/api";
 
 const ExcursionApp = () => {
   const { get, create, edit, remove } = excursion();
@@ -27,7 +28,8 @@ const ExcursionApp = () => {
   const load = async (
     filter: Record<string, string>,
     search: string,
-    setDataValue: (data: Excursion[]) => void
+    page: PageQuery,
+    setDataValue: (data: Excursion[], total?: number) => void
   ) => {
     setLoading(true);
 
@@ -37,6 +39,7 @@ const ExcursionApp = () => {
     const finalFilter = { and: [searchFilter, buildFilter(filter)] };
 
     const response = await get({
+      ...page,
       select: ["name", "id"],
       expand: {
         activities: {
@@ -57,8 +60,7 @@ const ExcursionApp = () => {
     });
 
     if (response.ok) {
-      const data = response.value || [];
-      setDataValue(data);
+      setDataValue(response.value || [], response.total);
     } else {
       message.error(response.message);
     }

@@ -12,6 +12,7 @@ import { FilterValue } from "antd/es/table/interface";
 import { Filter } from "odata-query";
 import ShowActivity from "../../show/services/ShowActivity";
 import TouristActivityForm from "./ActivityForm";
+import { PageQuery } from "../../../types/api";
 
 const ActivityApp = () => {
   const { get, create, edit, remove } = touristActivity();
@@ -31,13 +32,15 @@ const ActivityApp = () => {
   const load = async (
     _: Record<string, FilterValue | null>,
     search: string,
-    setDataValue: (data: TouristActivity[]) => void
+    page: PageQuery,
+    setDataValue: (data: TouristActivity[], total?: number) => void
   ) => {
     setLoading(true);
 
     const searchFilter: Filter = { Name: { contains: search } };
 
     const response = await get({
+      ...page,
       select: ["id", "description", "name"],
       expand: { image: { select: ["id", "url", "name"] } },
 
@@ -45,8 +48,7 @@ const ActivityApp = () => {
     });
 
     if (response.ok) {
-      const data = response.value || [];
-      setDataValue(data);
+      setDataValue(response.value || [], response.total);
     } else {
       message.error(response.message);
     }

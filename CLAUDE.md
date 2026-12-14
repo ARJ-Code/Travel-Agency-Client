@@ -75,10 +75,28 @@ src/
 
 ## How the client works
 
-- Every API call returns `ApiResponse<T>` (`{ ok, message, value? }`).
+- The API is Travel Agency 2.0 (`ARJ-Code/Travel-Agency`): 200 with the
+  value, 201 with `{ id }` for creations, 204 without body for PUT and
+  DELETE, and errors as ProblemDetails (`detail`, or `title`). `fetch.ts`
+  (`toApiResponse`) turns that into the `ApiResponse<T>` the pages use
+  (`{ ok, message, value?, total? }`): read `value` only from GET and POST.
   Network errors become `{ ok: false, message: "Connection error" }` instead
-  of throwing, and the response body is camel-cased (`camelcase-keys`,
-  deep), so the types in `src/types` use camelCase.
+  of throwing, and the body is camel-cased (`camelcase-keys`, deep), so the
+  types in `src/types` use camelCase.
+- A 401 on a call with token removes the token and emits `SESSION_EXPIRED`;
+  `routes/SessionExpired.tsx` logs out and goes to the login. 403 means the
+  role cannot do it.
+- OData lists are paginated by the API: 50 elements without `$top`, at most
+  100 with it. Every list asks for its page: `TableEntities` passes a
+  `PageQuery` (`top`, `skip`, `count: true`) to `load`, which spreads it in
+  the `get` and gives back `response.total` (the `X-Total-Count` header);
+  other lists use `usePagination` (`src/common/pagination.ts`) and
+  `ShowEntities`'s `pagination`. Search and filters go in `$filter`, never
+  filtering a page in memory (except sold out offers, which OData cannot
+  express).
+- Selects over catalogs use `RemoteSelect` with `odataOptions(...)`: they
+  search in the server while typing and fetch the labels of the current
+  values by id. Never load a whole catalog into a Select.
 - Reads go through OData: `apiOdata*` builds the query with `odata-query`
   (`select`, `expand`, `filter`) on `odata/<controller>`. Filters use the
   backend's PascalCase property names (`{ Name: { contains: search } }`),

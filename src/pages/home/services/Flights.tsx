@@ -11,21 +11,28 @@ import { Filter } from "odata-query";
 import { useNavigate, useSearchParams } from "react-router";
 import { isGuid } from "../../../common/functions";
 import ShowCity, { ShowMiniCity } from "../../show/services/ShowCity";
+import { usePagination } from "../../../common/pagination";
+import { odataOptions } from "../../../common/RemoteSelect";
 
+const cityOptions = odataOptions(city().get, {
+  select: ["id", "name", "country"],
+  label: (p) => `${p.name}, ${p.country}`,
+});
 
 const Flights = () => {
   const { get } = flight();
-  const { get: getCities } = city();
 
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
   const [data, setData] = useState<Flight[]>([]);
   const [selected, setSelected] = useState<Flight>();
-  const [cities, setCities] = useState<City[]>([]);
   const [selectedCity, setSelectedCity] = useState<City>();
 
   const [loading, setLoading] = useState<boolean>(false);
+
+  // the filters are in the url: changing them goes back to the first page
+  const pagination = usePagination(10, searchParams.toString());
 
   const buildFilter = (): Filter => {
     const f: Filter[] = [];
@@ -53,6 +60,7 @@ const Flights = () => {
   const load = async (filter: Filter) => {
     setLoading(true);
     const result = await get({
+      ...pagination.query,
       select: ["id", "company", "duration"],
       expand: {
         origin: {
@@ -67,50 +75,30 @@ const Flights = () => {
       filter: filter,
     });
 
-    if (result.ok) setData(result.value!);
-    else message.error(result.message);
+    if (result.ok) {
+      const page = result.value || [];
+      setData(page);
+      pagination.onLoaded(page.length, result.total ?? page.length);
+    } else message.error(result.message);
 
     setLoading(false);
   };
-
-  const loadCities = async () => {
-    setLoading(true);
-    const result = await getCities({ select: ["id", "name", "country"] });
-
-    if (result.ok) setCities(result.value!);
-    else message.error(result.message);
-
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    loadCities();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   useEffect(() => {
     load(buildFilter());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+  }, [searchParams, pagination.current, pagination.pageSize]);
 
   const originFilter: FilterItem = {
     name: "Origin",
-    options: cities.map((p, idx) => ({
-      key: idx,
-      label: `${p.name}, ${p.country}`,
-      value: p.id,
-    })),
+    fetchOptions: cityOptions,
     search: true,
     styles: { width: "150px" },
   };
 
   const destinationFilter: FilterItem = {
     name: "Destination",
-    options: cities.map((p, idx) => ({
-      key: idx,
-      label: `${p.name}, ${p.country}`,
-      value: p.id,
-    })),
+    fetchOptions: cityOptions,
     search: true,
     styles: { width: "150px" },
   };
@@ -124,6 +112,12 @@ const Flights = () => {
       <ShowEntities
         loading={loading}
         data={data}
+        pagination={{
+          current: pagination.current,
+          pageSize: pagination.pageSize,
+          total: pagination.total,
+          onChange: pagination.onChange,
+        }}
         content={(value: Flight) => {
           const places = [
             <div onClick={() => setSelectedCity(value.origin)}>

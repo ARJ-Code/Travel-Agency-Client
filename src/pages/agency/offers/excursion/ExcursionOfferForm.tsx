@@ -1,4 +1,4 @@
-import { Excursion, Facility, FacilityType } from "../../../../types/services";
+import { FacilityType } from "../../../../types/services";
 import { FC, useState, useEffect } from "react";
 import {
   Form,
@@ -6,7 +6,6 @@ import {
   InputNumber,
   DatePicker,
   Modal,
-  Select,
   Typography,
   message,
 } from "antd";
@@ -17,7 +16,19 @@ import UploadImage from "../../../../common/UploadImage";
 import dayjs from "dayjs";
 import { ExcursionOfferFormType } from "../../../../types/offers";
 import { facility } from "../../../../api/services";
-import { buildMessage } from "../../../../common/functions";
+import RemoteSelect, { odataOptions } from "../../../../common/RemoteSelect";
+
+// catalogs searched in the server while typing
+const excursionOptions = odataOptions(excursion().get, {
+  select: ["id", "name"],
+  label: (x) => `${x.name}`,
+});
+
+const excursionFacilityOptions = odataOptions(facility().get, {
+  select: ["id", "name"],
+  label: (x) => x.name,
+  filter: { type: FacilityType[FacilityType.Excursion] },
+});
 
 export interface ExcursionOfferFormData {
   name: string;
@@ -44,10 +55,6 @@ const FlightOfferForm: FC<FlightOfferFormProps> = ({
   values,
   open,
 }) => {
-  const [excursions, setExcursions] = useState<Excursion[]>([]);
-  const [excursionFacilities, setExcursionFacilities] = useState<Facility[]>(
-    []
-  );
   const [form] = Form.useForm<ExcursionOfferFormData>();
 
   const [image, setImage] = useState<Image>();
@@ -65,26 +72,6 @@ const FlightOfferForm: FC<FlightOfferFormProps> = ({
 
   const dateFormat = "YYYY-MM-DD HH:mm";
 
-  const load = async () => {
-    const responseExcursion = await excursion().get({
-      select: ["id", "name"],
-    });
-
-    const responseExcursionFacilities = await facility().get({
-      select: ["id", "name"],
-      filter: { type: FacilityType[FacilityType.Excursion] },
-    });
-
-    if (responseExcursion.ok && responseExcursionFacilities.ok) {
-      setExcursions(responseExcursion.value!);
-      setExcursionFacilities(responseExcursionFacilities.value!);
-    } else {
-      message.error(
-        buildMessage([responseExcursion, responseExcursionFacilities])
-      );
-    }
-  };
-
   const disabledDateStart = (current: dayjs.Dayjs) => {
     return current && current < dayjs();
   };
@@ -93,10 +80,6 @@ const FlightOfferForm: FC<FlightOfferFormProps> = ({
     const startDate = form.getFieldValue("startDate");
     return current && current < startDate;
   };
-
-  useEffect(() => {
-    load();
-  }, []);
 
   return (
     <Modal
@@ -142,21 +125,10 @@ const FlightOfferForm: FC<FlightOfferFormProps> = ({
           label="Excursion"
           rules={[{ required: true, message: "Select the excursion" }]}
         >
-          <Select
+          <RemoteSelect
+            fetchOptions={excursionOptions}
             style={{ width: "100%" }}
-            showSearch
             allowClear
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={excursions.map((x) => ({
-              value: x.id,
-              label: `${x.name}`,
-              key: x.id,
-            }))}
             placeholder="Select the excursion"
           />
         </Form.Item>
@@ -234,21 +206,10 @@ const FlightOfferForm: FC<FlightOfferFormProps> = ({
         </Form.Item>
 
         <Form.Item name="facilities" label="Facilities">
-          <Select
+          <RemoteSelect
+            fetchOptions={excursionFacilityOptions}
             mode="multiple"
-            showSearch
             allowClear
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={excursionFacilities.map((x) => ({
-              value: x.id,
-              label: x.name,
-              key: x.id,
-            }))}
             placeholder="Select the facilities"
           />
         </Form.Item>

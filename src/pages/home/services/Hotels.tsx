@@ -12,6 +12,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { Filter } from "odata-query";
 import SlideCard from "../../../common/SlideCard";
 import { HotelCategoryComp } from "../../../common/service/HotelCategory";
+import { usePagination } from "../../../common/pagination";
 
 const Hotels = () => {
   const { get } = hotel();
@@ -24,6 +25,9 @@ const Hotels = () => {
   const [selectedPlace, setSelectedPlace] = useState<TouristPlace>();
 
   const [loading, setLoading] = useState<boolean>(false);
+
+  // the filters are in the url: changing them goes back to the first page
+  const pagination = usePagination(10, searchParams.toString());
 
   const buildFilter = (): Filter => {
     const f: Filter[] = [];
@@ -45,6 +49,7 @@ const Hotels = () => {
   const load = async (filter: Filter) => {
     setLoading(true);
     const result = await get({
+      ...pagination.query,
       select: ["id", "name", "category"],
       expand: {
         image: {
@@ -64,7 +69,9 @@ const Hotels = () => {
     });
 
     if (result.ok) {
-      setData(result.value!);
+      const page = result.value || [];
+      setData(page);
+      pagination.onLoaded(page.length, result.total ?? page.length);
     } else message.error(buildMessage([result]));
 
     setLoading(false);
@@ -73,7 +80,7 @@ const Hotels = () => {
   useEffect(() => {
     load(buildFilter());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+  }, [searchParams, pagination.current, pagination.pageSize]);
 
   const filterItem: FilterItem = {
     options: [
@@ -119,6 +126,12 @@ const Hotels = () => {
           <ShowEntities
             loading={loading}
             data={data}
+            pagination={{
+              current: pagination.current,
+              pageSize: pagination.pageSize,
+              total: pagination.total,
+              onChange: pagination.onChange,
+            }}
             content={(value: Hotel) => {
               const place = (
                 <div onClick={() => setSelectedPlace(value.touristPlace)}>

@@ -10,6 +10,7 @@ import HotelForm from "./HotelForm";
 import ShowHotel from "../../show/services/ShowHotel";
 import { HotelCategoryComp } from "../../../common/service/HotelCategory";
 import { anyOfferPackage, buildFilter } from "../../../common/service/filter";
+import { PageQuery } from "../../../types/api";
 
 const HotelApp = () => {
   const { get, create, edit, remove } = hotel();
@@ -29,7 +30,8 @@ const HotelApp = () => {
   const load = async (
     filter: Record<string, string>,
     search: string,
-    setDataValue: (data: Hotel[]) => void
+    page: PageQuery,
+    setDataValue: (data: Hotel[], total?: number) => void
   ) => {
     setLoading(true);
 
@@ -37,6 +39,7 @@ const HotelApp = () => {
     const finalFilter = { and: [searchFilter, buildFilter(filter)] };
 
     const response = await get({
+      ...page,
       select: ["id", "category", "name", "touristPlaceId"],
       expand: {
         touristPlace: {
@@ -52,8 +55,7 @@ const HotelApp = () => {
     });
 
     if (response.ok) {
-      const data = response.value || [];
-      setDataValue(data);
+      setDataValue(response.value || [], response.total);
     } else {
       message.error(response.message);
     }

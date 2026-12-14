@@ -15,6 +15,7 @@ import { UserAgencyContext } from "../../../../types/auth";
 import { UserContext } from "../../../../context/UserProvider";
 import { HotelOfferType, HotelOfferFormType } from "../../../../types/offers";
 import { HotelCategoryComp } from "../../../../common/service/HotelCategory";
+import { PageQuery } from "../../../../types/api";
 
 const HotelOfferAgency = () => {
   const { get, create, edit, remove } = hotelOffer();
@@ -35,8 +36,8 @@ const HotelOfferAgency = () => {
   const load = async (
     _: Record<string, FilterValue | null>,
     search: string,
-
-    setDataValue: (data: HotelOfferType[]) => void
+    page: PageQuery,
+    setDataValue: (data: HotelOfferType[], total?: number) => void
   ) => {
     setLoading(true);
 
@@ -52,6 +53,7 @@ const HotelOfferAgency = () => {
       ],
     };
     const response = await get({
+      ...page,
       select: [
         "id",
         "name",
@@ -74,8 +76,7 @@ const HotelOfferAgency = () => {
     });
 
     if (response.ok) {
-      const data = response.value || [];
-      setDataValue(data);
+      setDataValue(response.value || [], response.total);
     } else {
       message.error(response.message);
     }

@@ -14,6 +14,7 @@ import dayjs from "dayjs";
 import { flightOffer } from "../../../../api/offers";
 import { UserContext } from "../../../../context/UserProvider";
 import { UserAgencyContext } from "../../../../types/auth";
+import { PageQuery } from "../../../../types/api";
 
 const FlightOfferAgency = () => {
   const { get, create, edit, remove } = flightOffer();
@@ -35,7 +36,8 @@ const FlightOfferAgency = () => {
   const load = async (
     _: Record<string, FilterValue | null>,
     search: string,
-    setDataValue: (data: FlightOfferType[]) => void
+    page: PageQuery,
+    setDataValue: (data: FlightOfferType[], total?: number) => void
   ) => {
     setLoading(true);
 
@@ -52,6 +54,7 @@ const FlightOfferAgency = () => {
     };
 
     const response = await get({
+      ...page,
       select: [
         "id",
         "name",
@@ -84,8 +87,7 @@ const FlightOfferAgency = () => {
     });
 
     if (response.ok) {
-      const data = response.value || [];
-      setDataValue(data);
+      setDataValue(response.value || [], response.total);
     } else {
       message.error(response.message);
     }

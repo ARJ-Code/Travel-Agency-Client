@@ -1,10 +1,17 @@
 import { FC, useEffect, useState } from "react";
-import { City, TouristPlaceFormType } from "../../../types/services";
-import { Form, Input, Modal, Select, Typography, message } from "antd";
+import { TouristPlaceFormType } from "../../../types/services";
+import { Form, Input, Modal, Typography, message } from "antd";
 import Title from "antd/es/typography/Title";
 import UploadImage from "../../../common/UploadImage";
-import { ApiResponse, Image } from "../../../types/api";
+import { Image } from "../../../types/api";
 import { city } from "../../../api/services";
+import RemoteSelect, { odataOptions } from "../../../common/RemoteSelect";
+
+// catalog searched in the server while typing
+const cityOptions = odataOptions(city().get, {
+  select: ["id", "name", "country"],
+  label: (x) => `${x.name}, ${x.country}`,
+});
 
 export interface PlaceFormData {
   name: string;
@@ -22,7 +29,6 @@ export interface PlaceFormProps {
 
 const PlaceForm: FC<PlaceFormProps> = ({ onOk, onCancel, values, open }) => {
   const [form] = Form.useForm<PlaceFormData>();
-  const [cities, setCities] = useState<City[]>([]);
 
   useEffect(() => {
     if (open) form.resetFields();
@@ -33,31 +39,6 @@ const PlaceForm: FC<PlaceFormProps> = ({ onOk, onCancel, values, open }) => {
   }, [open, form, values]);
 
   const [image, setImage] = useState<Image>();
-
-  const load = async () => {
-    const responsePlace = await city().get({ select: ["id", "name",'country'] });
-
-    if (responsePlace.ok) {
-      setCities(responsePlace.value!);
-    } else {
-      let msg = "";
-
-      const aux = (response: ApiResponse<any>) => {
-        if (!responsePlace.ok) {
-          if (msg.length === 0) msg = response.message;
-          else msg = `${message}, ${response.message}`;
-        }
-      };
-
-      aux(responsePlace);
-
-      message.error(msg);
-    }
-  };
-
-  useEffect(() => {
-    load();
-  }, []);
 
   return (
     <Modal
@@ -115,20 +96,9 @@ const PlaceForm: FC<PlaceFormProps> = ({ onOk, onCancel, values, open }) => {
           label="City"
           rules={[{ required: true, message: "Select the city" }]}
         >
-          <Select
+          <RemoteSelect
+            fetchOptions={cityOptions}
             allowClear
-            showSearch
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={cities.map((x) => ({
-              value: x.id,
-              label: `${x.name}, ${x.country}`,
-              key: x.id,
-            }))}
             placeholder="Select the city"
           />
         </Form.Item>

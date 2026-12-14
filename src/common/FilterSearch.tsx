@@ -8,9 +8,12 @@ import DesktopFilterSearch from "./DesktopFilterSearch";
 import FloatingButton from "./FloatingButton";
 import { FilterOutlined } from "@ant-design/icons";
 import MobileFilterSearch from "./MobileFilterSearch";
+import { FetchOptions } from "./RemoteSelect";
 
 export interface FilterItem {
-  options: DefaultOptionType[];
+  // a catalog with more than a page searches in the server instead
+  options?: DefaultOptionType[];
+  fetchOptions?: FetchOptions;
   name: string;
   key?: string;
   styles?: CSSProperties;

@@ -13,6 +13,10 @@
 }
 
 @media print {
+  .no-print {
+    display: none !important;
+  }
+
   .print-title {
     display: flex;
     justify-content: space-between;

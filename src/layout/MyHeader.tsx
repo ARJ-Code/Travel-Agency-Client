@@ -43,7 +43,7 @@ const MyHeader: FC<MyHeaderProps> = ({ isMobile, openMenu }) => {
       <Space size={isMobile ? 4 : 12}>
         {user && !isMobile && (
           <Typography.Text type="secondary">
-            <UserOutlined /> {user.username}
+            <UserOutlined /> {user.name}
           </Typography.Text>
         )}
         {user ? (

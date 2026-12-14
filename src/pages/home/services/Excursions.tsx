@@ -19,6 +19,7 @@ import SlideCard from "../../../common/SlideCard";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
 import { useNavigate, useSearchParams } from "react-router";
 import { Filter } from "odata-query";
+import { usePagination } from "../../../common/pagination";
 
 const Excursions = () => {
   const { get } = excursion();
@@ -33,6 +34,9 @@ const Excursions = () => {
   const [selectedHotel, setSelectedHotel] = useState<Hotel>();
 
   const [loading, setLoading] = useState<boolean>(false);
+
+  // the filters are in the url: changing them goes back to the first page
+  const pagination = usePagination(10, searchParams.toString());
 
   const buildFilter = (): Filter => {
     const f: Filter[] = [];
@@ -51,6 +55,7 @@ const Excursions = () => {
     setLoading(true);
 
     const result = await get({
+      ...pagination.query,
       select: ["id", "name"],
       expand: {
         places: {
@@ -86,8 +91,11 @@ const Excursions = () => {
       filter,
     });
 
-    if (result.ok) setData(result.value!);
-    else message.error(result.message);
+    if (result.ok) {
+      const page = result.value || [];
+      setData(page);
+      pagination.onLoaded(page.length, result.total ?? page.length);
+    } else message.error(result.message);
 
     setLoading(false);
   };
@@ -95,7 +103,7 @@ const Excursions = () => {
   useEffect(() => {
     load(buildFilter());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+  }, [searchParams, pagination.current, pagination.pageSize]);
 
   const filterItem: FilterItem = {
     options: [
@@ -118,6 +126,12 @@ const Excursions = () => {
           <ShowEntities
             loading={loading}
             data={data}
+            pagination={{
+              current: pagination.current,
+              pageSize: pagination.pageSize,
+              total: pagination.total,
+              onChange: pagination.onChange,
+            }}
             content={(value: Excursion) => {
               let node: ReactNode[] = [];
 

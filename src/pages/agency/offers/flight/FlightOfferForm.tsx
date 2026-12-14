@@ -1,4 +1,4 @@
-import { Facility, FacilityType, Flight } from "../../../../types/services";
+import { FacilityType, Flight } from "../../../../types/services";
 import { FlightOfferFormType } from "../../../../types/offers";
 import { FC, useState, useEffect } from "react";
 import {
@@ -7,7 +7,6 @@ import {
   InputNumber,
   DatePicker,
   Modal,
-  Select,
   Typography,
   message,
 } from "antd";
@@ -17,7 +16,7 @@ import Title from "antd/es/typography/Title";
 import UploadImage from "../../../../common/UploadImage";
 import dayjs from "dayjs";
 import { facility } from "../../../../api/services";
-import { buildMessage } from "../../../../common/functions";
+import RemoteSelect, { odataOptions } from "../../../../common/RemoteSelect";
 
 export interface FlightOfferFormData {
   name: string;
@@ -41,14 +40,29 @@ export interface FlightOfferFormProps {
 export const flightLabel = (x: Flight) =>
   `Company ${x.company}, From ${x.origin.name} to ${x.destination.name}`;
 
+// catalogs searched in the server while typing
+const flightOptions = odataOptions(flight().get, {
+  select: ["id", "company"],
+  expand: {
+    origin: { select: ["name"] },
+    destination: { select: ["name"] },
+  },
+  label: flightLabel,
+  searchField: "company",
+});
+
+const flightFacilityOptions = odataOptions(facility().get, {
+  select: ["id", "name"],
+  label: (x) => x.name,
+  filter: { type: FacilityType[FacilityType.Flight] },
+});
+
 const FlightOfferForm: FC<FlightOfferFormProps> = ({
   onOk,
   onCancel,
   values,
   open,
 }) => {
-  const [flights, setFlights] = useState<Flight[]>([]);
-  const [flightFacilities, setFlightFacilities] = useState<Facility[]>([]);
   const [form] = Form.useForm<FlightOfferFormData>();
 
   const [image, setImage] = useState<Image>();
@@ -66,28 +80,6 @@ const FlightOfferForm: FC<FlightOfferFormProps> = ({
 
   const dateFormat = "YYYY-MM-DD HH:mm";
 
-  const load = async () => {
-    const responseFlight = await flight().get({
-      select: ["id", "company"],
-      expand: {
-        origin: { select: ["name"] },
-        destination: { select: ["name"] },
-      },
-    });
-
-    const responseFacilities = await facility().get({
-      select: ["id", "name"],
-      filter: { type: FacilityType[FacilityType.Flight] },
-    });
-
-    if (responseFlight.ok && responseFacilities.ok) {
-      setFlights(responseFlight.value!);
-      setFlightFacilities(responseFacilities.value!);
-    } else {
-      message.error(buildMessage([responseFlight, responseFacilities]));
-    }
-  };
-
   const disabledDateStart = (current: dayjs.Dayjs) => {
     return current && current < dayjs();
   };
@@ -96,10 +88,6 @@ const FlightOfferForm: FC<FlightOfferFormProps> = ({
     const startDate = form.getFieldValue("startDate");
     return current && current < startDate;
   };
-
-  useEffect(() => {
-    load();
-  }, []);
 
   return (
     <Modal
@@ -145,21 +133,10 @@ const FlightOfferForm: FC<FlightOfferFormProps> = ({
           label="Flight"
           rules={[{ required: true, message: "Select the flight" }]}
         >
-          <Select
+          <RemoteSelect
+            fetchOptions={flightOptions}
             style={{ width: "100%" }}
-            showSearch
             allowClear
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={flights.map((x) => ({
-              value: x.id,
-              label: `Company ${x.company}, From ${x.origin.name} to ${x.destination.name}`,
-              key: x.id,
-            }))}
             placeholder="Select the flight"
           />
         </Form.Item>
@@ -237,21 +214,10 @@ const FlightOfferForm: FC<FlightOfferFormProps> = ({
         </Form.Item>
 
         <Form.Item name="facilities" label="Facilities">
-          <Select
+          <RemoteSelect
+            fetchOptions={flightFacilityOptions}
             mode="multiple"
             allowClear
-            showSearch
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={flightFacilities.map((x) => ({
-              value: x.id,
-              label: x.name,
-              key: x.id,
-            }))}
             placeholder="Select the facilities"
           />
         </Form.Item>

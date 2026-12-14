@@ -28,14 +28,10 @@ export const reactionLogic = async (
     }
   
     if (!reactionV) {
-      const result = await create({
-        offerId: offer.id,
-        reactionState,
-        touristId,
-      });
+      const result = await create({ offerId: offer.id, reactionState });
       if (result.ok) {
         offer.reactions.push({
-          id: (result.value as any).id,
+          id: (result.value as { id: string }).id,
           reactionState,
           touristId,
           offerId: offer.id,
@@ -45,10 +41,7 @@ export const reactionLogic = async (
     }
   
     if (reactionV && reactionV.reactionState !== reactionState) {
-      const result = await edit(
-        { reactionState, touristId, offerId: offer.id },
-        reactionV.id
-      );
+      const result = await edit({ reactionState, offerId: offer.id }, reactionV.id);
       if (result.ok) {
         offer.reactions = offer.reactions?.map((x) =>
           x.id === reactionV.id ? { ...x, reactionState } : x

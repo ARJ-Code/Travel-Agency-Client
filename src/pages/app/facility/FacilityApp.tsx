@@ -12,6 +12,7 @@ import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import { FilterValue } from "antd/es/table/interface";
 import { Filter } from "odata-query";
 import FacilityForm from "./FacilityForm";
+import { PageQuery } from "../../../types/api";
 
 const FacilityTag = (type: FacilityType) => {
   switch (type) {
@@ -41,20 +42,21 @@ const FacilityApp = () => {
   const load = async (
     _: Record<string, FilterValue | null>,
     search: string,
-    setDataValue: (data: Facility[]) => void
+    page: PageQuery,
+    setDataValue: (data: Facility[], total?: number) => void
   ) => {
     setLoading(true);
 
     const searchFilter: Filter = { Name: { contains: search } };
 
     const response = await get({
+      ...page,
       select: ["id", "name", "type"],
       filter: searchFilter,
     });
 
     if (response.ok) {
-      const data = response.value || [];
-      setDataValue(data);
+      setDataValue(response.value || [], response.total);
     } else {
       message.error(response.message);
     }

@@ -1,23 +1,28 @@
 import { FC, useEffect, useState } from "react";
-import { FlightFormType, City } from "../../../types/services";
+import { FlightFormType } from "../../../types/services";
 import {
   Form,
   Input,
   Modal,
   Typography,
   message,
-  Select,
   Row,
   Col,
   InputNumber,
 } from "antd";
 import Title from "antd/es/typography/Title";
 import { city } from "../../../api/services";
-import { ApiResponse } from "../../../types/api";
 import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
+import RemoteSelect, { odataOptions } from "../../../common/RemoteSelect";
 
 dayjs.extend(duration);
+
+// catalog searched in the server while typing
+const cityOptions = odataOptions(city().get, {
+  select: ["id", "name", "country"],
+  label: (x) => `${x.name}, ${x.country}`,
+});
 
 export interface FlightFormData {
   company: string;
@@ -34,8 +39,6 @@ export interface FlightFormProps {
 }
 
 const FlightForm: FC<FlightFormProps> = ({ onOk, onCancel, values, open }) => {
-  const [cities, setCities] = useState<City[]>([]);
-
   const [form] = Form.useForm<FlightFormData>();
 
   const [hours, setHours] = useState<number>(0);
@@ -53,33 +56,6 @@ const FlightForm: FC<FlightFormProps> = ({ onOk, onCancel, values, open }) => {
       setMinutes(0);
     }
   }, [open, form, values]);
-
-  const load = async () => {
-    const responsePlace = await city().get({
-      select: ["id", "name", "country"],
-    });
-
-    if (responsePlace.ok) {
-      setCities(responsePlace.value!);
-    } else {
-      let msg = "";
-
-      const aux = (response: ApiResponse<any>) => {
-        if (!responsePlace.ok) {
-          if (msg.length === 0) msg = response.message;
-          else msg = `${message}, ${response.message}`;
-        }
-      };
-
-      aux(responsePlace);
-
-      message.error(msg);
-    }
-  };
-
-  useEffect(() => {
-    load();
-  }, []);
 
   return (
     <Modal
@@ -155,20 +131,9 @@ const FlightForm: FC<FlightFormProps> = ({ onOk, onCancel, values, open }) => {
           label="Origin"
           rules={[{ required: true, message: "Select the origin" }]}
         >
-          <Select
+          <RemoteSelect
+            fetchOptions={cityOptions}
             allowClear
-            showSearch
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={cities.map((x) => ({
-              value: x.id,
-              label: `${x.name}, ${x.country}`,
-              key: x.id,
-            }))}
             placeholder="Select the origin"
           />
         </Form.Item>
@@ -178,20 +143,9 @@ const FlightForm: FC<FlightFormProps> = ({ onOk, onCancel, values, open }) => {
           label="Destination"
           rules={[{ required: true, message: "Select the destination" }]}
         >
-          <Select
+          <RemoteSelect
+            fetchOptions={cityOptions}
             allowClear
-            showSearch
-            filterOption={(input, option) =>
-              (option?.label
-                ?.toString()
-                ?.toLowerCase()
-                ?.indexOf(input.toLowerCase()) ?? -1) >= 0
-            }
-            options={cities.map((x) => ({
-              value: x.id,
-              label: `${x.name}, ${x.country}`,
-              key: x.id,
-            }))}
             placeholder="Select the destination"
           />
         </Form.Item>
