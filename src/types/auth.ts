@@ -85,11 +85,11 @@ export interface UserSystem {
   role: string;
 }
 
+// RegisterUserAppRequest: the users of the system are all employees
 export interface UserSystemFormType {
   name: string;
   email: string;
   password: string;
-  role: string;
 }
 
 export interface Tourist {

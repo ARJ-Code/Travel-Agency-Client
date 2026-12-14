@@ -8,7 +8,6 @@ export interface UserSystemFormData {
   name: string;
   email: string;
   password: string;
-  role: string;
 }
 
 // only creates: the users of the system are not edited
@@ -36,7 +35,6 @@ const UserForm: FC<UserSystemFormProps> = ({ onOk, onCancel, open }) => {
           name: values.name,
           email: values.email,
           password: values.password,
-          role: values.role,
         })
       }
     >
