@@ -1,236 +1,47 @@
-import { message, Row, Col, Typography, Tag, Tooltip } from "antd";
-import { Filter } from "../../types/odata";
-import { useState } from "react";
+import { Typography } from "antd";
+import dayjs from "dayjs";
 import { reserveOnline } from "../../api/reserves";
-import { city } from "../../api/services";
-import { FilterItem } from "../../common/FilterSearch";
-import TableEntities from "../../common/TableEntities";
 import { ReserveOnline } from "../../types/reserves";
 import { endDate, startDate } from "../../common/packages/functions";
-import dayjs from "dayjs";
-import ShowUsersInReserve from "./ShowUsersReserve";
-import { EyeOutlined } from "@ant-design/icons";
-import { odataOptions } from "../../common/odataOptions";
-import { PageQuery } from "../../types/api";
+import ReservesTable from "./ReservesTable";
 
-// catalog searched in the server while typing
-const cityOptions = odataOptions(city().get, {
-  select: ["id", "name", "country"],
-  label: (x) => `${x.name}, ${x.country}`,
-});
+const when = (date: number) => dayjs(date).format("DD MMM YYYY, HH:mm");
 
-const ReservesTourist = () => {
-  const [loadingOnline, setLoadingOnline] = useState<boolean>(false);
-
-  const [online, setOnline] = useState<number[]>([]);
-
-  // the number of reserves of every page
-  const [onlineTotal, setOnlineTotal] = useState<number>(0);
-
-  const { get: getOnline } = reserveOnline();
-
-  const [selected, setSelected] = useState<ReserveOnline>();
-
-  const filterTypeReservation: FilterItem = {
-    options: [
-      { key: "0", value: "0", label: "Single Reservation" },
-      { key: "1", value: "1", label: "Set Reservation" },
-    ],
-    name: "Reservation type",
-    key: "typeReservation",
-    styles: { width: "160px" },
-  };
-
-  const cityFilter: FilterItem = {
-    name: "City",
-    fetchOptions: cityOptions,
-    key: "city",
-    styles: { width: "150px" },
-  };
-
-  const buildFilter = (filter: Record<string, string>): Filter => {
-    const f: Filter[] = [];
-
-    if (filter?.typeReservation === "0") f.push({ quantity: { eq: 1 } });
-    if (filter?.typeReservation === "1") f.push({ quantity: { ne: 1 } });
-
-    if (filter?.city) {
-      const x = { cityId: { eq: { type: "guid", value: filter.city } } };
-
-      f.push({
-        package: {
-          or: [
-            {
-              hotelOffers: {
-                any: { hotel: { touristPlace: x } },
-              },
-            },
-            {
-              flightOffers: {
-                any: {
-                  flight: {
-                    destinationId: { eq: { type: "guid", value: filter.city } },
-                  },
-                },
-              },
-            },
-            {
-              excursionOffers: {
-                any: {
-                  excursion: { places: { any: x } },
-                },
-              },
-            },
-          ],
-        },
-      });
-    }
-
-    return { and: f };
-  };
-
-  const loadOnline = async (
-    filter: Record<string, string>,
-    search: string,
-    page: PageQuery,
-    setDataValue: (data: ReserveOnline[], total?: number) => void
-  ) => {
-    setLoadingOnline(true);
-
-    const filterSearch = { package: { name: { contains: search } } };
-    const finalFilter = { and: [filterSearch, buildFilter(filter)] };
-
-    const response = await getOnline({
-      ...page,
-      select: ["id", "quantity"],
-      expand: {
-        payment: {
-          select: ["price"],
-        },
-        userIdentities: {
-          select: ["id", "identityDocument", "name", "nationality"],
-        },
-        package: {
-          select: ["name", "isSingleOffer"],
-          expand: ["excursionOffers", "flightOffers", "hotelOffers"],
-        },
-      },
-      filter: finalFilter,
-    });
-
-    if (response.ok) {
-      setDataValue(response.value!, response.total);
-      setOnline(response.value!.map((x) => x.payment.price));
-      setOnlineTotal(response.total ?? response.value!.length);
-    } else message.error(response.message);
-
-    setLoadingOnline(false);
-  };
-
-  const footerOnline = () => (
-    <Row gutter={10}>
-      <Col>
-        <Typography.Title
-          level={5}
-        >{`Cant: ${onlineTotal}`}</Typography.Title>
-      </Col>
-      <Col>
-        <Typography.Title level={5}>{`Page total: $ ${online
-          .reduce((acc, current) => acc + current, 0)
-          .toFixed(2)}`}</Typography.Title>
-      </Col>
-    </Row>
-  );
-
-  return (
-    <>
-      <div className="m-5">
-        <Row className="app-header">
-          <Col>
-            <Typography>
-              <Typography.Title>Reserves</Typography.Title>
-            </Typography>
-          </Col>
-        </Row>
-
-        <Row className="content-center m-10">
-          <Col span={24}>
-            <TableEntities
-              footer={footerOnline}
-              filters={[filterTypeReservation, cityFilter]}
-              loading={loadingOnline}
-              title="Reserves Online"
-              load={loadOnline}
-              columns={[
-                {
-                  title: "Package",
-                  key: "package",
-                  render: (v: ReserveOnline) => <>{v.package.name}</>,
-                },
-                {
-                  title: "Price",
-                  key: "price",
-                  render: (v: ReserveOnline) => (
-                    <>{`$ ${v.payment.price.toFixed(2)}`}</>
-                  ),
-                },
-                {
-                  title: "Type",
-                  key: "type",
-                  render: (v: ReserveOnline) => (
-                    <>
-                      {v.package.isSingleOffer ? (
-                        <Tag color="blue">Offer</Tag>
-                      ) : (
-                        <Tag color="green">Package</Tag>
-                      )}
-                    </>
-                  ),
-                },
-                {
-                  title: "Start Date",
-                  key: "startDate",
-                  render: (v: ReserveOnline) => (
-                    <>
-                      {dayjs(startDate(v.package)).format("YYYY-MM-DD HH:mm")}
-                    </>
-                  ),
-                },
-                {
-                  title: "End Date",
-                  key: "endDate",
-                  render: (v: ReserveOnline) => (
-                    <>{dayjs(endDate(v.package)).format("YYYY-MM-DD HH:mm")}</>
-                  ),
-                },
-                {
-                  title: "Cant",
-                  key: "quantity",
-                  render: (v: ReserveOnline) => <>{v.quantity}</>,
-                },
-                {
-                  title: "Actions",
-                  key: "actions",
-                  render: (v: ReserveOnline) => (
-                    <Tooltip title="Show users">
-                      <EyeOutlined onClick={() => setSelected(v)} />
-                    </Tooltip>
-                  ),
-                },
-              ]}
-            />
-          </Col>
-        </Row>
-      </div>
-      {selected && (
-        <ShowUsersInReserve
-          open={true}
-          users={selected.userIdentities}
-          onOk={() => setSelected(undefined)}
-        />
-      )}
-    </>
-  );
-};
+// the reserves of the logged tourist (the API gives only theirs)
+const ReservesTourist = () => (
+  <div className="m-5">
+    <div className="app-header">
+      <Typography.Title>My reserves</Typography.Title>
+    </div>
+    <div className="m-10">
+      <ReservesTable<ReserveOnline>
+        title="My reserves"
+        get={reserveOnline().get}
+        expand={{
+          payment: { select: ["price"] },
+          userIdentities: {
+            select: ["id", "identityDocument", "name", "nationality"],
+          },
+          package: {
+            select: ["name", "isSingleOffer"],
+            expand: ["excursionOffers", "flightOffers", "hotelOffers"],
+          },
+        }}
+        columns={[
+          {
+            title: "From",
+            key: "startDate",
+            render: (v: ReserveOnline) => when(startDate(v.package)),
+          },
+          {
+            title: "To",
+            key: "endDate",
+            render: (v: ReserveOnline) => when(endDate(v.package)),
+          },
+        ]}
+      />
+    </div>
+  </div>
+);
 
 export default ReservesTourist;
