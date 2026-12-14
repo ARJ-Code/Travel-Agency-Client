@@ -52,6 +52,9 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   stub, detail views with the photo on top and the related places, hotels
   and activities as compact chips, a split login and register screen, and
   the admin tables in panels.
+- The public site has a top bar with what you can book and the account menu;
+  the side menu is only in the agency and admin panels, which the account
+  menu opens.
 - Agency employees see the reserves of their agency in the menu.
 - The reserve tables show the number of reserves of every page and the money
   of the current page. The number of people of a reserve is `quantity`.

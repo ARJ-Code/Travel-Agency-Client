@@ -60,7 +60,8 @@ src/
     AppRouter.tsx               /app/*: system admin (users, cities, hotels, flights...)
     AgencyRouter.tsx            /agency/*: agency admin (offers, packages, reserves, users)
     PrivateRoutes.tsx           role guard, redirects to /auth/login
-  layout/                       MyLayout (Sider, or Drawer on mobile), MyHeader, MySider, MySpin
+  layout/                       MyLayout: SiteHeader (top bar) on the public site; MySider + MyHeader
+                                in the panels (/agency, /app); UserMenu; MySpin
   theme.ts                      antd theme (ConfigProvider)
   pages/
     auth/                       login and registration (tourist, agency)
@@ -142,8 +143,12 @@ src/
   (`scroll={{ x: "max-content" }}`), and `TableEntities`, `ShowEntities` and
   `FilterSearch` already adapt: reuse them for new screens. antd's grid has
   no `"auto"` span; use CSS classes for widths that change with the screen.
-- `MySider` uses the route as the key of each menu item, so the current page
-  is highlighted; add new pages there with their path.
+- The public site (landing, offers, services, packages, the tourist's
+  reserves) has a top bar, `SiteHeader`; only the agency and admin panels
+  (`/agency/*`, `/app/*`, `isPanelPath`) have a sider, `MySider`, with the
+  options of the role. `UserMenu` links the site and the panel. `MySider` uses
+  the route as the key of each item, so the current page is highlighted; add
+  new panel pages there, and new public pages to `SiteHeader`.
 - The UI text is in English.
 
 ## Branches, CI and releases

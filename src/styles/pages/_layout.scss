@@ -90,3 +90,158 @@
   z-index: 1000;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
+
+// the bar of the public site
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 64px;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--midnight);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--midnight);
+  }
+
+  img {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+  }
+}
+
+.site-nav {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.site-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  color: var(--slate);
+  cursor: pointer;
+
+  .anticon {
+    font-size: 10px;
+  }
+
+  &:hover {
+    color: var(--midnight);
+    background: var(--mist);
+  }
+
+  &.is-active {
+    color: var(--midnight);
+    background: var(--sun-soft);
+  }
+}
+
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: white;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--midnight);
+  }
+}
+
+.ant-avatar.user-menu-avatar {
+  background: var(--midnight);
+  color: var(--sun);
+  font-weight: 700;
+}
+
+.user-menu-name {
+  font-weight: 500;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.site-drawer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  .site-nav-link {
+    height: 44px;
+    justify-content: flex-start;
+    font-size: 16px;
+  }
+}
+
+.site-drawer-group {
+  margin: 16px 14px 4px;
+  font-size: 13px;
+  color: var(--slate);
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+// the panels
+.panel-header-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--midnight);
+}
+
+.sider-title small {
+  display: block;
+  font-family: var(--body);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sun);
+  letter-spacing: 0;
+}
+
+@media (max-width: 768px) {
+  .site-header {
+    padding: 0 12px;
+    gap: 8px;
+    justify-content: space-between;
+  }
+
+  .user-menu {
+    padding: 2px;
+  }
+}

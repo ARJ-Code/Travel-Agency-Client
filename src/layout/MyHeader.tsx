@@ -1,65 +1,34 @@
-import {
-  LoginOutlined,
-  LogoutOutlined,
-  MenuOutlined,
-  UserOutlined,
-} from "@ant-design/icons";
+import { MenuOutlined } from "@ant-design/icons";
 import { FC, useContext } from "react";
+import { Button, Typography } from "antd";
 import { UserContext } from "../context/UserContext";
-import { Button, Space, Typography } from "antd";
-import logo from "../assets/logo.jpg";
-import { useNavigate } from "react-router";
+import { panelOf } from "../common/roles";
+import UserMenu from "./UserMenu";
 
 interface MyHeaderProps {
   isMobile: boolean;
   openMenu: () => void;
 }
 
+// the bar of the agency and admin panels
 const MyHeader: FC<MyHeaderProps> = ({ isMobile, openMenu }) => {
-  const { user, logout } = useContext(UserContext);
-  const navigate = useNavigate();
+  const { user } = useContext(UserContext);
+  const panel = panelOf(user?.role);
 
   return (
     <div className="layout-header-content">
-      {isMobile ? (
-        <Space size={8}>
+      <div className="panel-header-title">
+        {isMobile && (
           <Button
             type="text"
             aria-label="Open menu"
             icon={<MenuOutlined />}
             onClick={openMenu}
           />
-          <img
-            className="header-logo"
-            src={logo}
-            alt="Jara Travel"
-            onClick={() => navigate("/")}
-          />
-        </Space>
-      ) : (
-        <div />
-      )}
-
-      <Space size={isMobile ? 4 : 12}>
-        {user && !isMobile && (
-          <Typography.Text type="secondary">
-            <UserOutlined /> {user.name}
-          </Typography.Text>
         )}
-        {user ? (
-          <Button type="text" icon={<LogoutOutlined />} onClick={logout}>
-            {!isMobile && "Logout"}
-          </Button>
-        ) : (
-          <Button
-            type="primary"
-            icon={<LoginOutlined />}
-            onClick={() => navigate("/auth/login")}
-          >
-            Login
-          </Button>
-        )}
-      </Space>
+        <Typography.Text strong>{panel?.name}</Typography.Text>
+      </div>
+      <UserMenu compact={isMobile} />
     </div>
   );
 };

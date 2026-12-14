@@ -4,16 +4,20 @@ import { Layout, Drawer } from "antd";
 import { useLocation } from "react-router";
 import { WebRouter } from "../routes/WebRoute";
 import { useIsMobile } from "../common/responsive";
+import { isPanelPath } from "../common/roles";
 import MySider from "./MySider";
+import SiteHeader from "./SiteHeader";
 import { SIDER_BG } from "../theme";
 
 const { Header, Content, Sider } = Layout;
 
-// desktop: a sider that collapses by itself below lg (992px) or by its trigger;
-// mobile: the menu in a drawer opened from the header
+// The public site has a top bar; the agency and admin panels (/agency, /app)
+// a sider that collapses by itself below lg (992px), or a drawer on phones.
 const MyLayout: FC = () => {
   const isMobile = useIsMobile();
   const { pathname } = useLocation();
+  const inPanel = isPanelPath(pathname);
+
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   // the content scrolls, not the window: go back to the top on every page
@@ -26,6 +30,18 @@ const MyLayout: FC = () => {
   useEffect(() => {
     contentRef.current?.scrollTo({ top: 0 });
   }, [pathname]);
+
+  if (!inPanel)
+    return (
+      <Layout className="global-layout">
+        <Layout className="layout-content" ref={contentRef}>
+          <SiteHeader />
+          <Content className="layout-main">
+            <WebRouter />
+          </Content>
+        </Layout>
+      </Layout>
+    );
 
   return (
     <Layout className="global-layout">
