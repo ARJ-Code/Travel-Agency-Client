@@ -10,6 +10,7 @@ import { UserContext } from "../../../../context/UserContext";
 import { UserAgencyContext } from "../../../../types/auth";
 import CrudPage from "../../../../common/CrudPage";
 import { dateFormat } from "../offerRules";
+import { formatMoney } from "../../../../common/format";
 
 const FlightOfferAgency = () => {
   const { user } = useContext(UserContext);
@@ -27,6 +28,7 @@ const FlightOfferAgency = () => {
           "availability",
           "description",
           "price",
+          "currency",
           "startDate",
           "endDate",
           "flightId",
@@ -70,7 +72,7 @@ const FlightOfferAgency = () => {
         {
           title: "Price",
           key: "price",
-          render: (v: FlightOfferType) => `$ ${v.price.toFixed(2)}`,
+          render: (v: FlightOfferType) => formatMoney(v.price, v.currency),
         },
         {
           title: "Initial Date",

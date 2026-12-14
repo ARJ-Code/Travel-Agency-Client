@@ -105,6 +105,7 @@ const PackageOffer = () => {
             select: [
               "name",
               "price",
+              "currency",
               "startDate",
               "description",
               "endDate",
@@ -132,6 +133,7 @@ const PackageOffer = () => {
             select: [
               "name",
               "price",
+              "currency",
               "startDate",
               "description",
               "endDate",
@@ -152,6 +154,7 @@ const PackageOffer = () => {
             select: [
               "name",
               "price",
+              "currency",
               "startDate",
               "description",
               "endDate",

@@ -9,6 +9,7 @@ import { UserContext } from "../../../../context/UserContext";
 import { UserAgencyContext } from "../../../../types/auth";
 import CrudPage from "../../../../common/CrudPage";
 import { dateFormat } from "../offerRules";
+import { formatMoney } from "../../../../common/format";
 
 const ExcursionOffer = () => {
   const { user } = useContext(UserContext);
@@ -27,6 +28,7 @@ const ExcursionOffer = () => {
           "availability",
           "description",
           "price",
+          "currency",
           "startDate",
           "endDate",
         ],
@@ -84,7 +86,7 @@ const ExcursionOffer = () => {
         {
           title: "Price",
           key: "price",
-          render: (v: ExcursionOfferType) => `$ ${v.price.toFixed(2)}`,
+          render: (v: ExcursionOfferType) => formatMoney(v.price, v.currency),
         },
         {
           title: "Initial Date",
