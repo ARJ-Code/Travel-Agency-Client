@@ -1,8 +1,9 @@
-import { Button, Modal, Typography } from "antd";
+import { Button, Drawer, Typography } from "antd";
+import { CloseOutlined } from "@ant-design/icons";
 import { FC, ReactNode } from "react";
 import { useIsMobile } from "./responsive";
 
-// The pieces of the detail views: a modal with the image on top, sections
+// The pieces of the detail views: a sheet with the image on top, sections
 // with an icon, facts (price, dates...) and compact chips for the related
 // entities (a hotel's place, an excursion's activities...).
 
@@ -62,6 +63,8 @@ export interface DetailModalProps {
   children?: ReactNode;
 }
 
+// A sheet that slides in from the left up to the middle of the screen (the
+// whole width on phones), so the list stays in sight beside it.
 export const DetailModal: FC<DetailModalProps> = ({
   open,
   onClose,
@@ -74,20 +77,25 @@ export const DetailModal: FC<DetailModalProps> = ({
   const isMobile = useIsMobile();
 
   return (
-    <Modal
+    <Drawer
       open={open}
-      onCancel={onClose}
-      width={720}
-      centered={!isMobile}
-      className="detail-modal"
-      footer={
-        <Button type="primary" onClick={onClose}>
-          Close
-        </Button>
-      }
+      onClose={onClose}
+      placement="left"
+      width={isMobile ? "100%" : "max(520px, 50vw)"}
+      closable={false}
+      title={null}
+      rootClassName="detail-sheet"
+      styles={{ body: { padding: 0 } }}
     >
+      <Button
+        className="detail-close"
+        shape="circle"
+        icon={<CloseOutlined />}
+        aria-label="Close"
+        onClick={onClose}
+      />
       {image && <img className="detail-hero" src={image} alt="" />}
-      <div className="detail-body">
+      <div className={`detail-body ${image ? "" : "detail-body-plain"}`}>
         <div className="detail-heading">
           {kind && <span className="detail-kind">{kind}</span>}
           <Typography.Title level={2} className="detail-title">
@@ -97,7 +105,7 @@ export const DetailModal: FC<DetailModalProps> = ({
         </div>
         {children}
       </div>
-    </Modal>
+    </Drawer>
   );
 };
 

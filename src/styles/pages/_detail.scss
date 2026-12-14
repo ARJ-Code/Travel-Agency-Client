@@ -1,37 +1,31 @@
 // Showcase: the detail modal and the chips of related entities
 
-.detail-modal {
-  .ant-modal-content {
-    padding: 0;
-    overflow: hidden;
-    border-radius: 18px;
+.detail-sheet {
+  .ant-drawer-body {
+    position: relative;
   }
+}
 
-  .ant-modal-close {
-    top: 14px;
-    right: 14px;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.92);
-  }
-
-  .ant-modal-footer {
-    margin: 0;
-    padding: 12px 24px 20px;
-  }
+.detail-close.ant-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.92);
+  border: none;
+  box-shadow: 0 2px 8px rgba(14, 30, 69, 0.18);
 }
 
 .detail-hero {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 7;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   background: var(--mist);
 }
 
 .detail-body {
-  padding: 24px 28px 8px;
+  padding: 28px 32px 40px;
   display: flex;
   flex-direction: column;
   gap: 22px;
@@ -208,17 +202,14 @@ h2.ant-typography.detail-title {
   gap: 10px;
 }
 
+// without a photo the close button would cover the title
+.detail-body-plain {
+  padding-top: 64px;
+}
+
 @media (max-width: 768px) {
-  .detail-modal .ant-modal-content {
-    border-radius: 16px;
-  }
-
-  .detail-hero {
-    aspect-ratio: 16 / 9;
-  }
-
   .detail-body {
-    padding: 18px 18px 4px;
+    padding: 20px 18px 32px;
     gap: 18px;
   }
 

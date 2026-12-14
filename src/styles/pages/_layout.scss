@@ -23,6 +23,9 @@
   align-items: center;
   justify-content: space-between;
   height: 100%;
+  // antd's Header sets its height as line-height, which would stretch the
+  // buttons inside
+  line-height: normal;
 }
 
 .header-logo {
@@ -172,6 +175,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  height: 42px;
+  box-sizing: border-box;
+  line-height: 1;
   padding: 4px 12px 4px 4px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -246,6 +252,7 @@
   }
 
   .user-menu {
+    height: 38px;
     padding: 2px;
   }
 }
