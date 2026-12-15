@@ -123,6 +123,24 @@ export async function apiNoToken<T1, T2>(
   }
 }
 
+// multipart/form-data without token (the documents of a registration); the
+// browser sets the Content-Type with its boundary
+export async function apiFormNoToken<T>(
+  endpoint: string,
+  data: FormData
+): Promise<ApiResponse<T>> {
+  try {
+    const resp = await fetch(`${baseUrl}/${endpoint}`, {
+      method: HttpMethods.POST,
+      headers: language(),
+      body: data,
+    });
+    return await toApiResponse<T>(resp);
+  } catch {
+    return { ok: false, message: "Connection error" };
+  }
+}
+
 export async function apiOdataNoToken<T>(
   endpoint: string,
   odataQuery: Partial<QueryOptions<T>>

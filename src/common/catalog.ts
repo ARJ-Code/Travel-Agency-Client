@@ -61,6 +61,12 @@ export const idParamFilter = (
     : [];
 };
 
+// the offers of an agency (?agency=..., from its public page)
+export const agencyParamFilter = (params: URLSearchParams): Filter[] => {
+  const id = params.get("agency");
+  return id && isGuid(id) ? [{ agencyId: { eq: { type: "guid", value: id } } }] : [];
+};
+
 // The state of a page of the public catalog: the filters are in the url and
 // changing them goes back to the first page. fetchPage asks the API for a page
 // with the current params.

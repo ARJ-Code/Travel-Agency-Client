@@ -12,6 +12,7 @@ import CityApp from "../pages/app/city/CityApp";
 import AccountsApp from "../pages/app/accounts/AccountsApp";
 import AgenciesApp from "../pages/app/agencies/AgenciesApp";
 import AuditLog from "../pages/audit/AuditLog";
+import SettingsApp from "../pages/app/settings/SettingsApp";
 
 const AppRoute = () => (
   <Routes>
@@ -24,6 +25,8 @@ const AppRoute = () => (
     <Route path="/accounts" element={<AccountsApp />}></Route>
     <Route path="/agencies" element={<AgenciesApp />}></Route>
     <Route path="/audit" element={<AuditLog />}></Route>
+    {/* both users of the app read it; only its admin changes the fee */}
+    <Route path="/settings" element={<SettingsApp />}></Route>
     <Route path="/city" element={<CityApp />}></Route>
     <Route path="/facility" element={<FacilityApp />}></Route>
     <Route path="/hotel" element={<HotelApp />}></Route>

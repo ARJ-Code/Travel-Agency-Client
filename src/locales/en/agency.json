@@ -178,5 +178,13 @@
     "tourist": "Tourist",
     "soldBy": "Sold by",
     "card": "Card"
+  },
+  "profile": {
+    "title": "Agency profile",
+    "saved": "Profile saved",
+    "fee": "Registration fee: {{fee}}",
+    "readOnly": "Only the admin and the managers of the agency change its profile.",
+    "save": "Save changes",
+    "documents": "Documents for the approval"
   }
 }

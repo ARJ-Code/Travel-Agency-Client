@@ -1,35 +1,66 @@
-import { Form, Input, Button, Typography, InputNumber } from "antd";
+import { Form, Input, Button, Typography } from "antd";
 import AuthHeader from "./AuthHeader";
 import { AccountKind, PasswordFields } from "./AuthFields";
-import { AgencyRegisterForm, User } from "../../types/auth";
-import { useContext, useState } from "react";
-import { UserContext } from "../../context/UserContext";
+import { AgencyRegisterForm } from "../../types/auth";
+import { AgencyRegistration, UploadedAgencyDocument } from "../../types/agency";
+import { useState } from "react";
 import { authService } from "../../api/auth";
-import { ApiResponse } from "../../types/api";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { showApiErrors } from "../../common/apiErrors";
+import AgencyProfileFields from "../../common/agency/AgencyProfileFields";
+import AgencyDocumentsUpload from "../../common/agency/AgencyDocumentsUpload";
+import AgencyFeeNotice from "./AgencyFeeNotice";
+import AgencyPending from "./AgencyPending";
 
+type AgencyRegisterValues = Omit<AgencyRegisterForm, "documentIds"> & {
+  confirm: string;
+  documents?: UploadedAgencyDocument[];
+};
+
+// The registration of an agency: its profile, the documents for the approval
+// and its admin. It does not log in: the platform reviews the agency first.
 const AgencyRegister = () => {
   const { t } = useTranslation("auth");
-  const { login } = useContext(UserContext);
   const { registerAgency } = authService();
-  const navigate = useNavigate();
-  const [form] = Form.useForm<AgencyRegisterForm>();
+  const [form] = Form.useForm<AgencyRegisterValues>();
 
   const [loading, setLoading] = useState<boolean>(false);
+  const [registration, setRegistration] = useState<AgencyRegistration>();
 
-  const onFinish = (values: AgencyRegisterForm) => {
+  const onFinish = (values: AgencyRegisterValues) => {
     setLoading(true);
-    registerAgency(values)
-      .then((response: ApiResponse<User>) => {
-        if (response.ok) {
-          login(response.value!);
-          navigate("/agency/ticket");
-        } else showApiErrors(form, response);
+    registerAgency({
+      email: values.email,
+      password: values.password,
+      name: values.name,
+      nameAgency: values.nameAgency,
+      legalName: values.legalName,
+      taxId: values.taxId,
+      country: values.country,
+      address: values.address,
+      phone: values.phone,
+      contactEmail: values.contactEmail,
+      website: values.website || undefined,
+      description: values.description || undefined,
+      faxNumber: values.faxNumber ?? undefined,
+      logoId: values.logoId ?? undefined,
+      documentIds: values.documents?.map((x) => x.id) ?? [],
+    })
+      .then((response) => {
+        if (response.ok) setRegistration(response.value);
+        else showApiErrors(form, response);
       })
       .finally(() => setLoading(false));
   };
+
+  if (registration)
+    return (
+      <div className="auth-box auth-box-wide">
+        <AuthHeader />
+        <AgencyPending registration={registration} />
+      </div>
+    );
 
   return (
     <div className="auth-box auth-box-wide">
@@ -45,53 +76,19 @@ const AgencyRegister = () => {
       >
         <fieldset className="auth-section">
           <legend>{t("agencyRegister.agency")}</legend>
-          <Form.Item
-            name="nameAgency"
-            label={t("agencyRegister.nameAgency")}
-            rules={[
-              { required: true, message: t("agencyRegister.introduceNameAgency") },
-            ]}
-          >
-            <Input autoComplete="organization" placeholder="Caribe Tours" />
-          </Form.Item>
           <div className="auth-pair">
-            <Form.Item
-              name="address"
-              label={t("agencyRegister.address")}
-              rules={[
-                { required: true, message: t("agencyRegister.introduceAddress") },
-                {
-                  max: 300,
-                  message: t("agencyRegister.addressLength"),
-                },
-              ]}
-            >
-              <Input
-                autoComplete="street-address"
-                placeholder={t("agencyRegister.addressPlaceholder")}
-              />
-            </Form.Item>
-            <Form.Item
-              name="faxNumber"
-              label={t("agencyRegister.faxNumber")}
-              rules={[
-                { required: true, message: t("agencyRegister.introduceFaxNumber") },
-                {
-                  type: "number",
-                  min: 1,
-                  message: t("agencyRegister.faxNumberMin"),
-                },
-              ]}
-            >
-              <InputNumber
-                placeholder="78327000"
-                min={1}
-                precision={0}
-                controls={false}
-                style={{ width: "100%" }}
-              />
-            </Form.Item>
+            <AgencyProfileFields nameField="nameAgency" />
           </div>
+        </fieldset>
+
+        <fieldset className="auth-section">
+          <legend>{t("agencyRegister.documents")}</legend>
+          <Typography.Paragraph type="secondary" className="auth-hint">
+            {t("agencyRegister.documentsHint")}
+          </Typography.Paragraph>
+          <Form.Item name="documents">
+            <AgencyDocumentsUpload />
+          </Form.Item>
         </fieldset>
 
         <fieldset className="auth-section">
@@ -120,6 +117,8 @@ const AgencyRegister = () => {
             <PasswordFields />
           </div>
         </fieldset>
+
+        <AgencyFeeNotice />
 
         <Button
           htmlType="submit"

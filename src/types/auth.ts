@@ -25,7 +25,7 @@ export interface UserTouristContext extends User {
 export interface UserAgencyContext extends User {
   agencyId: string;
   agencyName: string;
-  faxNumber: number;
+  faxNumber: number | null;
 }
 
 export interface LoginForm {
@@ -41,15 +41,24 @@ export interface TouristRegisterForm {
   confirm: string;
 }
 
+// RegisterAgencyRequest of the API: the admin (email, password, name) and
+// the profile of the agency, its logo and the documents for the approval
 export interface AgencyRegisterForm {
   email: string;
+  password: string;
   name: string;
   nameAgency: string;
-  password: string;
-  confirm: string;
-  // RegisterAgencyRequest of the API
+  legalName: string;
+  taxId: string;
+  country: string;
   address: string;
-  faxNumber: number;
+  phone: string;
+  contactEmail: string;
+  website?: string;
+  description?: string;
+  faxNumber?: number;
+  logoId?: string;
+  documentIds?: string[];
 }
 
 export enum Roles {
