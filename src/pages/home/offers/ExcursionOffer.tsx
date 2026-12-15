@@ -91,7 +91,7 @@ const ExcursionOffer = () => {
           and: [
             ...idParamFilter(params, "excursion", "excursion"),
             ...searchParamsFilters(params, { dates: true, price: true }),
-            { startDate: { ge: Date.now() } },
+            { startDate: { ge: new Date() } },
             availableOfferFilter,
           ],
         },

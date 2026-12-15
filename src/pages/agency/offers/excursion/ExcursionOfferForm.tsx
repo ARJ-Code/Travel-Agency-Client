@@ -82,8 +82,8 @@ const ExcursionOfferForm: FC<ExcursionOfferFormProps> = ({
           availability: values.availability,
           description: values.description,
           price: values.price,
-          startDate: values.startDate.valueOf(),
-          endDate: values.endDate.valueOf(),
+          startDate: values.startDate.toISOString(),
+          endDate: values.endDate.toISOString(),
           facilities: values.facilities ?? [],
           imageId: image.id,
         });

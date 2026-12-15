@@ -44,7 +44,7 @@ const offerFields = {
   expand: { image: { select: ["id", "name", "url"] } },
 };
 
-const day = (date: number) => dayjs(date).format("DD/MM/YYYY");
+const day = (date: string) => dayjs(date).format("DD/MM/YYYY");
 
 // The agency sells tickets for its packages and offers that have places and
 // have not started.
@@ -75,7 +75,7 @@ const TicketAgency = () => {
       [key]: {
         all: {
           agencyId: { eq: { type: "guid", value: agencyId } },
-          startDate: { ge: Date.now() },
+          startDate: { ge: new Date() },
         },
       },
     }));

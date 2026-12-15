@@ -88,7 +88,7 @@ const FlightOffer = () => {
           and: [
             ...idParamFilter(params, "flight", "flight"),
             ...searchParamsFilters(params, { dates: true, price: true }),
-            { startDate: { ge: Date.now() } },
+            { startDate: { ge: new Date() } },
             availableOfferFilter,
           ],
         },
