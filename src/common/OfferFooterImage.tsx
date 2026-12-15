@@ -5,8 +5,8 @@ import { moneyParts } from "./format";
 export interface OfferFooterImageProps {
   price: number;
   currency: string;
-  startDate: number;
-  endDate: number;
+  startDate: string;
+  endDate: string;
   reserveBtn: ReactNode;
 }
 

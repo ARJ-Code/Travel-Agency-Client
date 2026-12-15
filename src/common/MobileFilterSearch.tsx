@@ -125,8 +125,8 @@ const MobileFilterSearch: FC<MobileFilterSearchProps> = ({
                       const params = Object.fromEntries(searchParams);
 
                       if (v) {
-                        params["start"] = dayjs(v[0]).valueOf().toString();
-                        params["end"] = dayjs(v[1]).valueOf().toString();
+                        params["start"] = dayjs(v[0]).toISOString();
+                        params["end"] = dayjs(v[1]).toISOString();
                       } else {
                         delete params["start"];
                         delete params["end"];

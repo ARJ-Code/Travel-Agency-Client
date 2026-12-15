@@ -14,8 +14,8 @@ const ritzOffer = {
   reserved: 3,
   price: 1200,
   currency: "USD",
-  startDate: Date.now() + 86400000,
-  endDate: Date.now() + 8 * 86400000,
+  startDate: new Date(Date.now() + 86400000).toISOString(),
+  endDate: new Date(Date.now() + 8 * 86400000).toISOString(),
   image,
   hotel: {
     id: "h1",

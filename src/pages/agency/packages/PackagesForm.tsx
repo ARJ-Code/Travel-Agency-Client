@@ -1,6 +1,5 @@
 import { Form, Input, InputNumber, message } from "antd";
 import { FC, useContext, useEffect, useMemo } from "react";
-import dayjs from "dayjs";
 import { Filter } from "../../../types/odata";
 import { excursionOffer, flightOffer, hotelOffer } from "../../../api/offers";
 import RemoteSelect from "../../../common/RemoteSelect";
@@ -39,7 +38,7 @@ export const PackageForm: FC<PackageFormProps> = ({
   const agencyId = (user as UserAgencyContext).agencyId;
   const { hotelOfferOptions, excursionOfferOptions, flightOfferOptions } =
     useMemo(() => {
-      const toDate = dayjs().toDate().valueOf();
+      const toDate = new Date();
       const filter: Filter = {
         and: [
           { agencyId: { eq: { type: "guid", value: agencyId } } },

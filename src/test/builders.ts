@@ -10,8 +10,8 @@ export const offer = (fields: Partial<Offer>): Offer =>
     reserved: 0,
     price: 100,
     currency: "USD",
-    startDate: 0,
-    endDate: 0,
+    startDate: "2027-01-10T10:00:00+00:00",
+    endDate: "2027-01-15T10:00:00+00:00",
     ...fields,
   }) as Offer;
 

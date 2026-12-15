@@ -20,7 +20,6 @@ import { QueryOptions } from "odata-query";
 import { Filter } from "../../../types/odata";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
 import { isGuid } from "../../../common/functions";
-import dayjs from "dayjs";
 import { Package } from "../../../types/packages";
 import ShowMiniOffer from "../../show/offers/ShowMiniOffer";
 import ShowPackage from "../../show/offers/ShowPackage";
@@ -34,7 +33,7 @@ import {
 } from "../../../common/packages/functions";
 import OfferFooterImage from "../../../common/OfferFooterImage";
 import ReserveOnline from "../../../common/ReserveOnline";
-import { searchParamsFilters, useCatalog } from "../../../common/catalog";
+import { dateParam, searchParamsFilters, useCatalog } from "../../../common/catalog";
 import { FetchOptions } from "../../../common/RemoteSelect";
 import { odataOptions } from "../../../common/odataOptions";
 import { ApiResponse } from "../../../types/api";
@@ -49,7 +48,7 @@ const upcomingOfferOptions =
     odataOptions(get, {
       select: ["id", "name"],
       label: (x) => x.name,
-      filter: { startDate: { ge: dayjs().toDate().valueOf() } },
+      filter: { startDate: { ge: new Date() } },
     })(search, ids);
 
 const excursionOfferOptions = upcomingOfferOptions(excursionOffer().get);
@@ -70,10 +69,9 @@ const containsOfferFilter = (
 
 // the packages whose offers are all between the dates of the url
 const packageDatesFilter = (params: URLSearchParams): Filter[] => {
-  const start = Number(params.get("start"));
-  const end = Number(params.get("end"));
-  if (!(start && end && dayjs(start).isValid() && dayjs(end).isValid()))
-    return [];
+  const start = dateParam(params, "start");
+  const end = dateParam(params, "end");
+  if (!(start && end)) return [];
 
   const q = { all: { startDate: { ge: start }, endDate: { lt: end } } };
   return [{ hotelOffers: q, excursionOffers: q, flightOffers: q }];
@@ -95,7 +93,7 @@ const PackageOffer = () => {
   // still have places
   const { data, loading, setLoading, reload, pagination } = useCatalog<Package>(
     (params, page) => {
-      const upcoming = { all: { startDate: { ge: Date.now() } } };
+      const upcoming = { all: { startDate: { ge: new Date() } } };
 
       return get({
         ...page,

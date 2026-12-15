@@ -10,6 +10,15 @@ import { reactionLogic } from "./offers/reactions";
 import { UserContext } from "../context/UserContext";
 import { Offer, ReactionState } from "../types/offers";
 
+// a date of the url: an ISO instant, or the milliseconds of older links
+export const dateParam = (params: URLSearchParams, key: string) => {
+  const value = params.get(key);
+  if (!value) return undefined;
+
+  const date = dayjs(/^\d+$/.test(value) ? Number(value) : value);
+  return date.isValid() ? date.toDate() : undefined;
+};
+
 // The filters of FilterSearch, read from the url: the search on the name, the
 // dates (start, end) and the price (minPrice, maxPrice) of offers.
 export const searchParamsFilters = (
@@ -21,9 +30,9 @@ export const searchParamsFilters = (
   const search = params.get("search");
   if (search) filters.push({ name: { contains: search } });
 
-  const start = Number(params.get("start"));
-  const end = Number(params.get("end"));
-  if (dates && start && end && dayjs(start).isValid() && dayjs(end).isValid())
+  const start = dateParam(params, "start");
+  const end = dateParam(params, "end");
+  if (dates && start && end)
     filters.push({ and: [{ startDate: { ge: start } }, { endDate: { le: end } }] });
 
   const minPrice = Number(params.get("minPrice"));

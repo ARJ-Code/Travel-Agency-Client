@@ -5,7 +5,7 @@ import { ReserveOnline } from "../../types/reserves";
 import { endDate, startDate } from "../../common/packages/functions";
 import ReservesTable from "./ReservesTable";
 
-const when = (date: number) => dayjs(date).format("DD MMM YYYY, HH:mm");
+const when = (date: string) => dayjs(date).format("DD MMM YYYY, HH:mm");
 
 // the reserves of the logged tourist (the API gives only theirs)
 const ReservesTourist = () => (

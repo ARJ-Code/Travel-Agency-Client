@@ -1,19 +1,15 @@
 import { Package } from "../../types/packages";
 
-export const startDate = (v: Package) => {
-  let start = Math.min(...v.excursionOffers.map((e) => e.startDate));
-  start = Math.min(start, ...v.hotelOffers.map((e) => e.startDate));
-  start = Math.min(start, ...v.flightOffers.map((e) => e.startDate));
+const offerDates = (v: Package, field: "startDate" | "endDate") =>
+  [...v.hotelOffers, ...v.excursionOffers, ...v.flightOffers].map((o) => o[field]);
 
-  return start;
-};
-export const endDate = (v: Package) => {
-  let end = Math.max(...v.excursionOffers.map((e) => e.endDate));
-  end = Math.max(end, ...v.hotelOffers.map((e) => e.endDate));
-  end = Math.max(end, ...v.flightOffers.map((e) => e.endDate));
+const byInstant = (a: string, b: string) => Date.parse(a) - Date.parse(b);
 
-  return end;
-};
+// when the first offer of the package starts
+export const startDate = (v: Package) => offerDates(v, "startDate").sort(byInstant)[0];
+
+// when the last offer of the package ends
+export const endDate = (v: Package) => offerDates(v, "endDate").sort(byInstant).at(-1)!;
 
 // $filter of the packages whose offers all still have places
 export const availablePackageFilter = ["hotelOffers", "excursionOffers", "flightOffers"]

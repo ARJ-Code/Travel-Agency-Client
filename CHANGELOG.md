@@ -15,6 +15,10 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   server, so every page is full.
 - The totals of the reserve tables add up in cents, one per currency.
 - Prices and discounts are typed with at most 2 decimals.
+- **Requires the API with ISO dates** (ARJ-Code/Travel-Agency#14): the dates
+  of offers are sent, read and filtered as ISO 8601 instants instead of Unix
+  milliseconds. The links of the catalog keep the dates as ISO (`?start=`,
+  `?end=`); links with milliseconds still work.
 
 ## [2.0.0] - 2026-12-14
 
