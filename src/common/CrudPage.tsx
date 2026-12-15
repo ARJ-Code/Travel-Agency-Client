@@ -9,12 +9,19 @@ import {
 } from "@ant-design/icons";
 import { QueryOptions } from "odata-query";
 import TableEntities, { TableEntitiesRef } from "./TableEntities";
+import ActiveSwitch from "./ActiveSwitch";
 import { FilterItem } from "./FilterSearch";
 import { ApiResponse, PageQuery } from "../types/api";
 import { useTranslation } from "react-i18next";
 
 export interface CrudController<T, F> {
   get: (query: Partial<QueryOptions<T>>) => Promise<ApiResponse<T[]>>;
+  // the read of the panel, with the token (its managers also see the inactive
+  // elements); get when there is none
+  getManaged?: (query: Partial<QueryOptions<T>>) => Promise<ApiResponse<T[]>>;
+  // PATCH <controller>/<id>/activation: with it, the page has an Active column
+  // and a filter by state
+  setActive?: (id: string, isActive: boolean) => Promise<ApiResponse<unknown>>;
   create: (form: F) => Promise<ApiResponse<unknown>>;
   edit?: (form: F, id: string) => Promise<ApiResponse<unknown>>;
   remove: (id: string) => Promise<ApiResponse<unknown>>;
@@ -29,7 +36,10 @@ export interface EntityFormProps<F, V> {
   onOk: (form: F) => Promise<ApiResponse<unknown>>;
 }
 
-export interface CrudPageProps<T extends { id: string }, F, V> {
+// the key of the filter by state, which CrudPage adds to the query of the page
+const STATE_FILTER = "isActive";
+
+export interface CrudPageProps<T extends { id: string; isActive?: boolean }, F, V> {
   // plural, the title of the page: "Cities"
   title: string;
   // singular, for the buttons and messages: "City"
@@ -52,7 +62,7 @@ export interface CrudPageProps<T extends { id: string }, F, V> {
 // The screens of the panels that list, create, edit and delete one kind of
 // entity: each page only says what to ask for, which columns, which form and
 // which detail.
-function CrudPage<T extends { id: string }, F, V>({
+function CrudPage<T extends { id: string; isActive?: boolean }, F, V>({
   title,
   entity,
   controller,
@@ -85,9 +95,10 @@ function CrudPage<T extends { id: string }, F, V>({
     setDataValue: (data: T[], total?: number) => void
   ) => {
     setLoading(true);
-    const response = await controller.get({
+    const { [STATE_FILTER]: state, ...pageFilters } = filterValues;
+    const response = await (controller.getManaged ?? controller.get)({
       ...page,
-      ...query(search, filterValues),
+      ...withState(query(search, pageFilters), state),
     });
 
     if (response.ok) setDataValue(response.value || [], response.total);
@@ -120,6 +131,51 @@ function CrudPage<T extends { id: string }, F, V>({
     } else message.error(response.message);
     setLoading(false);
   };
+
+  // the state of every row, and only the active or inactive ones with the filter
+  const withState = (pageQuery: Partial<QueryOptions<T>>, state?: string) => {
+    if (!controller.setActive) return pageQuery;
+
+    const select = pageQuery.select as string[] | undefined;
+    return {
+      ...pageQuery,
+      select: (select ? [...select, "isActive"] : undefined) as QueryOptions<T>["select"],
+      filter: state
+        ? { and: [pageQuery.filter ?? {}, { isActive: { eq: state === "true" } }] }
+        : pageQuery.filter,
+    } as Partial<QueryOptions<T>>;
+  };
+
+  const activationColumns: ColumnsType<T> = controller.setActive
+    ? [
+        {
+          title: t("activation.active"),
+          key: "isActive",
+          render: (value: T & { name?: string }) => (
+            <ActiveSwitch
+              active={value.isActive ?? true}
+              label={`${entity} ${value.name ?? ""}`.trim()}
+              onChange={(isActive) => controller.setActive!(value.id, isActive)}
+              onChanged={() => tableRef.current.reload()}
+            />
+          ),
+        },
+      ]
+    : [];
+
+  const stateFilters: FilterItem[] = controller.setActive
+    ? [
+        {
+          name: t("activation.state"),
+          key: STATE_FILTER,
+          options: [
+            { label: t("activation.active"), value: "true" },
+            { label: t("activation.inactive"), value: "false" },
+          ],
+          styles: { width: 140 },
+        },
+      ]
+    : [];
 
   const actionsColumn: ColumnsType<T>[number] = {
     title: t("crudPage.actions"),
@@ -190,8 +246,8 @@ function CrudPage<T extends { id: string }, F, V>({
           ref={tableRef}
           title={title}
           loading={loading}
-          filters={filters}
-          columns={[...columns, actionsColumn]}
+          filters={[...(filters ?? []), ...stateFilters]}
+          columns={[...columns, ...activationColumns, actionsColumn]}
           load={load}
         />
       </div>

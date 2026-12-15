@@ -7,6 +7,24 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Activation (ARJ-Code/Travel-Agency#1): the tables of the admin panel
+  (cities, places, activities, hotels, flights, excursions, facilities) and of
+  the agency panel (offers and packages) have an "Active" switch and a filter
+  by state. The panels read with the session, so they also list the inactive
+  elements that the public site no longer shows.
+- Audit (ARJ-Code/Travel-Agency#19): an "Audit" page in the admin panel, and
+  in the agency panel for its admins and managers, with who did what and
+  when, newest first, filtered by kind of element and searched by id.
+- Disabled accounts (ARJ-Code/Travel-Agency#2): the login shows why an
+  account cannot enter ("The account is disabled", "The agency is
+  disabled"), and a session whose account or agency is disabled is closed
+  and goes to the login with that reason.
+- Users and agencies (ARJ-Code/Travel-Agency#3): "Users" and "Agencies"
+  pages in the admin panel, paginated in the server, with filters (role,
+  agency, state, name or email) and an "Active" switch. Only the admin of the
+  app switches the users of the app, and nobody switches themselves. The page
+  of the employees of the app is now "Employees" in the menu.
+
 - Spanish (ARJ-Code/Travel-Agency#23): the whole client in English and
   Spanish, with a switch in the headers (EN/ES). The first time it follows
   the language of the browser and then the choice of the user. The API is
@@ -24,6 +42,10 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   search by dates includes the offers without dates.
 
 ### Changed
+
+- **Requires the API with activation, the audit log and the administration
+  of accounts** (ARJ-Code/Travel-Agency#1, #19, #2, #3): `PATCH
+  .../activation`, `/AdminAudit`, `/AdminUser` and `/AdminAgency`.
 
 - Filters keep the same parameters in the URL in every language.
 

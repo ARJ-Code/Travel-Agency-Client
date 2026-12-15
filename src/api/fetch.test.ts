@@ -84,6 +84,18 @@ describe("API 2.0 responses", () => {
     window.removeEventListener(SESSION_EXPIRED, expired);
   });
 
+  it("announces why the session was closed when the account was disabled", async () => {
+    localStorage.setItem("token", "old");
+    vi.stubGlobal("fetch", respond(401, { title: "Unauthorized", detail: "The agency is disabled" }));
+    const expired = vi.fn();
+    window.addEventListener(SESSION_EXPIRED, expired);
+
+    await apiWithToken("reserveTicket", {});
+
+    expect((expired.mock.calls[0][0] as CustomEvent).detail).toBe("The agency is disabled");
+    window.removeEventListener(SESSION_EXPIRED, expired);
+  });
+
   it("sends the token and the body of a write", async () => {
     localStorage.setItem("token", "abc");
     const fetch = respond(201, { id: "9" });

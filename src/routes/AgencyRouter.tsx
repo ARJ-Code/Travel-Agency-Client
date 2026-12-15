@@ -8,6 +8,7 @@ import FlightOfferAgency from "../pages/agency/offers/flight/FlightOfferAgency";
 import ExcursionOffer from "../pages/agency/offers/excursion/ExcursionOffer";
 import HotelOfferAgency from "../pages/agency/offers/hotel/HotelOffer";
 import ReservesAgency from "../pages/agency/reserves/ReservesAgency";
+import AuditLog from "../pages/audit/AuditLog";
 
 const AgencyRoute = () => (
   <Routes>
@@ -49,6 +50,15 @@ const AgencyRoute = () => (
       }
     ></Route>
     <Route path="/ticket" element={<TicketAgency />}></Route>
+    <Route
+      path="/audit"
+      element={
+        <PrivateRoutes
+          component={AuditLog}
+          requiredRoles={[Roles.AdminAgency, Roles.ManagerAgency]}
+        />
+      }
+    ></Route>
     <Route
       path="/users"
       element={

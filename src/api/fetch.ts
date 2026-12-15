@@ -59,8 +59,10 @@ export const fetchWithToken = (
   }
 };
 
-// Emitted when a call with token gets a 401: the session expired or the token
-// is invalid. The token is already removed; SessionExpired logs out.
+// Emitted when a call with token gets a 401: the session expired, the token is
+// invalid, or the account or its agency was disabled (the reason of the API,
+// its detail, is the detail of the event). The token is already removed;
+// SessionExpired logs out.
 export const SESSION_EXPIRED = "session-expired";
 
 // API 2.0: 2xx is the value itself (204 without body), errors are
@@ -81,6 +83,7 @@ async function toApiResponse<T>(resp: Response): Promise<ApiResponse<T>> {
   const problem = await resp.json().catch(() => null);
   return {
     ok: false,
+    status: resp.status,
     message: problem?.detail ?? problem?.title ?? resp.statusText,
     errors: problem?.errors,
   };
@@ -95,8 +98,11 @@ export async function apiWithToken<T1, T2>(
     const resp = await fetchWithToken(endpoint, data, method);
 
     if (resp.status === 401 && localStorage.getItem("token")) {
+      const problem = await resp.clone().json().catch(() => null);
       localStorage.removeItem("token");
-      window.dispatchEvent(new Event(SESSION_EXPIRED));
+      window.dispatchEvent(
+        new CustomEvent<string | undefined>(SESSION_EXPIRED, { detail: problem?.detail })
+      );
     }
 
     return await toApiResponse<T2>(resp);
