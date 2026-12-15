@@ -9,6 +9,7 @@ import { UserContext } from "../../../context/UserContext";
 import { UserAgencyContext } from "../../../types/auth";
 import FormModal from "../../../common/FormModal";
 import { EntityFormProps } from "../../../common/CrudPage";
+import { onSaleFilter } from "../../../common/offers/functions";
 
 export interface PackageFormData {
   name: string;
@@ -38,12 +39,8 @@ export const PackageForm: FC<PackageFormProps> = ({
   const agencyId = (user as UserAgencyContext).agencyId;
   const { hotelOfferOptions, excursionOfferOptions, flightOfferOptions } =
     useMemo(() => {
-      const toDate = new Date();
       const filter: Filter = {
-        and: [
-          { agencyId: { eq: { type: "guid", value: agencyId } } },
-          { startDate: { ge: toDate } },
-        ],
+        and: [{ agencyId: { eq: { type: "guid", value: agencyId } } }, onSaleFilter()],
       };
 
       return {

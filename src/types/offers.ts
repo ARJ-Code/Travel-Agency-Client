@@ -39,9 +39,11 @@ export interface Offer {
   price: number;
   // ISO 4217 code of the price
   currency: string;
-  // ISO 8601 instants (UTC)
-  startDate: string;
-  endDate: string;
+  // ISO 8601 instants (UTC); none for an offer without fixed dates, sold
+  // until saleUntil (always without it)
+  startDate: string | null;
+  endDate: string | null;
+  saleUntil: string | null;
   image: Image;
   reactions: Reaction[];
   imageId: string;
@@ -62,8 +64,9 @@ export interface FlightOfferFormType {
   availability: number;
   description: string;
   price: number;
-  startDate: string;
-  endDate: string;
+  startDate: string | null;
+  endDate: string | null;
+  saleUntil: string | null;
   facilities: string[];
   imageId: string;
 }
@@ -77,8 +80,9 @@ export interface HotelOfferFormType {
   name: string;
   description: string;
   availability: number;
-  startDate: string | undefined;
-  endDate: string | undefined;
+  startDate: string | null;
+  endDate: string | null;
+  saleUntil: string | null;
   imageId: string;
   hotelId: string;
   price: number;
@@ -91,8 +95,9 @@ export interface ExcursionOfferFormType {
   availability: number;
   description: string;
   price: number;
-  startDate: string;
-  endDate: string;
+  startDate: string | null;
+  endDate: string | null;
+  saleUntil: string | null;
   facilities: string[];
   imageId: string;
 }

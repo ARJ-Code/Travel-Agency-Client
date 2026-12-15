@@ -1,9 +1,11 @@
-import { Button, Card, Checkbox, Col, Form, Input, Row, message } from "antd";
+import { Button, Card, Checkbox, Col, DatePicker, Form, Input, Row, message } from "antd";
+import dayjs from "dayjs";
 import { FC, useEffect, useState, useEffectEvent } from "react";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { UserIdentityForm } from "../../types/auth";
 import { ApiResponse } from "../../types/api";
 import FormModal from "../../common/FormModal";
+import { OfferDates } from "../../common/offers/functions";
 
 export interface ReserveData {
   userIdentities: UserIdentityForm[];
@@ -11,6 +13,8 @@ export interface ReserveData {
   identityDocument: string;
   nationality: string;
   creditCard?: string;
+  // only for an offer or package without fixed dates
+  travelDate?: dayjs.Dayjs;
 }
 
 // the fields of the form: the reserver nested as the API names it
@@ -21,6 +25,9 @@ type ReserveFormValues = Omit<
 
 export interface ReserveFormProps {
   availability: number;
+  // the dates of the offer or package: without fixed ones, the form asks for
+  // the date of the trip, from tomorrow to the end of the sale
+  dates: OfferDates;
   // saves the reserve; the modal stays open until the API answers ok
   onOk: (values: ReserveData) => Promise<ApiResponse<unknown> | void>;
   onCancel: () => void;
@@ -87,6 +94,7 @@ const IdentityFields: FC<{
 const ReserveForm: FC<ReserveFormProps> = ({
   onOk,
   availability,
+  dates,
   open,
   isOnline,
   onCancel,
@@ -219,6 +227,22 @@ const ReserveForm: FC<ReserveFormProps> = ({
           </>
         )}
       </Form.List>
+
+      {!dates.startDate && (
+        <Form.Item
+          label="Travel date"
+          name="travelDate"
+          rules={[{ required: true, message: "Select the date of the trip" }]}
+        >
+          <DatePicker
+            format="DD/MM/YYYY"
+            disabledDate={(current) =>
+              current < dayjs().endOf("day") ||
+              (!!dates.saleUntil && current > dayjs(dates.saleUntil))
+            }
+          />
+        </Form.Item>
+      )}
 
       {isOnline && (
         <Form.Item

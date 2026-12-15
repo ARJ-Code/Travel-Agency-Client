@@ -17,6 +17,7 @@ import { selectedReaction } from "../../../common/offers/reactions";
 import {
   availableOfferFilter,
   offerAvailability,
+  onSaleFilter,
 } from "../../../common/offers/functions";
 import ReserveOnline from "../../../common/ReserveOnline";
 import OfferFooterImage from "../../../common/OfferFooterImage";
@@ -53,6 +54,7 @@ const HotelOffer = () => {
           "description",
           "startDate",
           "endDate",
+          "saleUntil",
           "price",
           "currency",
         ],
@@ -76,7 +78,7 @@ const HotelOffer = () => {
           and: [
             ...idParamFilter(params, "hotel", "hotel"),
             ...searchParamsFilters(params, { dates: true, price: true }),
-            { startDate: { ge: new Date() } },
+            onSaleFilter(),
             availableOfferFilter,
           ],
         },
@@ -174,12 +176,12 @@ const HotelOffer = () => {
                       setLoading={setLoading}
                       id={value.id}
                       availability={offerAvailability(value)}
+                      dates={value}
                     />
                   }
                   price={value.price}
                   currency={value.currency}
-                  startDate={value.startDate}
-                  endDate={value.endDate}
+                  dates={value}
                 />
               ),
             })}

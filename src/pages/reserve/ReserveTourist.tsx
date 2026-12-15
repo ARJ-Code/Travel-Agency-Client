@@ -2,10 +2,18 @@ import { Typography } from "antd";
 import dayjs from "dayjs";
 import { reserveOnline } from "../../api/reserves";
 import { ReserveOnline } from "../../types/reserves";
-import { endDate, startDate } from "../../common/packages/functions";
+import { packageDates } from "../../common/packages/functions";
+import { offerDateLabels } from "../../common/offers/functions";
 import ReservesTable from "./ReservesTable";
 
-const when = (date: string) => dayjs(date).format("DD MMM YYYY, HH:mm");
+const format = "DD MMM YYYY, HH:mm";
+
+// the dates of the trip: the ones of the package, or the one chosen for a
+// package without dates
+const tripDates = (v: ReserveOnline) =>
+  v.travelDate
+    ? { start: dayjs(v.travelDate).format(format), end: "" }
+    : offerDateLabels(packageDates(v.package), format);
 
 // the reserves of the logged tourist (the API gives only theirs)
 const ReservesTourist = () => (
@@ -31,12 +39,12 @@ const ReservesTourist = () => (
           {
             title: "From",
             key: "startDate",
-            render: (v: ReserveOnline) => when(startDate(v.package)),
+            render: (v: ReserveOnline) => tripDates(v).start,
           },
           {
             title: "To",
             key: "endDate",
-            render: (v: ReserveOnline) => when(endDate(v.package)),
+            render: (v: ReserveOnline) => tripDates(v).end,
           },
         ]}
       />

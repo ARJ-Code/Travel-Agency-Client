@@ -19,6 +19,7 @@ import { selectedReaction } from "../../../common/offers/reactions";
 import {
   availableOfferFilter,
   offerAvailability,
+  onSaleFilter,
 } from "../../../common/offers/functions";
 import OfferFooterImage from "../../../common/OfferFooterImage";
 import ReserveOnline from "../../../common/ReserveOnline";
@@ -55,6 +56,7 @@ const ExcursionOffer = () => {
           "description",
           "startDate",
           "endDate",
+          "saleUntil",
           "price",
           "currency",
         ],
@@ -91,7 +93,7 @@ const ExcursionOffer = () => {
           and: [
             ...idParamFilter(params, "excursion", "excursion"),
             ...searchParamsFilters(params, { dates: true, price: true }),
-            { startDate: { ge: new Date() } },
+            onSaleFilter(),
             availableOfferFilter,
           ],
         },
@@ -188,12 +190,12 @@ const ExcursionOffer = () => {
                       setLoading={setLoading}
                       id={value.id}
                       availability={offerAvailability(value)}
+                      dates={value}
                     />
                   }
                   price={value.price}
                   currency={value.currency}
-                  startDate={value.startDate}
-                  endDate={value.endDate}
+                  dates={value}
                 />
               ),
             })}

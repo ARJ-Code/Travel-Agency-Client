@@ -1,6 +1,5 @@
 import { useContext } from "react";
 import { Row, Tag } from "antd";
-import dayjs from "dayjs";
 import FlightOfferForm from "./FlightOfferForm";
 import { flightLabel } from "../../../../common/format";
 import { FlightOfferType } from "../../../../types/offers";
@@ -11,6 +10,8 @@ import { UserAgencyContext } from "../../../../types/auth";
 import CrudPage from "../../../../common/CrudPage";
 import { dateFormat } from "../offerRules";
 import { formatMoney } from "../../../../common/format";
+import { offerDateLabels } from "../../../../common/offers/functions";
+import { offerDatesForm } from "../offerRules";
 
 const FlightOfferAgency = () => {
   const { user } = useContext(UserContext);
@@ -31,6 +32,7 @@ const FlightOfferAgency = () => {
           "currency",
           "startDate",
           "endDate",
+          "saleUntil",
           "flightId",
           "agencyId",
         ],
@@ -77,12 +79,12 @@ const FlightOfferAgency = () => {
         {
           title: "Initial Date",
           key: "startDate",
-          render: (v: FlightOfferType) => dayjs(v.startDate).format(dateFormat),
+          render: (v: FlightOfferType) => offerDateLabels(v, dateFormat).start,
         },
         {
           title: "Final Date",
           key: "endDate",
-          render: (v: FlightOfferType) => dayjs(v.endDate).format(dateFormat),
+          render: (v: FlightOfferType) => offerDateLabels(v, dateFormat).end,
         },
         {
           title: "Facilities",
@@ -105,8 +107,7 @@ const FlightOfferAgency = () => {
         availability: v.availability,
         description: v.description,
         price: v.price,
-        startDate: dayjs(v.startDate),
-        endDate: dayjs(v.endDate),
+        ...offerDatesForm(v),
         facilities: v.facilities.map((f) => f.id),
         image: v.image,
       })}

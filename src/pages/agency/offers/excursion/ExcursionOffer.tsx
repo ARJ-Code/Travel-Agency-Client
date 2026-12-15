@@ -1,6 +1,5 @@
 import { useContext } from "react";
 import { Row, Tag } from "antd";
-import dayjs from "dayjs";
 import ExcursionOfferForm from "./ExcursionOfferForm";
 import { ExcursionOfferType } from "../../../../types/offers";
 import ShowExcursionOffer from "../../../show/offers/ShowExcursionOffer";
@@ -10,6 +9,8 @@ import { UserAgencyContext } from "../../../../types/auth";
 import CrudPage from "../../../../common/CrudPage";
 import { dateFormat } from "../offerRules";
 import { formatMoney } from "../../../../common/format";
+import { offerDateLabels } from "../../../../common/offers/functions";
+import { offerDatesForm } from "../offerRules";
 
 const ExcursionOffer = () => {
   const { user } = useContext(UserContext);
@@ -31,6 +32,7 @@ const ExcursionOffer = () => {
           "currency",
           "startDate",
           "endDate",
+          "saleUntil",
         ],
         expand: {
           facilities: { select: ["id", "name"] },
@@ -91,13 +93,12 @@ const ExcursionOffer = () => {
         {
           title: "Initial Date",
           key: "startDate",
-          render: (v: ExcursionOfferType) =>
-            dayjs(v.startDate).format(dateFormat),
+          render: (v: ExcursionOfferType) => offerDateLabels(v, dateFormat).start,
         },
         {
           title: "Final Date",
           key: "endDate",
-          render: (v: ExcursionOfferType) => dayjs(v.endDate).format(dateFormat),
+          render: (v: ExcursionOfferType) => offerDateLabels(v, dateFormat).end,
         },
         {
           title: "Facilities",
@@ -120,8 +121,7 @@ const ExcursionOffer = () => {
         availability: v.availability,
         description: v.description,
         price: v.price,
-        startDate: dayjs(v.startDate),
-        endDate: dayjs(v.endDate),
+        ...offerDatesForm(v),
         facilities: v.facilities.map((f) => f.id),
         image: v.image,
       })}

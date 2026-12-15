@@ -9,6 +9,8 @@ export interface Reserve {
   package: Package;
   userIdentities: UserIdentity[];
   quantity: number;
+  // the date of the trip chosen for a package without dates (ISO), or null
+  travelDate: string | null;
   offers: Offer[];
 }
 
@@ -41,6 +43,7 @@ export interface ReserveFormType {
   isSingleOffer: boolean;
   userIdentities: UserIdentityForm[];
   userIdentity: UserIdentityForm;
+  travelDate?: string;
 }
 
 export interface ReserveOnlineForm extends ReserveFormType {

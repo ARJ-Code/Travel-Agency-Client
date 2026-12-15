@@ -1,6 +1,5 @@
 import { useContext } from "react";
 import { Row, Tag } from "antd";
-import dayjs from "dayjs";
 import { hotelOffer } from "../../../../api/offers";
 import HotelOfferForm from "./HotelOfferForm";
 import ShowHotelOffer from "../../../show/offers/ShowHotelOffer";
@@ -11,6 +10,8 @@ import { HotelCategoryComp } from "../../../../common/service/HotelCategory";
 import CrudPage from "../../../../common/CrudPage";
 import { dateFormat } from "../offerRules";
 import { formatMoney } from "../../../../common/format";
+import { offerDateLabels } from "../../../../common/offers/functions";
+import { offerDatesForm } from "../offerRules";
 
 const HotelOfferAgency = () => {
   const { user } = useContext(UserContext);
@@ -31,6 +32,7 @@ const HotelOfferAgency = () => {
           "image",
           "startDate",
           "endDate",
+          "saleUntil",
           "availability",
         ],
         expand: {
@@ -75,12 +77,12 @@ const HotelOfferAgency = () => {
         {
           title: "Initial Date",
           key: "startDate",
-          render: (v: HotelOfferType) => dayjs(v.startDate).format(dateFormat),
+          render: (v: HotelOfferType) => offerDateLabels(v, dateFormat).start,
         },
         {
           title: "Final Date",
           key: "endDate",
-          render: (v: HotelOfferType) => dayjs(v.endDate).format(dateFormat),
+          render: (v: HotelOfferType) => offerDateLabels(v, dateFormat).end,
         },
         {
           title: "Price",
@@ -107,8 +109,7 @@ const HotelOfferAgency = () => {
         description: v.description,
         price: v.price,
         image: v.image,
-        startDate: dayjs(v.startDate),
-        endDate: dayjs(v.endDate),
+        ...offerDatesForm(v),
         availability: v.availability,
         hotelId: v.hotel.id,
         facilities: v.facilities.map((f) => f.id),

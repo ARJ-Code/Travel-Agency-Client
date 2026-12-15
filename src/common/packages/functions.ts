@@ -1,15 +1,20 @@
+import { OfferDates } from "../offers/functions";
 import { Package } from "../../types/packages";
 
-const offerDates = (v: Package, field: "startDate" | "endDate") =>
-  [...v.hotelOffers, ...v.excursionOffers, ...v.flightOffers].map((o) => o[field]);
+const offerDates = (v: Package, field: keyof OfferDates) =>
+  [...v.hotelOffers, ...v.excursionOffers, ...v.flightOffers]
+    .map((o) => o[field])
+    .filter((x): x is string => !!x)
+    .sort((a, b) => Date.parse(a) - Date.parse(b));
 
-const byInstant = (a: string, b: string) => Date.parse(a) - Date.parse(b);
-
-// when the first offer of the package starts
-export const startDate = (v: Package) => offerDates(v, "startDate").sort(byInstant)[0];
-
-// when the last offer of the package ends
-export const endDate = (v: Package) => offerDates(v, "endDate").sort(byInstant).at(-1)!;
+// the dates of a package: from the start of its first offer with dates to the
+// end of its last one; without offers with dates, the tourist chooses the date
+// of the trip, until the first end of sale of its offers
+export const packageDates = (v: Package): OfferDates => ({
+  startDate: offerDates(v, "startDate")[0] ?? null,
+  endDate: offerDates(v, "endDate").at(-1) ?? null,
+  saleUntil: offerDates(v, "saleUntil")[0] ?? null,
+});
 
 // $filter of the packages whose offers all still have places
 export const availablePackageFilter = ["hotelOffers", "excursionOffers", "flightOffers"]

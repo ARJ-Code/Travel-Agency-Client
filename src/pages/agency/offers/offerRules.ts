@@ -1,5 +1,6 @@
 import { FormRule } from "antd";
 import dayjs from "dayjs";
+import { Offer } from "../../../types/offers";
 
 export const dateFormat = "YYYY-MM-DD HH:mm";
 
@@ -16,4 +17,29 @@ export const endDateRule: FormRule = ({ getFieldValue }) => ({
       new Error("The end date must be after the start date")
     );
   },
+});
+
+// the dates of an offer form: fixed, or none and optionally the end of the sale
+export interface OfferDatesData {
+  noDates?: boolean;
+  startDate?: dayjs.Dayjs;
+  endDate?: dayjs.Dayjs;
+  saleUntil?: dayjs.Dayjs;
+}
+
+// what the API takes: both dates, or none and the end of the sale (optional)
+export const offerDatesRequest = (v: OfferDatesData) =>
+  v.noDates
+    ? { startDate: null, endDate: null, saleUntil: v.saleUntil?.toISOString() ?? null }
+    : {
+        startDate: v.startDate!.toISOString(),
+        endDate: v.endDate!.toISOString(),
+        saleUntil: null,
+      };
+
+export const offerDatesForm = (o: Offer): OfferDatesData => ({
+  noDates: !o.startDate,
+  startDate: o.startDate ? dayjs(o.startDate) : undefined,
+  endDate: o.endDate ? dayjs(o.endDate) : undefined,
+  saleUntil: o.saleUntil ? dayjs(o.saleUntil) : undefined,
 });
