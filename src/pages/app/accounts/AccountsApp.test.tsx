@@ -14,6 +14,9 @@ const account = (id: string, name: string, role: Roles, agencyName: string | nul
   createdAt: "2026-12-01T10:00:00Z",
   agencyId: agencyName ? "a1" : null,
   agencyName,
+  identityName: role === Roles.Tourist ? `${name} Pérez` : null,
+  identityDocument: role === Roles.Tourist ? "A123" : null,
+  identityNationality: role === Roles.Tourist ? "Cuban" : null,
 });
 
 const renderAs = (user: User) =>
@@ -37,6 +40,8 @@ describe("the users of the platform in the admin panel", () => {
         total: 3,
       },
       "AdminUser/u1/activation": { status: 204 },
+      "AdminUser/u1": { body: account("u1", "Ana María", Roles.Tourist) },
+      "AdminUser/u1/password": { status: 204 },
     });
     vi.stubGlobal("fetch", api);
   });
@@ -80,5 +85,55 @@ describe("the users of the platform in the admin panel", () => {
     await screen.findByText("Ana");
 
     expect(screen.getByRole("switch", { name: "Active: Eva" })).toBeEnabled();
+  });
+
+  it("edits a tourist with their identity", async () => {
+    renderAs(employee);
+    await screen.findByText("Ana");
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit Ana" }));
+    expect(await screen.findByDisplayValue("Ana Pérez")).toBeInTheDocument();
+    fireEvent.change(screen.getByDisplayValue("Ana"), { target: { value: "Ana María" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await vi.waitFor(() =>
+      expect(api).toHaveBeenCalledWith(
+        expect.stringMatching(/\/AdminUser\/u1$/i),
+        expect.objectContaining({
+          method: "PUT",
+          body: JSON.stringify({
+            name: "Ana María",
+            email: "u1@mail.com",
+            userIdentity: { name: "Ana Pérez", identityDocument: "A123", nationality: "Cuban" },
+          }),
+        })
+      )
+    );
+  });
+
+  it("sets the password of a user", async () => {
+    renderAs(employee);
+    await screen.findByText("Ana");
+
+    fireEvent.click(screen.getByRole("button", { name: "Set the password of Ana" }));
+    const [password, confirm] = await screen.findAllByLabelText(/password/i, { selector: "input" });
+    fireEvent.change(password, { target: { value: "new-password" } });
+    fireEvent.change(confirm, { target: { value: "new-password" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await vi.waitFor(() =>
+      expect(api).toHaveBeenCalledWith(
+        expect.stringMatching(/\/AdminUser\/u1\/password$/i),
+        expect.objectContaining({ method: "POST", body: JSON.stringify({ password: "new-password" }) })
+      )
+    );
+  });
+
+  it("does not let an employee of the app edit the users of the app", async () => {
+    renderAs(employee);
+    await screen.findByText("Ana");
+
+    expect(screen.queryByRole("button", { name: "Edit Eva" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit Luis" })).toBeInTheDocument();
   });
 });

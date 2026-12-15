@@ -1,4 +1,4 @@
-import { Button, Card, Checkbox, Col, DatePicker, Form, Input, Row, message } from "antd";
+import { Button, Card, Checkbox, DatePicker, Form, Input, message } from "antd";
 import dayjs from "dayjs";
 import { FC, useEffect, useState, useEffectEvent } from "react";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
@@ -7,9 +7,16 @@ import { UserIdentityForm } from "../../types/auth";
 import { ApiResponse } from "../../types/api";
 import FormModal from "../../common/FormModal";
 import { OfferDates } from "../../common/offers/functions";
+import IdentityFields from "../../common/IdentityFields";
+import RemoteSelect, { FetchOptions } from "../../common/RemoteSelect";
 
 export interface ReserveData {
   userIdentities: UserIdentityForm[];
+  // the people typed in the form (without the reserver), to save them
+  newPeople: UserIdentityForm[];
+  // saved travelers that also travel
+  travelerIds: string[];
+  saveTravelers: boolean;
   name: string;
   identityDocument: string;
   nationality: string;
@@ -35,6 +42,9 @@ export interface ReserveFormProps {
   open: boolean;
   isOnline: boolean;
   userIdentity?: UserIdentityForm;
+  // the saved travelers of the tourist: with them, the form lets them pick
+  // some and save the new people
+  travelers?: FetchOptions;
 }
 
 function isUnique(list: UserIdentityForm[]): boolean {
@@ -53,49 +63,6 @@ function isUnique(list: UserIdentityForm[]): boolean {
   return true;
 }
 
-// the name, identity document and nationality of a person, side by side on
-// wide screens
-const IdentityFields: FC<{
-  path?: (string | number)[];
-  disabled?: boolean;
-}> = ({ path = [], disabled }) => {
-  const { t } = useTranslation("reserve");
-
-  return (
-    <Row gutter={16}>
-      <Col xs={24} md={8}>
-        <Form.Item
-          name={[...path, "name"]}
-          label={t("identity.fullName")}
-          rules={[{ required: true, message: t("identity.nameRequired") }]}
-        >
-          <Input placeholder={t("identity.namePlaceholder")} disabled={disabled} />
-        </Form.Item>
-      </Col>
-      <Col xs={24} md={8}>
-        <Form.Item
-          name={[...path, "identityDocument"]}
-          label={t("identity.identityDocument")}
-          rules={[
-            { required: true, message: t("identity.identityDocumentRequired") },
-          ]}
-        >
-          <Input placeholder={t("identity.identityDocumentPlaceholder")} disabled={disabled} />
-        </Form.Item>
-      </Col>
-      <Col xs={24} md={8}>
-        <Form.Item
-          name={[...path, "nationality"]}
-          label={t("identity.nationality")}
-          rules={[{ required: true, message: t("identity.nationalityRequired") }]}
-        >
-          <Input placeholder={t("identity.nationalityPlaceholder")} disabled={disabled} />
-        </Form.Item>
-      </Col>
-    </Row>
-  );
-};
-
 const ReserveForm: FC<ReserveFormProps> = ({
   onOk,
   availability,
@@ -104,9 +71,12 @@ const ReserveForm: FC<ReserveFormProps> = ({
   isOnline,
   onCancel,
   userIdentity,
+  travelers,
 }) => {
   const { t } = useTranslation("reserve");
   const [form] = Form.useForm<ReserveFormValues>();
+  const travelerIds: string[] = Form.useWatch("travelerIds", form) ?? [];
+  const typedPeople: number = Form.useWatch("userIdentities", form)?.length ?? 0;
 
   const [includeReserver, setIncludeReserver] = useState(true);
 
@@ -115,7 +85,7 @@ const ReserveForm: FC<ReserveFormProps> = ({
     const values = form.getFieldsValue();
 
     if (includeReserver && values.userIdentities) {
-      if (values.userIdentities.length + 1 > availability) {
+      if (values.userIdentities.length + travelerIds.length + 1 > availability) {
         form.setFieldsValue({
           ...values,
           userIdentities: values.userIdentities.filter(
@@ -140,6 +110,8 @@ const ReserveForm: FC<ReserveFormProps> = ({
           nationality: userIdentity?.nationality ?? "",
         },
         userIdentities: [],
+        travelerIds: [],
+        saveTravelers: false,
         creditCard: "",
       });
       setIncludeReserver(true);
@@ -158,7 +130,8 @@ const ReserveForm: FC<ReserveFormProps> = ({
       okText={t("reserveForm.ok")}
       size="lg"
       onFinish={async (values) => {
-        let userIdentities = values.userIdentities ?? [];
+        const newPeople = values.userIdentities ?? [];
+        let userIdentities = newPeople;
 
         if (includeReserver) {
           userIdentities = userIdentities.concat([
@@ -166,7 +139,7 @@ const ReserveForm: FC<ReserveFormProps> = ({
           ]);
         }
 
-        if (userIdentities.length === 0) {
+        if (userIdentities.length + travelerIds.length === 0) {
           message.error(t("reserveForm.personRequired"));
           return;
         }
@@ -176,7 +149,14 @@ const ReserveForm: FC<ReserveFormProps> = ({
           return;
         }
 
-        return onOk({ ...values, ...values.userIdentity, userIdentities });
+        return onOk({
+          ...values,
+          ...values.userIdentity,
+          userIdentities,
+          newPeople,
+          travelerIds,
+          saveTravelers: !!values.saveTravelers,
+        });
       }}
     >
       <Card
@@ -194,6 +174,25 @@ const ReserveForm: FC<ReserveFormProps> = ({
       >
         <IdentityFields path={["userIdentity"]} disabled={isOnline} />
       </Card>
+
+      {travelers && (
+        <Form.Item
+          name="travelerIds"
+          label={t("reserveForm.savedTravelers")}
+          className="span-2"
+          extra={t("reserveForm.savedTravelersHelp")}
+        >
+          <RemoteSelect
+            mode="multiple"
+            fetchOptions={travelers}
+            placeholder={t("reserveForm.savedTravelersPlaceholder")}
+            maxCount={Math.max(
+              availability - (includeReserver ? 1 : 0) - typedPeople,
+              travelerIds.length
+            )}
+          />
+        </Form.Item>
+      )}
 
       <Form.List name="userIdentities">
         {(fields, { add, remove }) => (
@@ -217,7 +216,7 @@ const ReserveForm: FC<ReserveFormProps> = ({
                 <IdentityFields path={[field.name]} />
               </Card>
             ))}
-            {(includeReserver ? fields.length + 1 : fields.length) <
+            {(includeReserver ? fields.length + 1 : fields.length) + travelerIds.length <
               availability && (
               <Form.Item className="span-2">
                 <Button
@@ -233,6 +232,12 @@ const ReserveForm: FC<ReserveFormProps> = ({
           </>
         )}
       </Form.List>
+
+      {travelers && (
+        <Form.Item name="saveTravelers" valuePropName="checked" className="span-2">
+          <Checkbox>{t("reserveForm.saveTravelers")}</Checkbox>
+        </Form.Item>
+      )}
 
       {!dates.startDate && (
         <Form.Item

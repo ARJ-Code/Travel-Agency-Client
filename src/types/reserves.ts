@@ -48,6 +48,8 @@ export interface ReserveFormType {
 
 export interface ReserveOnlineForm extends ReserveFormType {
   creditCard: string;
+  // saved travelers (/Traveler) that also travel
+  travelerIds: string[];
 }
 
 export type ReserveTicketForm = ReserveFormType;

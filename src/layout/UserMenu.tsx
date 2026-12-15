@@ -5,6 +5,7 @@ import {
   CreditCardOutlined,
   GlobalOutlined,
   LogoutOutlined,
+  UserOutlined,
 } from "@ant-design/icons";
 import { useLocation, useNavigate } from "react-router";
 import { UserContext } from "../context/UserContext";
@@ -12,7 +13,8 @@ import { Roles } from "../types/auth";
 import { isPanelPath, panelOf } from "../common/roles";
 import { useTranslation } from "react-i18next";
 
-// the right of both bars: Log in, or the user with their reserves, their
+// the right of both bars: Log in, or the user with their reserves and profile
+// (tourists), their
 // panel (agencies and admins) and Log out
 const UserMenu: FC<{ compact?: boolean }> = ({ compact = false }) => {
   const { t } = useTranslation();
@@ -37,6 +39,11 @@ const UserMenu: FC<{ compact?: boolean }> = ({ compact = false }) => {
             key: "/reserve",
             icon: <CreditCardOutlined />,
             label: t("userMenu.myReserves"),
+          },
+          {
+            key: "/profile",
+            icon: <UserOutlined />,
+            label: t("userMenu.myProfile"),
           },
         ]
       : []),

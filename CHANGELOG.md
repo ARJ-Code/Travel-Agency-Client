@@ -19,6 +19,16 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   account cannot enter ("The account is disabled", "The agency is
   disabled"), and a session whose account or agency is disabled is closed
   and goes to the login with that reason.
+- Editing users (ARJ-Code/Travel-Agency#36): the "Users" page of the admin
+  panel edits a user (name, email, the role of a manager or employee of an
+  agency, the identity of a tourist) and sets their password. Employees of
+  the app only edit tourists and agency users. A new email, role or password
+  closes the sessions of that user, who goes to the login with "The session
+  ended, log in again".
+- My profile (ARJ-Code/Travel-Agency#39): tourists edit their name, email
+  (with their current password) and identity, and keep a list of saved
+  travelers. The reserve form lets them pick saved travelers and save the
+  new people it adds.
 - Users and agencies (ARJ-Code/Travel-Agency#3): "Users" and "Agencies"
   pages in the admin panel, paginated in the server, with filters (role,
   agency, state, name or email) and an "Active" switch. Only the admin of the

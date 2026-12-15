@@ -91,7 +91,8 @@
     "account": "Cuenta",
     "myReserves": "Mis reservas",
     "goToSite": "Ir al sitio",
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "myProfile": "Mi perfil"
   },
   "theme": {
     "light": "Modo claro",

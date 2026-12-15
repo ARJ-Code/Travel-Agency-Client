@@ -157,7 +157,22 @@
     "state": "State",
     "active": "Active",
     "inactive": "Inactive",
-    "registered": "Registered"
+    "registered": "Registered",
+    "actions": "Actions",
+    "edit": "Edit",
+    "editUser": "Edit {{name}}",
+    "editTitle": "Edit {{name}}",
+    "edited": "User edited",
+    "identity": "Identity",
+    "emailEndsSessions": "A new email ends the sessions of the user",
+    "roleEndsSessions": "A new role ends the sessions of the user",
+    "setPassword": "Set password",
+    "setPasswordOf": "Set the password of {{name}}",
+    "passwordTitle": "New password for {{name}}",
+    "passwordSet": "Password set",
+    "passwordEndsSessions": "The sessions of the user end",
+    "confirmPassword": "Confirm the password",
+    "passwordsDiffer": "The passwords are different"
   },
   "agencies": {
     "title": "Agencies",

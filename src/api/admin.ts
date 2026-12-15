@@ -1,6 +1,6 @@
 import { QueryOptions } from "odata-query";
 import { HttpMethods } from "../types/api";
-import { AdminAgency, AdminUser, AuditEntry } from "../types/admin";
+import { AdminAgency, AdminUser, AdminUserForm, AuditEntry } from "../types/admin";
 import { apiOdataWithToken, apiSingleOdataWithToken, apiWithToken } from "./fetch";
 
 // the accounts of the platform for the users of the app: read them and switch
@@ -16,7 +16,15 @@ const accountController = <T>(controller: string) => {
   return { get, getById, setActive };
 };
 
-export const adminUser = () => accountController<AdminUser>("adminUser");
+// the users of the app also edit users and set their passwords: a new email,
+// role or password ends the sessions of the user
+export const adminUser = () => ({
+  ...accountController<AdminUser>("adminUser"),
+  update: (id: string, form: AdminUserForm) =>
+    apiWithToken<AdminUserForm, AdminUser>(`adminUser/${id}`, form, HttpMethods.PUT),
+  setPassword: (id: string, password: string) =>
+    apiWithToken(`adminUser/${id}/password`, { password }, HttpMethods.POST),
+});
 
 export const adminAgency = () => accountController<AdminAgency>("adminAgency");
 
