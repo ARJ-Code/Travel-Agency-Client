@@ -1,5 +1,6 @@
 import { FormRule } from "antd";
 import dayjs from "dayjs";
+import i18n from "../../../i18n";
 import { Offer } from "../../../types/offers";
 
 export const dateFormat = "YYYY-MM-DD HH:mm";
@@ -14,7 +15,7 @@ export const endDateRule: FormRule = ({ getFieldValue }) => ({
     const start: dayjs.Dayjs | undefined = getFieldValue("startDate");
     if (!value || !start || !value.isBefore(start)) return Promise.resolve();
     return Promise.reject(
-      new Error("The end date must be after the start date")
+      new Error(i18n.t("agency:offerDates.endDateAfterStart"))
     );
   },
 });

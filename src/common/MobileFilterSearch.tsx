@@ -16,6 +16,7 @@ import { UndoOutlined, FilterFilled } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { FilterItem, FilterSearchFormProps } from "./FilterSearch";
 import RemoteSelect from "./RemoteSelect";
+import { useTranslation } from "react-i18next";
 
 export interface MobileFilterSearchProps {
   filters: FilterItem[];
@@ -30,6 +31,7 @@ const MobileFilterSearch: FC<MobileFilterSearchProps> = ({
   packageOrOffer = false,
   formProps,
 }) => {
+  const { t } = useTranslation();
   const {
     form,
     searchParams,
@@ -45,7 +47,7 @@ const MobileFilterSearch: FC<MobileFilterSearchProps> = ({
   const onFilterChange = (f: FilterItem, value?: string) => {
     const params = Object.fromEntries(searchParams);
 
-    const key = f.key ?? f.name.toLowerCase();
+    const key = f.key;
     if (value) params[key] = value;
     else delete params[key];
 
@@ -68,7 +70,7 @@ const MobileFilterSearch: FC<MobileFilterSearchProps> = ({
 
                 setSearchParams(params);
               }}
-              placeholder="Search"
+              placeholder={t("actions.search")}
             />
           </Form.Item>
         </Col>

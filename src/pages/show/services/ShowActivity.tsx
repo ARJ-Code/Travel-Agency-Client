@@ -1,4 +1,5 @@
 import { FC } from "react";
+import { useTranslation } from "react-i18next";
 import { FileTextOutlined } from "@ant-design/icons";
 import { TouristActivity } from "../../../types/services";
 import { DetailModal, DetailSection, MiniEntity } from "../../../common/Showcase";
@@ -11,31 +12,39 @@ export interface ShowTouristActivityProps {
 
 export const ShowMiniTouristActivity: FC<{
   touristActivity: TouristActivity;
-}> = ({ touristActivity }) => (
-  <MiniEntity
-    kind="Activity"
-    title={touristActivity.name}
-    subtitle={touristActivity.description}
-    image={touristActivity.image.url}
-  />
-);
+}> = ({ touristActivity }) => {
+  const { t } = useTranslation("catalog");
+
+  return (
+    <MiniEntity
+      kind={t("activitySheet.kind")}
+      title={touristActivity.name}
+      subtitle={touristActivity.description}
+      image={touristActivity.image.url}
+    />
+  );
+};
 
 const ShowTouristActivity: FC<ShowTouristActivityProps> = ({
   open,
   onOk,
   touristActivity,
-}) => (
-  <DetailModal
-    open={open}
-    onClose={onOk}
-    kind="Activity"
-    title={touristActivity.name}
-    image={touristActivity.image.url}
-  >
-    <DetailSection title="About" icon={<FileTextOutlined />}>
-      {touristActivity.description}
-    </DetailSection>
-  </DetailModal>
-);
+}) => {
+  const { t } = useTranslation("catalog");
+
+  return (
+    <DetailModal
+      open={open}
+      onClose={onOk}
+      kind={t("activitySheet.kind")}
+      title={touristActivity.name}
+      image={touristActivity.image.url}
+    >
+      <DetailSection title={t("activitySheet.about")} icon={<FileTextOutlined />}>
+        {touristActivity.description}
+      </DetailSection>
+    </DetailModal>
+  );
+};
 
 export default ShowTouristActivity;

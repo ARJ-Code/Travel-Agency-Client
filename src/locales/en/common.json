@@ -1,0 +1,121 @@
+{
+  "language": { "switch": "Español" },
+  "actions": {
+    "search": "Search",
+    "print": "Print",
+    "resetFilters": "Reset filters",
+    "close": "Close",
+    "save": "Save"
+  },
+  "table": {
+    "items_one": "{{count}} items",
+    "items_other": "{{count}} items"
+  },
+  "crudPage": {
+    "actions": "Actions",
+    "show": "Show",
+    "edit": "Edit",
+    "delete": "Delete",
+    "showEntity": "Show {{entity}}",
+    "editEntity": "Edit {{entity}}",
+    "deleteEntity": "Delete {{entity}}",
+    "deleteConfirm": "Delete this {{entity}}?",
+    "cannotUndo": "It cannot be undone.",
+    "new": "New {{entity}}",
+    "created": "{{entity}} created",
+    "edited": "{{entity}} edited",
+    "deleted": "{{entity}} deleted"
+  },
+  "filters": {
+    "title": "Filters",
+    "offer": "Offer",
+    "package": "Package",
+    "offerOrPackage": "Offer or package"
+  },
+  "offers": {
+    "anyDay": "Any day",
+    "onSaleUntil": "On sale until {{date}}",
+    "alwaysOnSale": "Always on sale",
+    "flightOffer": "Flight Offer",
+    "hotelOffer": "Hotel Offer",
+    "excursionOffer": "Excursion Offer",
+    "onlyTouristsReact": "Only tourists can react to offers"
+  },
+  "format": {
+    "hours_one": "{{count}} hours",
+    "hours_other": "{{count}} hours",
+    "hoursAndMinutes_one": "{{hours}} and {{count}} minutes",
+    "hoursAndMinutes_other": "{{hours}} and {{count}} minutes",
+    "flight": "Company {{company}}, From {{origin}} to {{destination}}"
+  },
+  "reserveOnline": {
+    "reserve": "Reserve",
+    "created": "Reserve created"
+  },
+  "offerStub": {
+    "from": "From",
+    "to": "To",
+    "available": "Available",
+    "anyDay": "Any day",
+    "until": "until {{date}}",
+    "alwaysOnSale": "always on sale"
+  },
+  "showEntities": {
+    "empty": "Nothing matches these filters. Try others or clear them."
+  },
+  "uploadImage": {
+    "upload": "Upload Image",
+    "uploaded": "{{name}} file uploaded successfully",
+    "failed": "Upload failed",
+    "connectionError": "Connection error"
+  },
+  "panel": {
+    "agency": "Agency panel",
+    "admin": "Admin panel"
+  },
+  "nav": {
+    "main": "Main",
+    "openMenu": "Open menu",
+    "book": "Book",
+    "explore": "Explore",
+    "hotels": "Hotels",
+    "excursions": "Excursions",
+    "flights": "Flights",
+    "packages": "Packages",
+    "allHotels": "All hotels",
+    "allExcursions": "All excursions",
+    "allFlights": "All flights"
+  },
+  "userMenu": {
+    "login": "Log in",
+    "account": "Account",
+    "myReserves": "My reserves",
+    "goToSite": "Go to the site",
+    "logout": "Log out"
+  },
+  "theme": {
+    "light": "Light mode",
+    "dark": "Dark mode"
+  },
+  "sider": {
+    "sellTickets": "Sell tickets",
+    "reserves": "Reserves",
+    "offers": "Offers",
+    "hotels": "Hotels",
+    "excursions": "Excursions",
+    "flights": "Flights",
+    "packages": "Packages",
+    "users": "Users",
+    "places": "Places",
+    "activities": "Activities",
+    "facilities": "Facilities",
+    "cities": "Cities"
+  },
+  "authVisual": {
+    "title": "Your next trip starts here",
+    "text": "Book hotels, excursions and flights from travel agencies, or publish your own offers."
+  },
+  "session": {
+    "expired": "Your session expired, log in again"
+  }
+}

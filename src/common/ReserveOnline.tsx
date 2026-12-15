@@ -7,6 +7,7 @@ import { reserveOnline } from "../api/reserves";
 import { ReserveOnlineForm } from "../types/reserves";
 import ReserveForm from "../pages/reserve/ReserveForm";
 import { OfferDates } from "./offers/functions";
+import { useTranslation } from "react-i18next";
 
 export interface ReserveOnlineProps {
   id: string;
@@ -28,6 +29,7 @@ const ReserveOnline: FC<ReserveOnlineProps> = ({
   dates,
   reload,
 }) => {
+  const { t } = useTranslation();
   const { user } = useContext(UserContext);
   const { create } = reserveOnline();
 
@@ -40,7 +42,7 @@ const ReserveOnline: FC<ReserveOnlineProps> = ({
     const response = await create(form);
 
     if (response.ok) {
-      message.success("Reserve created");
+      message.success(t("reserveOnline.created"));
       reload();
     }
 
@@ -59,7 +61,7 @@ const ReserveOnline: FC<ReserveOnlineProps> = ({
               onClick={() => setShow(true)}
               disabled={loading || availability <= 0}
             >
-              Reserve
+              {t("reserveOnline.reserve")}
             </Button>
           </div>
 

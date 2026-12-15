@@ -9,6 +9,7 @@ import ShowPlace, { ShowMiniPlace } from "../../show/services/ShowPlace";
 import ShowHotel from "../../show/services/ShowHotel";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
 import { useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 import { Filter } from "../../../types/odata";
 import SlideCard from "../../../common/SlideCard";
 import { HotelCategoryComp } from "../../../common/service/HotelCategory";
@@ -25,6 +26,7 @@ const categoryFilter = (params: URLSearchParams): Filter[] => {
 };
 
 const Hotels = () => {
+  const { t } = useTranslation("catalog");
   const { get } = hotel();
 
   const navigate = useNavigate();
@@ -82,7 +84,8 @@ const Hotels = () => {
         key: 5,
       },
     ],
-    name: "Category",
+    name: t("hotels.filters.category"),
+    key: "category",
     styles: { width: "120px" },
   };
 
@@ -111,13 +114,13 @@ const Hotels = () => {
             actions={(value: Hotel) => [
               <CardAction
                 icon={<EyeOutlined />}
-                label="Details"
+                label={t("card.details")}
                 onClick={() => setSelected(value)}
                 primary
               />,
               <CardAction
                 icon={<TagFilled />}
-                label="See offers"
+                label={t("card.seeOffers")}
                 onClick={() => navigate(`/offer/hotel?hotel=${value.id}`)}
               />,
             ]}

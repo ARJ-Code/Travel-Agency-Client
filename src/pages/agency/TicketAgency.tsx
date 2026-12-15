@@ -1,6 +1,7 @@
 import { Button, message, Space, Tag, Tooltip, Typography } from "antd";
 import { useState, useRef, useContext } from "react";
 import { EyeOutlined, ShoppingCartOutlined } from "@ant-design/icons";
+import { useTranslation } from "react-i18next";
 import {
   availablePackageFilter,
   getPackageAvailability,
@@ -48,6 +49,7 @@ const offerFields = {
 // The agency sells tickets for its packages and offers that have places and
 // have not started.
 const TicketAgency = () => {
+  const { t } = useTranslation("agency");
   const { get } = packageOffer();
   const { create } = reserveTicket();
   const { user } = useContext(UserContext);
@@ -109,7 +111,7 @@ const TicketAgency = () => {
     });
 
     if (response.ok) {
-      message.success("Ticket sold");
+      message.success(t("ticket.sold"));
       setReserving(undefined);
       tableRef.current.reload();
     }
@@ -119,28 +121,28 @@ const TicketAgency = () => {
   return (
     <div className="m-5">
       <div className="app-header">
-        <Typography.Title>Sell tickets</Typography.Title>
+        <Typography.Title>{t("ticket.title")}</Typography.Title>
       </div>
       <div className="m-10">
         <TableEntities
           ref={tableRef}
-          title="Packages and offers"
+          title={t("ticket.table")}
           loading={loading}
           load={load}
           columns={[
-            { title: "Name", key: "name", render: (v: Package) => v.name },
+            { title: t("ticket.name"), key: "name", render: (v: Package) => v.name },
             {
-              title: "Type",
+              title: t("ticket.type"),
               key: "type",
               render: (v: Package) =>
                 v.isSingleOffer ? (
-                  <Tag color="blue">Offer</Tag>
+                  <Tag color="blue">{t("ticket.offer")}</Tag>
                 ) : (
-                  <Tag color="green">Package</Tag>
+                  <Tag color="green">{t("ticket.package")}</Tag>
                 ),
             },
             {
-              title: "Includes",
+              title: t("ticket.includes"),
               key: "offers",
               render: (v: Package) => (
                 <Space size={[0, 4]} wrap>
@@ -155,47 +157,47 @@ const TicketAgency = () => {
               ),
             },
             {
-              title: "Dates",
+              title: t("ticket.dates"),
               key: "dates",
               render: (v: Package) => {
                 const dates = offerDateLabels(packageDates(v), "DD/MM/YYYY");
-                return packageDates(v).startDate ? `${dates.start} to ${dates.end}` : dates.end;
+                return packageDates(v).startDate ? t("ticket.dateRange", { start: dates.start, end: dates.end }) : dates.end;
               },
             },
             {
-              title: "Places",
+              title: t("ticket.places"),
               key: "availability",
               render: (v: Package) => getPackageAvailability(v),
             },
             {
-              title: "Discount",
+              title: t("ticket.discount"),
               key: "discount",
               render: (v: Package) => `${v.discount} %`,
             },
             {
-              title: "Price",
+              title: t("ticket.price"),
               key: "price",
               render: (v: Package) => formatMoney(v.price, v.currency),
             },
             {
-              title: "Actions",
+              title: t("ticket.actions"),
               key: "actions",
               fixed: "right",
               render: (v: Package) => (
                 <Space size={2}>
-                  <Tooltip title="Show">
+                  <Tooltip title={t("ticket.show")}>
                     <Button
                       type="text"
                       icon={<EyeOutlined />}
-                      aria-label="Show package"
+                      aria-label={t("ticket.showPackage")}
                       onClick={() => setShowing(v)}
                     />
                   </Tooltip>
-                  <Tooltip title="Sell a ticket">
+                  <Tooltip title={t("ticket.sell")}>
                     <Button
                       type="text"
                       icon={<ShoppingCartOutlined />}
-                      aria-label="Sell a ticket"
+                      aria-label={t("ticket.sell")}
                       onClick={() => setReserving(v)}
                     />
                   </Tooltip>

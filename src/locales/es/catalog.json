@@ -1,0 +1,111 @@
+{
+  "landing": {
+    "title": "Viaja con nosotros",
+    "lead": "Hoteles, excursiones y vuelos de agencias de viajes, en un solo lugar. Elige una oferta, resérvala y la agencia se encarga del resto.",
+    "seeOffers": "Ver ofertas",
+    "seePackages": "Ver paquetes",
+    "categoriesLabel": "Qué puedes reservar",
+    "categories": {
+      "hotels": {
+        "title": "Hoteles",
+        "text": "Estancias con los servicios que incluye cada agencia"
+      },
+      "excursions": {
+        "title": "Excursiones",
+        "text": "Lugares y actividades, algunas con una noche fuera"
+      },
+      "flights": {
+        "title": "Vuelos",
+        "text": "Asientos en las rutas que venden las agencias"
+      },
+      "packages": {
+        "title": "Paquetes",
+        "text": "Hotel, excursión y vuelo juntos, con descuento"
+      }
+    },
+    "agencies": {
+      "title": "¿Tienes una agencia de viajes?",
+      "text": "Publica tus ofertas de hoteles, excursiones y vuelos, combínalas en paquetes y vende boletos desde un mismo lugar.",
+      "register": "Registra tu agencia"
+    },
+    "madeBy": "Hecho por Jara Devs"
+  },
+  "card": {
+    "details": "Detalles",
+    "left_one": "Queda {{count}}",
+    "left_other": "Quedan {{count}}",
+    "seeOffers": "Ver ofertas",
+    "off": "{{discount}} % de descuento"
+  },
+  "hotelOffers": {
+    "filters": { "hotel": "Hotel" }
+  },
+  "flightOffers": {
+    "filters": { "flight": "Vuelo" },
+    "flightOption": "Aerolínea {{company}}, de {{origin}} a {{destination}}"
+  },
+  "excursionOffers": {
+    "filters": { "excursion": "Excursión" }
+  },
+  "packages": {
+    "filters": {
+      "excursionOffer": "Oferta de excursión",
+      "hotelOffer": "Oferta de hotel",
+      "flightOffer": "Oferta de vuelo"
+    }
+  },
+  "hotels": {
+    "filters": { "category": "Categoría" }
+  },
+  "flights": {
+    "origin": "Origen",
+    "destination": "Destino",
+    "description": "De {{origin}} a {{destination}}, duración: {{duration}}"
+  },
+  "excursions": {
+    "filters": {
+      "type": "Tipo",
+      "simple": "Simple",
+      "overNight": "Con noche"
+    }
+  },
+  "offerSheet": {
+    "price": "Precio",
+    "places": "Plazas",
+    "from": "Desde",
+    "to": "Hasta",
+    "about": "Descripción",
+    "included": "Incluye"
+  },
+  "hotelOfferSheet": { "kind": "Oferta de hotel", "hotel": "Hotel" },
+  "flightOfferSheet": { "kind": "Oferta de vuelo", "flight": "Vuelo" },
+  "excursionOfferSheet": { "kind": "Oferta de excursión", "excursion": "Excursión" },
+  "packageSheet": {
+    "kind": "Paquete",
+    "price": "Precio",
+    "discount": "Descuento",
+    "about": "Descripción",
+    "hotels": "Hoteles",
+    "excursions": "Excursiones",
+    "flights": "Vuelos"
+  },
+  "activitySheet": { "kind": "Actividad", "about": "Descripción" },
+  "citySheet": { "kind": "Ciudad", "country": "País" },
+  "placeSheet": { "kind": "Lugar", "about": "Descripción", "address": "Dirección" },
+  "hotelSheet": { "kind": "Hotel", "whereItIs": "Dónde está" },
+  "flightSheet": {
+    "kind": "Vuelo",
+    "route": "{{origin}} a {{destination}}",
+    "duration": "Duración",
+    "routeSection": "Ruta",
+    "from": "Origen",
+    "to": "Destino"
+  },
+  "excursionSheet": {
+    "kind": "Excursión",
+    "overnightKind": "Excursión con noche",
+    "places": "Lugares",
+    "activities": "Actividades",
+    "whereYouSleep": "Dónde duermes"
+  }
+}

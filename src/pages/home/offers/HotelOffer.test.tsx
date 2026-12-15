@@ -3,6 +3,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import HotelOffer from "./HotelOffer";
 import { fakeApi } from "../../../test/api";
+import i18n from "../../../i18n";
 
 const image = { id: "i", name: "pool", url: "pool.jpg" };
 
@@ -73,5 +74,22 @@ describe("the catalog of hotel offers", () => {
     expect(within(sheet).getByText("Hotel offer")).toBeInTheDocument();
     expect(within(sheet).getByText("Breakfast")).toBeInTheDocument();
     expect(within(sheet).getByText("The Ritz")).toBeInTheDocument();
+  });
+  it("speaks Spanish and asks the API in Spanish", async () => {
+    await i18n.changeLanguage("es");
+    try {
+      render(
+        <MemoryRouter>
+          <HotelOffer />
+        </MemoryRouter>
+      );
+
+      expect(await screen.findByText("Quedan 7")).toBeInTheDocument();
+      expect(screen.getByText("1200,00")).toBeInTheDocument();
+      const init = (api.mock.calls[0] as unknown[])[1] as RequestInit;
+      expect(init.headers).toMatchObject({ "Accept-Language": "es" });
+    } finally {
+      await i18n.changeLanguage("en");
+    }
   });
 });

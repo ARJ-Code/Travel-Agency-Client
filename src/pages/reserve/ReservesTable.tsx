@@ -4,6 +4,7 @@ import { ColumnsType } from "antd/es/table";
 import { TeamOutlined } from "@ant-design/icons";
 import { QueryOptions } from "odata-query";
 import dayjs from "dayjs";
+import { useTranslation } from "react-i18next";
 import TableEntities from "../../common/TableEntities";
 import { FilterItem } from "../../common/FilterSearch";
 import { odataOptions } from "../../common/odataOptions";
@@ -20,23 +21,6 @@ const cityOptions = odataOptions(city().get, {
   select: ["id", "name", "country"],
   label: (x) => `${x.name}, ${x.country}`,
 });
-
-const typeFilter: FilterItem = {
-  options: [
-    { key: "0", value: "0", label: "One person" },
-    { key: "1", value: "1", label: "Group" },
-  ],
-  name: "Reservation type",
-  key: "typeReservation",
-  styles: { width: "160px" },
-};
-
-const cityFilter: FilterItem = {
-  name: "City",
-  fetchOptions: cityOptions,
-  key: "city",
-  styles: { width: "180px" },
-};
 
 // a reserve of one person or of a group, and the reserves of a package with
 // an offer in the city: a hotel there, a flight to it or an excursion
@@ -86,6 +70,7 @@ function ReservesTable<R extends ReserveWithPayment>({
   columns,
   withCityFilter = true,
 }: ReservesTableProps<R>) {
+  const { t } = useTranslation("reserve");
   const [loading, setLoading] = useState(false);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [total, setTotal] = useState(0);
@@ -116,11 +101,28 @@ function ReservesTable<R extends ReserveWithPayment>({
     setLoading(false);
   };
 
+  const typeFilter: FilterItem = {
+    options: [
+      { key: "0", value: "0", label: t("reservesTable.onePerson") },
+      { key: "1", value: "1", label: t("reservesTable.group") },
+    ],
+    name: t("reservesTable.reservationType"),
+    key: "typeReservation",
+    styles: { width: "160px" },
+  };
+
+  const cityFilter: FilterItem = {
+    name: t("reservesTable.city"),
+    fetchOptions: cityOptions,
+    key: "city",
+    styles: { width: "180px" },
+  };
+
   const footer = () => (
     <Space size="large">
-      <Typography.Text strong>{`${total} reserves`}</Typography.Text>
+      <Typography.Text strong>{t("reservesTable.count", { count: total })}</Typography.Text>
       <Typography.Text strong>
-        {`This page: ${formatTotals(payments)}`}
+        {t("reservesTable.thisPage", { total: formatTotals(payments) })}
       </Typography.Text>
     </Space>
   );
@@ -134,39 +136,39 @@ function ReservesTable<R extends ReserveWithPayment>({
         footer={footer}
         filters={withCityFilter ? [typeFilter, cityFilter] : [typeFilter]}
         columns={[
-          { title: "Package", key: "package", render: (v: R) => v.package.name },
+          { title: t("reservesTable.package"), key: "package", render: (v: R) => v.package.name },
           {
-            title: "Price",
+            title: t("reservesTable.price"),
             key: "price",
             render: (v: R) => formatMoney(v.payment.price, v.payment.currency),
           },
           {
-            title: "Type",
+            title: t("reservesTable.type"),
             key: "type",
             render: (v: R) =>
               v.package.isSingleOffer ? (
-                <Tag color="blue">Offer</Tag>
+                <Tag color="blue">{t("reservesTable.offerTag")}</Tag>
               ) : (
-                <Tag color="green">Package</Tag>
+                <Tag color="green">{t("reservesTable.packageTag")}</Tag>
               ),
           },
           ...columns,
           {
-            title: "Travel date",
+            title: t("reservesTable.travelDate"),
             key: "travelDate",
             render: (v: R) =>
-              v.travelDate ? dayjs(v.travelDate).format("DD MMM YYYY") : "Package dates",
+              v.travelDate ? dayjs(v.travelDate).format("DD MMM YYYY") : t("reservesTable.packageDates"),
           },
-          { title: "People", key: "quantity", render: (v: R) => v.quantity },
+          { title: t("reservesTable.people"), key: "quantity", render: (v: R) => v.quantity },
           {
-            title: "Actions",
+            title: t("reservesTable.actions"),
             key: "actions",
             render: (v: R) => (
-              <Tooltip title="Show people">
+              <Tooltip title={t("reservesTable.showPeople")}>
                 <Button
                   type="text"
                   icon={<TeamOutlined />}
-                  aria-label="Show people"
+                  aria-label={t("reservesTable.showPeople")}
                   onClick={() => setSelected(v)}
                 />
               </Tooltip>

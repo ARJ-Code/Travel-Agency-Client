@@ -1,5 +1,6 @@
 import { useContext } from "react";
 import { Row, Tag } from "antd";
+import { useTranslation } from "react-i18next";
 import { hotelOffer } from "../../../../api/offers";
 import HotelOfferForm from "./HotelOfferForm";
 import ShowHotelOffer from "../../../show/offers/ShowHotelOffer";
@@ -14,13 +15,14 @@ import { offerDateLabels } from "../../../../common/offers/functions";
 import { offerDatesForm } from "../offerRules";
 
 const HotelOfferAgency = () => {
+  const { t } = useTranslation("agency");
   const { user } = useContext(UserContext);
   const agencyId = (user as UserAgencyContext).agencyId;
 
   return (
     <CrudPage
-      title="Hotel Offers"
-      entity="Hotel offer"
+      title={t("hotelOffer.title")}
+      entity={t("hotelOffer.entity")}
       controller={hotelOffer()}
       query={(search) => ({
         select: [
@@ -51,46 +53,46 @@ const HotelOfferAgency = () => {
         },
       })}
       columns={[
-        { title: "Name", key: "name", render: (v: HotelOfferType) => v.name },
+        { title: t("offerColumns.name"), key: "name", render: (v: HotelOfferType) => v.name },
         {
-          title: "Hotel",
+          title: t("offerColumns.hotel"),
           key: "hotel",
           render: (v: HotelOfferType) => v.hotel.name,
         },
         {
-          title: "Category",
+          title: t("offerColumns.category"),
           key: "category",
           render: (v: HotelOfferType) => (
             <HotelCategoryComp x={v.hotel.category} />
           ),
         },
         {
-          title: "Cant",
+          title: t("offerColumns.cant"),
           key: "availability",
           render: (v: HotelOfferType) => v.availability,
         },
         {
-          title: "Description",
+          title: t("offerColumns.description"),
           key: "description",
           render: (v: HotelOfferType) => v.description,
         },
         {
-          title: "Initial Date",
+          title: t("offerColumns.initialDate"),
           key: "startDate",
           render: (v: HotelOfferType) => offerDateLabels(v, dateFormat).start,
         },
         {
-          title: "Final Date",
+          title: t("offerColumns.finalDate"),
           key: "endDate",
           render: (v: HotelOfferType) => offerDateLabels(v, dateFormat).end,
         },
         {
-          title: "Price",
+          title: t("offerColumns.price"),
           key: "price",
           render: (v: HotelOfferType) => formatMoney(v.price, v.currency),
         },
         {
-          title: "Facilities",
+          title: t("offerColumns.facilities"),
           key: "facilities",
           render: (v: HotelOfferType) => (
             <Row>

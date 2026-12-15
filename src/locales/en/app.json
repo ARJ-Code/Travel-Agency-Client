@@ -1,0 +1,152 @@
+{
+  "shared": {
+    "name": "Name",
+    "description": "Description",
+    "image": "Image",
+    "address": "Address",
+    "saveChanges": "Save changes",
+    "introduceName": "Introduce the name",
+    "introduceDescription": "Introduce the description",
+    "introduceAddress": "Introduce the address",
+    "searchCity": "Search a city"
+  },
+  "facilityType": {
+    "hotel": "Hotel",
+    "excursion": "Excursion",
+    "flight": "Flight"
+  },
+  "activity": {
+    "title": "Tourist Activities",
+    "entity": "Tourist activity"
+  },
+  "activityForm": {
+    "edit": "Edit tourist activity",
+    "new": "New tourist activity",
+    "create": "Create tourist activity",
+    "uploadImage": "Upload an image of the activity",
+    "namePlaceholder": "Snorkeling",
+    "descriptionPlaceholder": "What the activity is about, its duration, what to bring..."
+  },
+  "city": {
+    "title": "Cities",
+    "entity": "City",
+    "country": "Country"
+  },
+  "cityForm": {
+    "edit": "Edit city",
+    "new": "New city",
+    "create": "Create city",
+    "uploadImage": "Upload an image of the city",
+    "namePlaceholder": "Havana",
+    "country": "Country",
+    "introduceCountry": "Introduce the country"
+  },
+  "excursion": {
+    "title": "Excursions",
+    "entity": "Excursion",
+    "places": "Places",
+    "activities": "Activities",
+    "hotels": "Hotels"
+  },
+  "excursionForm": {
+    "edit": "Edit excursion",
+    "new": "New excursion",
+    "create": "Create excursion",
+    "uploadImage": "Upload an image of the excursion",
+    "namePlaceholder": "Old Havana tour",
+    "places": "Places",
+    "selectPlaces": "Select the places",
+    "searchPlaces": "Search places by name",
+    "activities": "Activities",
+    "selectActivities": "Select the activities",
+    "searchActivities": "Search activities by name",
+    "hotels": "Hotels",
+    "searchHotels": "Optional, search hotels by name"
+  },
+  "facility": {
+    "title": "Facilities",
+    "entity": "Facility",
+    "type": "Type"
+  },
+  "facilityForm": {
+    "edit": "Edit facility",
+    "new": "New facility",
+    "create": "Create facility",
+    "type": "Type",
+    "selectType": "Select the type",
+    "typePlaceholder": "Hotel, flight or excursion"
+  },
+  "flight": {
+    "title": "Flights",
+    "entity": "Flight",
+    "company": "Company",
+    "origin": "Origin",
+    "destination": "Destination",
+    "duration": "Duration"
+  },
+  "flightForm": {
+    "edit": "Edit flight",
+    "new": "New flight",
+    "create": "Create flight",
+    "introduceDuration": "You must introduce a duration",
+    "sameCity": "Origin and destination must be different",
+    "company": "Company",
+    "introduceCompany": "Introduce the company",
+    "duration": "Duration",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "origin": "Origin",
+    "selectOrigin": "Select the origin",
+    "destination": "Destination",
+    "selectDestination": "Select the destination"
+  },
+  "hotel": {
+    "title": "Hotels",
+    "entity": "Hotel",
+    "category": "Category",
+    "place": "Place"
+  },
+  "hotelForm": {
+    "edit": "Edit hotel",
+    "new": "New hotel",
+    "create": "Create hotel",
+    "uploadImage": "Upload an image of the hotel",
+    "category": "Category",
+    "selectCategory": "Select the category",
+    "stars": "Stars",
+    "place": "Place",
+    "selectPlace": "Select the place",
+    "searchPlace": "Search a place by name"
+  },
+  "place": {
+    "title": "Places",
+    "entity": "Place"
+  },
+  "placeForm": {
+    "edit": "Edit place",
+    "new": "New place",
+    "create": "Create place",
+    "uploadImage": "Upload an image of the place",
+    "city": "City",
+    "selectCity": "Select the city",
+    "addressPlaceholder": "Paseo del Prado, between San José and Dragones",
+    "descriptionPlaceholder": "What makes the place worth a visit"
+  },
+  "users": {
+    "title": "Users",
+    "entity": "User",
+    "email": "Email",
+    "role": "Role",
+    "employee": "Employee"
+  },
+  "usersForm": {
+    "new": "New user",
+    "create": "Create user",
+    "email": "Email",
+    "introduceEmail": "Introduce the email",
+    "password": "Password",
+    "introducePassword": "Introduce the password",
+    "passwordLength": "The password must have at least 6 characters",
+    "passwordPlaceholder": "At least 6 characters"
+  }
+}

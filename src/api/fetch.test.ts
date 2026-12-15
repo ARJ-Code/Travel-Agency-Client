@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiNoToken, apiWithToken, SESSION_EXPIRED } from "./fetch";
 import { HttpMethods } from "../types/api";
+import i18n from "../i18n";
 
 const respond = (status: number, body?: unknown, headers: HeadersInit = {}) =>
   vi.fn().mockResolvedValue(
@@ -94,5 +95,17 @@ describe("API 2.0 responses", () => {
     expect(init.method).toBe("POST");
     expect(init.headers.Authorization).toBe("Bearer abc");
     expect(JSON.parse(init.body)).toEqual({ name: "Havana" });
+  });
+  it("asks the API to answer in the language of the app", async () => {
+    const fetch = respond(200, []);
+    vi.stubGlobal("fetch", fetch);
+
+    await i18n.changeLanguage("es");
+    await apiNoToken("City", {});
+    await apiWithToken("City/1", {}, HttpMethods.DELETE);
+    await i18n.changeLanguage("en");
+
+    for (const [, init] of fetch.mock.calls)
+      expect((init as RequestInit).headers).toMatchObject({ "Accept-Language": "es" });
   });
 });

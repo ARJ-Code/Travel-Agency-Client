@@ -1,5 +1,6 @@
 import { useContext } from "react";
 import { Row, Tag } from "antd";
+import { useTranslation } from "react-i18next";
 import { packageOffer } from "../../../api/offers";
 import { UserContext } from "../../../context/UserContext";
 import { UserAgencyContext } from "../../../types/auth";
@@ -24,6 +25,7 @@ const offerSelect = [
 ];
 
 const PackagesAgency = () => {
+  const { t } = useTranslation("agency");
   const { user } = useContext(UserContext);
   const agencyId = (user as UserAgencyContext).agencyId;
   // every offer of the package is of the agency of the user
@@ -33,8 +35,8 @@ const PackagesAgency = () => {
 
   return (
     <CrudPage
-      title="Packages"
-      entity="Package"
+      title={t("packages.title")}
+      entity={t("packages.entity")}
       controller={packageOffer()}
       query={(search) => ({
         expand: {
@@ -62,26 +64,26 @@ const PackagesAgency = () => {
         },
       })}
       columns={[
-        { title: "Name", key: "name", render: (v: Package) => v.name },
+        { title: t("packages.name"), key: "name", render: (v: Package) => v.name },
         {
-          title: "Discount",
+          title: t("packages.discount"),
           key: "discount",
           render: (v: Package) => `${v.discount}%`,
         },
         {
           key: "start",
-          title: "Initial Date",
+          title: t("packages.initialDate"),
           render: (v: Package) =>
             offerDateLabels(packageDates(v), "YYYY-MM-DD HH:mm").start,
         },
         {
           key: "end",
-          title: "Final Date",
+          title: t("packages.finalDate"),
           render: (v: Package) =>
             offerDateLabels(packageDates(v), "YYYY-MM-DD HH:mm").end,
         },
         {
-          title: "Hotel Offers",
+          title: t("packages.hotelOffers"),
           key: "hotelOffers",
           render: (v: Package) => (
             <Row>
@@ -94,7 +96,7 @@ const PackagesAgency = () => {
           ),
         },
         {
-          title: "Flight Offers",
+          title: t("packages.flightOffers"),
           key: "flightOffers",
           render: (v: Package) => (
             <Row>
@@ -107,7 +109,7 @@ const PackagesAgency = () => {
           ),
         },
         {
-          title: "Excursion Offers",
+          title: t("packages.excursionOffers"),
           key: "excursionOffers",
           render: (v: Package) => (
             <Row>
@@ -120,7 +122,7 @@ const PackagesAgency = () => {
           ),
         },
         {
-          title: "Price",
+          title: t("packages.price"),
           key: "price",
           render: (v: Package) => formatMoney(v.price, v.currency),
         },

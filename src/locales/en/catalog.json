@@ -1,0 +1,111 @@
+{
+  "landing": {
+    "title": "Travel with us",
+    "lead": "Hotels, excursions and flights from travel agencies, in one place. Pick an offer, reserve it, and the agency takes care of the rest.",
+    "seeOffers": "See offers",
+    "seePackages": "See packages",
+    "categoriesLabel": "What you can book",
+    "categories": {
+      "hotels": {
+        "title": "Hotels",
+        "text": "Stays with the facilities each agency includes"
+      },
+      "excursions": {
+        "title": "Excursions",
+        "text": "Places and activities, some with a night away"
+      },
+      "flights": {
+        "title": "Flights",
+        "text": "Seats on the routes agencies sell"
+      },
+      "packages": {
+        "title": "Packages",
+        "text": "Hotel, excursion and flight together, with a discount"
+      }
+    },
+    "agencies": {
+      "title": "Do you run a travel agency?",
+      "text": "Publish your hotel, excursion and flight offers, put them together in packages and sell tickets from the same place.",
+      "register": "Register your agency"
+    },
+    "madeBy": "Made by Jara Devs"
+  },
+  "card": {
+    "details": "Details",
+    "left_one": "{{count}} left",
+    "left_other": "{{count}} left",
+    "seeOffers": "See offers",
+    "off": "{{discount}} % off"
+  },
+  "hotelOffers": {
+    "filters": { "hotel": "Hotel" }
+  },
+  "flightOffers": {
+    "filters": { "flight": "Flight" },
+    "flightOption": "Company {{company}}, From {{origin}} to {{destination}}"
+  },
+  "excursionOffers": {
+    "filters": { "excursion": "Excursion" }
+  },
+  "packages": {
+    "filters": {
+      "excursionOffer": "Excursion Offer",
+      "hotelOffer": "Hotel Offer",
+      "flightOffer": "Flight Offer"
+    }
+  },
+  "hotels": {
+    "filters": { "category": "Category" }
+  },
+  "flights": {
+    "origin": "Origin",
+    "destination": "Destination",
+    "description": "From {{origin}} to {{destination}}, Duration: {{duration}}"
+  },
+  "excursions": {
+    "filters": {
+      "type": "Type",
+      "simple": "Simple",
+      "overNight": "Over Night"
+    }
+  },
+  "offerSheet": {
+    "price": "Price",
+    "places": "Places",
+    "from": "From",
+    "to": "To",
+    "about": "About",
+    "included": "Included"
+  },
+  "hotelOfferSheet": { "kind": "Hotel offer", "hotel": "Hotel" },
+  "flightOfferSheet": { "kind": "Flight offer", "flight": "Flight" },
+  "excursionOfferSheet": { "kind": "Excursion offer", "excursion": "Excursion" },
+  "packageSheet": {
+    "kind": "Package",
+    "price": "Price",
+    "discount": "Discount",
+    "about": "About",
+    "hotels": "Hotels",
+    "excursions": "Excursions",
+    "flights": "Flights"
+  },
+  "activitySheet": { "kind": "Activity", "about": "About" },
+  "citySheet": { "kind": "City", "country": "Country" },
+  "placeSheet": { "kind": "Place", "about": "About", "address": "Address" },
+  "hotelSheet": { "kind": "Hotel", "whereItIs": "Where it is" },
+  "flightSheet": {
+    "kind": "Flight",
+    "route": "{{origin}} to {{destination}}",
+    "duration": "Duration",
+    "routeSection": "Route",
+    "from": "From",
+    "to": "To"
+  },
+  "excursionSheet": {
+    "kind": "Excursion",
+    "overnightKind": "Overnight excursion",
+    "places": "Places",
+    "activities": "Activities",
+    "whereYouSleep": "Where you sleep"
+  }
+}

@@ -1,4 +1,5 @@
 import { FC } from "react";
+import { useTranslation } from "react-i18next";
 import { SendOutlined } from "@ant-design/icons";
 import { Flight } from "../../../types/services";
 import { buildDuration } from "../../../common/format";
@@ -21,32 +22,46 @@ export interface ShowMiniFlightProps {
   flight: Flight;
 }
 
-export const ShowMiniFlight: FC<ShowMiniFlightProps> = ({ flight }) => (
-  <MiniEntity
-    kind="Flight"
-    icon={<SendOutlined />}
-    title={`${flight.origin.name} to ${flight.destination.name}`}
-    subtitle={`${flight.company}, ${buildDuration(flight)}`}
-  />
-);
+export const ShowMiniFlight: FC<ShowMiniFlightProps> = ({ flight }) => {
+  const { t } = useTranslation("catalog");
+
+  return (
+    <MiniEntity
+      kind={t("flightSheet.kind")}
+      icon={<SendOutlined />}
+      title={t("flightSheet.route", {
+        origin: flight.origin.name,
+        destination: flight.destination.name,
+      })}
+      subtitle={`${flight.company}, ${buildDuration(flight)}`}
+    />
+  );
+};
 
 
-const ShowFlight: FC<ShowFlightProps> = ({ open, onOk, flight }) => (
-  <DetailModal
-    open={open}
-    onClose={onOk}
-    kind="Flight"
-    title={`${flight.origin.name} to ${flight.destination.name}`}
-    subtitle={flight.company}
-  >
-    <DetailFacts facts={[{ label: "Duration", value: buildDuration(flight) }]} />
-    <DetailSection title="Route" icon={<SendOutlined />}>
-      <MiniEntityList>
-        <ShowMiniCity city={flight.origin} ribbon="From" />
-        <ShowMiniCity city={flight.destination} ribbon="To" />
-      </MiniEntityList>
-    </DetailSection>
-  </DetailModal>
-);
+const ShowFlight: FC<ShowFlightProps> = ({ open, onOk, flight }) => {
+  const { t } = useTranslation("catalog");
+
+  return (
+    <DetailModal
+      open={open}
+      onClose={onOk}
+      kind={t("flightSheet.kind")}
+      title={t("flightSheet.route", {
+        origin: flight.origin.name,
+        destination: flight.destination.name,
+      })}
+      subtitle={flight.company}
+    >
+      <DetailFacts facts={[{ label: t("flightSheet.duration"), value: buildDuration(flight) }]} />
+      <DetailSection title={t("flightSheet.routeSection")} icon={<SendOutlined />}>
+        <MiniEntityList>
+          <ShowMiniCity city={flight.origin} ribbon={t("flightSheet.from")} />
+          <ShowMiniCity city={flight.destination} ribbon={t("flightSheet.to")} />
+        </MiniEntityList>
+      </DetailSection>
+    </DetailModal>
+  );
+};
 
 export default ShowFlight;

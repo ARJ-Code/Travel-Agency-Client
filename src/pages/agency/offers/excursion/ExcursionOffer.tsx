@@ -1,5 +1,6 @@
 import { useContext } from "react";
 import { Row, Tag } from "antd";
+import { useTranslation } from "react-i18next";
 import ExcursionOfferForm from "./ExcursionOfferForm";
 import { ExcursionOfferType } from "../../../../types/offers";
 import ShowExcursionOffer from "../../../show/offers/ShowExcursionOffer";
@@ -13,13 +14,14 @@ import { offerDateLabels } from "../../../../common/offers/functions";
 import { offerDatesForm } from "../offerRules";
 
 const ExcursionOffer = () => {
+  const { t } = useTranslation("agency");
   const { user } = useContext(UserContext);
   const agencyId = (user as UserAgencyContext).agencyId;
 
   return (
     <CrudPage
-      title="Excursion Offers"
-      entity="Excursion offer"
+      title={t("excursionOffer.title")}
+      entity={t("excursionOffer.entity")}
       controller={excursionOffer()}
       query={(search) => ({
         select: [
@@ -56,52 +58,52 @@ const ExcursionOffer = () => {
       })}
       columns={[
         {
-          title: "Name",
+          title: t("offerColumns.name"),
           key: "name",
           render: (v: ExcursionOfferType) => v.name,
         },
         {
-          title: "Excursion",
+          title: t("offerColumns.excursion"),
           key: "excursion",
           render: (v: ExcursionOfferType) => v.excursion.name,
         },
         {
-          title: "Type",
+          title: t("offerColumns.type"),
           key: "type",
           render: (v: ExcursionOfferType) =>
             v.excursion.hotels.length !== 0 ? (
-              <Tag color="cyan">Over Night Excursion</Tag>
+              <Tag color="cyan">{t("excursionOffer.overNight")}</Tag>
             ) : (
-              <Tag color="green">Excursion</Tag>
+              <Tag color="green">{t("excursionOffer.excursion")}</Tag>
             ),
         },
         {
-          title: "Cant",
+          title: t("offerColumns.cant"),
           key: "availability",
           render: (v: ExcursionOfferType) => v.availability,
         },
         {
-          title: "Description",
+          title: t("offerColumns.description"),
           key: "description",
           render: (v: ExcursionOfferType) => v.description,
         },
         {
-          title: "Price",
+          title: t("offerColumns.price"),
           key: "price",
           render: (v: ExcursionOfferType) => formatMoney(v.price, v.currency),
         },
         {
-          title: "Initial Date",
+          title: t("offerColumns.initialDate"),
           key: "startDate",
           render: (v: ExcursionOfferType) => offerDateLabels(v, dateFormat).start,
         },
         {
-          title: "Final Date",
+          title: t("offerColumns.finalDate"),
           key: "endDate",
           render: (v: ExcursionOfferType) => offerDateLabels(v, dateFormat).end,
         },
         {
-          title: "Facilities",
+          title: t("offerColumns.facilities"),
           key: "facilities",
           render: (v: ExcursionOfferType) => (
             <Row>

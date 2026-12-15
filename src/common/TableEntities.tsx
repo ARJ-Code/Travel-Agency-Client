@@ -11,6 +11,7 @@ import { useIsMobile } from "./responsive";
 import { PAGE_SIZE_OPTIONS, usePagination } from "./pagination";
 import RemoteSelect from "./RemoteSelect";
 import { PageQuery } from "../types/api";
+import { useTranslation } from "react-i18next";
 
 export interface TableEntitiesRef {
   reset: () => void;
@@ -44,6 +45,7 @@ const TableEntities = <T extends object>(
   }: TableEntitiesProps<T>,
   ref?: React.Ref<TableEntitiesRef>
 ) => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState<string>("");
   const [filterValues, setFilterValues] = useState<Record<string, string>>({});
 
@@ -70,7 +72,7 @@ const TableEntities = <T extends object>(
 
   const onFilterChange = (f: FilterItem, value?: string) => {
     const params = { ...filterValues };
-    const key = f.key ?? f.name.toLowerCase();
+    const key = f.key;
 
     if (value) params[key] = value;
     else delete params[key];
@@ -143,7 +145,7 @@ const TableEntities = <T extends object>(
               <Col flex="auto">
                 <Form.Item name="search">
                   <Input.Search
-                    placeholder="Search"
+                    placeholder={t("actions.search")}
                     onSearch={(v) => setSearch(v)}
                   />
                 </Form.Item>
@@ -153,7 +155,7 @@ const TableEntities = <T extends object>(
                   <Button
                     disabled={loading}
                     onClick={reset}
-                    aria-label="Reset filters"
+                    aria-label={t("actions.resetFilters")}
                     icon={<UndoOutlined />}
                   />
                 </Form.Item>
@@ -164,7 +166,7 @@ const TableEntities = <T extends object>(
                   onClick={() => print()}
                   icon={<PrinterOutlined />}
                 >
-                  {!isMobile && "Print"}
+                  {!isMobile && t("actions.print")}
                 </Button>
               </Col>
             </Row>
@@ -186,7 +188,7 @@ const TableEntities = <T extends object>(
                       onChange: pagination.onChange,
                       pageSizeOptions: PAGE_SIZE_OPTIONS,
                       showSizeChanger: !isMobile,
-                      showTotal: isMobile ? undefined : (t) => `${t} items`,
+                      showTotal: isMobile ? undefined : (count) => t("table.items", { count }),
                       // the printed page has no pagination
                       className: "no-print",
                     }}

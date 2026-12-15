@@ -2,6 +2,7 @@ import { Button, Card, Checkbox, Col, DatePicker, Form, Input, Row, message } fr
 import dayjs from "dayjs";
 import { FC, useEffect, useState, useEffectEvent } from "react";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import { useTranslation } from "react-i18next";
 import { UserIdentityForm } from "../../types/auth";
 import { ApiResponse } from "../../types/api";
 import FormModal from "../../common/FormModal";
@@ -57,39 +58,43 @@ function isUnique(list: UserIdentityForm[]): boolean {
 const IdentityFields: FC<{
   path?: (string | number)[];
   disabled?: boolean;
-}> = ({ path = [], disabled }) => (
-  <Row gutter={16}>
-    <Col xs={24} md={8}>
-      <Form.Item
-        name={[...path, "name"]}
-        label="Full name"
-        rules={[{ required: true, message: "Introduce the name" }]}
-      >
-        <Input placeholder="Ana Pérez" disabled={disabled} />
-      </Form.Item>
-    </Col>
-    <Col xs={24} md={8}>
-      <Form.Item
-        name={[...path, "identityDocument"]}
-        label="Identity document"
-        rules={[
-          { required: true, message: "Introduce the identity document" },
-        ]}
-      >
-        <Input placeholder="Passport or ID number" disabled={disabled} />
-      </Form.Item>
-    </Col>
-    <Col xs={24} md={8}>
-      <Form.Item
-        name={[...path, "nationality"]}
-        label="Nationality"
-        rules={[{ required: true, message: "Introduce the nationality" }]}
-      >
-        <Input placeholder="Cuban" disabled={disabled} />
-      </Form.Item>
-    </Col>
-  </Row>
-);
+}> = ({ path = [], disabled }) => {
+  const { t } = useTranslation("reserve");
+
+  return (
+    <Row gutter={16}>
+      <Col xs={24} md={8}>
+        <Form.Item
+          name={[...path, "name"]}
+          label={t("identity.fullName")}
+          rules={[{ required: true, message: t("identity.nameRequired") }]}
+        >
+          <Input placeholder={t("identity.namePlaceholder")} disabled={disabled} />
+        </Form.Item>
+      </Col>
+      <Col xs={24} md={8}>
+        <Form.Item
+          name={[...path, "identityDocument"]}
+          label={t("identity.identityDocument")}
+          rules={[
+            { required: true, message: t("identity.identityDocumentRequired") },
+          ]}
+        >
+          <Input placeholder={t("identity.identityDocumentPlaceholder")} disabled={disabled} />
+        </Form.Item>
+      </Col>
+      <Col xs={24} md={8}>
+        <Form.Item
+          name={[...path, "nationality"]}
+          label={t("identity.nationality")}
+          rules={[{ required: true, message: t("identity.nationalityRequired") }]}
+        >
+          <Input placeholder={t("identity.nationalityPlaceholder")} disabled={disabled} />
+        </Form.Item>
+      </Col>
+    </Row>
+  );
+};
 
 const ReserveForm: FC<ReserveFormProps> = ({
   onOk,
@@ -100,6 +105,7 @@ const ReserveForm: FC<ReserveFormProps> = ({
   onCancel,
   userIdentity,
 }) => {
+  const { t } = useTranslation("reserve");
   const [form] = Form.useForm<ReserveFormValues>();
 
   const [includeReserver, setIncludeReserver] = useState(true);
@@ -146,10 +152,10 @@ const ReserveForm: FC<ReserveFormProps> = ({
   return (
     <FormModal
       open={open}
-      title="New reserve"
+      title={t("reserveForm.title")}
       form={form}
       onCancel={onCancel}
-      okText="Reserve"
+      okText={t("reserveForm.ok")}
       size="lg"
       onFinish={async (values) => {
         let userIdentities = values.userIdentities ?? [];
@@ -161,12 +167,12 @@ const ReserveForm: FC<ReserveFormProps> = ({
         }
 
         if (userIdentities.length === 0) {
-          message.error("Select at least one person");
+          message.error(t("reserveForm.personRequired"));
           return;
         }
 
         if (!isUnique(userIdentities)) {
-          message.error("There are repeated identities");
+          message.error(t("reserveForm.repeated"));
           return;
         }
 
@@ -176,13 +182,13 @@ const ReserveForm: FC<ReserveFormProps> = ({
       <Card
         size="small"
         className="span-2 mb-5"
-        title={isOnline ? "You" : "Reserver"}
+        title={isOnline ? t("reserveForm.you") : t("reserveForm.reserver")}
         extra={
           <Checkbox
             checked={includeReserver}
             onChange={(e) => setIncludeReserver(e.target.checked)}
           >
-            {isOnline ? "Include yourself" : "Include reserver"}
+            {isOnline ? t("reserveForm.includeYourself") : t("reserveForm.includeReserver")}
           </Checkbox>
         }
       >
@@ -197,13 +203,13 @@ const ReserveForm: FC<ReserveFormProps> = ({
                 key={field.key}
                 size="small"
                 className="span-2 mb-5"
-                title={`Person ${idx + 1}`}
+                title={t("reserveForm.person", { number: idx + 1 })}
                 extra={
                   <Button
                     type="text"
                     danger
                     icon={<DeleteOutlined />}
-                    aria-label={`Remove person ${idx + 1}`}
+                    aria-label={t("reserveForm.removePerson", { number: idx + 1 })}
                     onClick={() => remove(field.name)}
                   />
                 }
@@ -220,7 +226,7 @@ const ReserveForm: FC<ReserveFormProps> = ({
                   block
                   icon={<PlusOutlined />}
                 >
-                  Add a person
+                  {t("reserveForm.addPerson")}
                 </Button>
               </Form.Item>
             )}
@@ -230,9 +236,9 @@ const ReserveForm: FC<ReserveFormProps> = ({
 
       {!dates.startDate && (
         <Form.Item
-          label="Travel date"
+          label={t("reserveForm.travelDate")}
           name="travelDate"
-          rules={[{ required: true, message: "Select the date of the trip" }]}
+          rules={[{ required: true, message: t("reserveForm.travelDateRequired") }]}
         >
           <DatePicker
             format="DD/MM/YYYY"
@@ -246,13 +252,13 @@ const ReserveForm: FC<ReserveFormProps> = ({
 
       {isOnline && (
         <Form.Item
-          label="Credit card"
+          label={t("reserveForm.creditCard")}
           name="creditCard"
           rules={[
-            { required: true, message: "Introduce the credit card" },
+            { required: true, message: t("reserveForm.creditCardRequired") },
             {
               pattern: /^\d{12,19}$/,
-              message: "The credit card has 12 to 19 digits, without spaces",
+              message: t("reserveForm.creditCardPattern"),
             },
           ]}
         >

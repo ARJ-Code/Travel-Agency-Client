@@ -3,6 +3,7 @@ import { Form, Input, Select } from "antd";
 import { FacilityFormType, FacilityType } from "../../../types/services";
 import FormModal from "../../../common/FormModal";
 import { EntityFormProps } from "../../../common/CrudPage";
+import { useTranslation } from "react-i18next";
 
 export interface FacilityFormData {
   name: string;
@@ -20,6 +21,7 @@ const FacilityForm: FC<FacilityFormProps> = ({
   values,
   open,
 }) => {
+  const { t } = useTranslation("app");
   const [form] = Form.useForm<FacilityFormData>();
 
   useEffect(() => {
@@ -31,31 +33,35 @@ const FacilityForm: FC<FacilityFormProps> = ({
   return (
     <FormModal
       open={open}
-      title={values ? "Edit facility" : "New facility"}
+      title={values ? t("facilityForm.edit") : t("facilityForm.new")}
       form={form}
       onCancel={onCancel}
-      okText={values ? "Save changes" : "Create facility"}
+      okText={values ? t("shared.saveChanges") : t("facilityForm.create")}
       onFinish={(values) => onOk({ name: values.name, type: values.type })}
     >
       <Form.Item
         name="name"
-        label="Name"
-        rules={[{ required: true, message: "Introduce the name" }]}
+        label={t("shared.name")}
+        rules={[{ required: true, message: t("shared.introduceName") }]}
       >
         <Input placeholder="Wi-Fi" />
       </Form.Item>
       <Form.Item
         name="type"
-        label="Type"
-        rules={[{ required: true, message: "Select the type" }]}
+        label={t("facilityForm.type")}
+        rules={[{ required: true, message: t("facilityForm.selectType") }]}
       >
         <Select
-          placeholder="Hotel, flight or excursion"
+          placeholder={t("facilityForm.typePlaceholder")}
           options={[
             FacilityType.Hotel,
             FacilityType.Flight,
             FacilityType.Excursion,
-          ].map((x) => ({ label: FacilityType[x], key: x, value: x }))}
+          ].map((x) => ({
+            label: t(`facilityType.${FacilityType[x].toLowerCase()}`),
+            key: x,
+            value: x,
+          }))}
         />
       </Form.Item>
     </FormModal>

@@ -2,13 +2,14 @@ import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
 import { Flight, TouristPlace } from "../types/services";
 import { Package } from "../types/packages";
+import i18n, { currentLanguage } from "../i18n";
 
 dayjs.extend(duration);
 
 // how the entities are written in the UI
 
 const currencyFormat = (currency: string) =>
-  new Intl.NumberFormat(undefined, { style: "currency", currency });
+  new Intl.NumberFormat(currentLanguage(), { style: "currency", currency });
 
 // amounts come from the API with their currency (ISO 4217): format them, and
 // take totals from the API instead of adding prices up here
@@ -39,13 +40,17 @@ export const formatTotals = (amounts: { price: number; currency: string }[]) => 
 
 export const buildDuration = (flight: Flight) => {
   const duration = dayjs.duration(flight.duration);
-  let r = `${duration.hours()} hours`;
-  if (duration.minutes() > 0) r = `${r} and ${duration.minutes()} minutes`;
-  return r;
+  const hours = i18n.t("format.hours", { count: duration.hours() });
+  if (duration.minutes() === 0) return hours;
+  return i18n.t("format.hoursAndMinutes", { hours, count: duration.minutes() });
 };
 
 export const flightLabel = (x: Flight) =>
-  `Company ${x.company}, From ${x.origin.name} to ${x.destination.name}`;
+  i18n.t("format.flight", {
+    company: x.company,
+    origin: x.origin.name,
+    destination: x.destination.name,
+  });
 
 // the address may already end with the city or the country: don't repeat them
 export const placeAddress = (place: TouristPlace) => {

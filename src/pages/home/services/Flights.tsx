@@ -9,6 +9,7 @@ import ShowFlight from "../../show/services/ShowFlight";
 import { buildDuration } from "../../../common/format";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
 import { useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 import ShowCity, { ShowMiniCity } from "../../show/services/ShowCity";
 import { idParamFilter, useCatalog } from "../../../common/catalog";
 import { odataOptions } from "../../../common/odataOptions";
@@ -19,6 +20,7 @@ const cityOptions = odataOptions(city().get, {
 });
 
 const Flights = () => {
+  const { t } = useTranslation("catalog");
   const { get } = flight();
 
   const navigate = useNavigate();
@@ -54,14 +56,16 @@ const Flights = () => {
   });
 
   const originFilter: FilterItem = {
-    name: "Origin",
+    name: t("flights.origin"),
+    key: "origin",
     fetchOptions: cityOptions,
     search: true,
     styles: { width: "150px" },
   };
 
   const destinationFilter: FilterItem = {
-    name: "Destination",
+    name: t("flights.destination"),
+    key: "destination",
     fetchOptions: cityOptions,
     search: true,
     styles: { width: "150px" },
@@ -80,10 +84,10 @@ const Flights = () => {
         content={(value: Flight) => {
           const places = [
             <div onClick={() => setSelectedCity(value.origin)}>
-              <ShowMiniCity city={value.origin} ribbon="Origin" />
+              <ShowMiniCity city={value.origin} ribbon={t("flights.origin")} />
             </div>,
             <div onClick={() => setSelectedCity(value.destination)}>
-              <ShowMiniCity city={value.destination} ribbon="Destination" />
+              <ShowMiniCity city={value.destination} ribbon={t("flights.destination")} />
             </div>,
           ];
 
@@ -92,21 +96,23 @@ const Flights = () => {
         actions={(value: Flight) => [
           <CardAction
                 icon={<EyeOutlined />}
-                label="Details"
+                label={t("card.details")}
                 onClick={() => setSelected(value)}
                 primary
               />,
           <CardAction
                 icon={<TagFilled />}
-                label="See offers"
+                label={t("card.seeOffers")}
                 onClick={() => navigate(`/offer/flight?flight=${value.id}`) }
               />,
         ]}
         convert={(value: Flight) => ({
           title: value.company,
-          description: `From ${value.origin.name} to ${
-            value.destination.name
-          }, Duration: ${buildDuration(value)}`,
+          description: t("flights.description", {
+            origin: value.origin.name,
+            destination: value.destination.name,
+            duration: buildDuration(value),
+          }),
           image: value.origin.image,
         })}
       />

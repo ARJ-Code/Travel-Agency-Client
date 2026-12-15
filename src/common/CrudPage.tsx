@@ -11,6 +11,7 @@ import { QueryOptions } from "odata-query";
 import TableEntities, { TableEntitiesRef } from "./TableEntities";
 import { FilterItem } from "./FilterSearch";
 import { ApiResponse, PageQuery } from "../types/api";
+import { useTranslation } from "react-i18next";
 
 export interface CrudController<T, F> {
   get: (query: Partial<QueryOptions<T>>) => Promise<ApiResponse<T[]>>;
@@ -63,6 +64,7 @@ function CrudPage<T extends { id: string }, F, V>({
   renderShow,
   canCreate = true,
 }: CrudPageProps<T, F, V>) {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<T>();
@@ -96,12 +98,12 @@ function CrudPage<T extends { id: string }, F, V>({
   // closes the form and reloads only if the API accepted it
   const save = async (
     request: Promise<ApiResponse<unknown>>,
-    done: string,
+    done: "crudPage.created" | "crudPage.edited",
     close: () => void
   ) => {
     const response = await request;
     if (response.ok) {
-      message.success(`${entity} ${done}`);
+      message.success(t(done, { entity }));
       close();
       tableRef.current.reload();
     }
@@ -113,34 +115,34 @@ function CrudPage<T extends { id: string }, F, V>({
     const response = await controller.remove(value.id);
 
     if (response.ok) {
-      message.success(`${entity} deleted`);
+      message.success(t("crudPage.deleted", { entity }));
       tableRef.current.reload();
     } else message.error(response.message);
     setLoading(false);
   };
 
   const actionsColumn: ColumnsType<T>[number] = {
-    title: "Actions",
+    title: t("crudPage.actions"),
     key: "actions",
     fixed: "right",
     render: (value: T) => (
       <Space size={2}>
         {renderShow && (
-          <Tooltip title="Show">
+          <Tooltip title={t("crudPage.show")}>
             <Button
               type="text"
               icon={<EyeOutlined />}
-              aria-label={`Show ${entity}`}
+              aria-label={t("crudPage.showEntity", { entity })}
               onClick={() => setShowing(value)}
             />
           </Tooltip>
         )}
         {toFormValues && controller.edit && (
-          <Tooltip title="Edit">
+          <Tooltip title={t("crudPage.edit")}>
             <Button
               type="text"
               icon={<EditOutlined />}
-              aria-label={`Edit ${entity}`}
+              aria-label={t("crudPage.editEntity", { entity })}
               onClick={() => {
                 setEditing(value);
                 setEditValues(toFormValues(value));
@@ -149,18 +151,18 @@ function CrudPage<T extends { id: string }, F, V>({
           </Tooltip>
         )}
         <Popconfirm
-          title={`Delete this ${entity.toLowerCase()}?`}
-          description="It cannot be undone."
-          okText="Delete"
+          title={t("crudPage.deleteConfirm", { entity: entity.toLowerCase() })}
+          description={t("crudPage.cannotUndo")}
+          okText={t("crudPage.delete")}
           okButtonProps={{ danger: true }}
           onConfirm={() => remove(value)}
         >
-          <Tooltip title="Delete">
+          <Tooltip title={t("crudPage.delete")}>
             <Button
               type="text"
               danger
               icon={<DeleteOutlined />}
-              aria-label={`Delete ${entity}`}
+              aria-label={t("crudPage.deleteEntity", { entity })}
             />
           </Tooltip>
         </Popconfirm>
@@ -179,7 +181,7 @@ function CrudPage<T extends { id: string }, F, V>({
             disabled={loading}
             onClick={() => setCreating(true)}
           >
-            New {entity.toLowerCase()}
+            {t("crudPage.new", { entity: entity.toLowerCase() })}
           </Button>
         )}
       </div>
@@ -198,7 +200,7 @@ function CrudPage<T extends { id: string }, F, V>({
         open={creating}
         onCancel={() => setCreating(false)}
         onOk={(form) =>
-          save(controller.create(form), "created", () => setCreating(false))
+          save(controller.create(form), "crudPage.created", () => setCreating(false))
         }
       />
       {editing && controller.edit && editValues && (
@@ -207,7 +209,7 @@ function CrudPage<T extends { id: string }, F, V>({
           values={editValues}
           onCancel={() => setEditing(undefined)}
           onOk={(form) =>
-            save(controller.edit!(form, editing.id), "edited", () =>
+            save(controller.edit!(form, editing.id), "crudPage.edited", () =>
               setEditing(undefined)
             )
           }

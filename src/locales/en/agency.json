@@ -1,0 +1,182 @@
+{
+  "form": {
+    "saveChanges": "Save changes"
+  },
+  "offerColumns": {
+    "name": "Name",
+    "hotel": "Hotel",
+    "flight": "Flight",
+    "excursion": "Excursion",
+    "category": "Category",
+    "type": "Type",
+    "cant": "Cant",
+    "description": "Description",
+    "initialDate": "Initial Date",
+    "finalDate": "Final Date",
+    "price": "Price",
+    "facilities": "Facilities"
+  },
+  "offerForm": {
+    "name": "Name",
+    "nameRequired": "Introduce the name",
+    "price": "Price",
+    "priceRequired": "Introduce the price",
+    "availability": "Availability",
+    "availabilityRequired": "Introduce the availability",
+    "description": "Description",
+    "descriptionRequired": "Introduce the description",
+    "facilities": "Facilities",
+    "image": "Image",
+    "imageRequired": "Upload an image of the offer"
+  },
+  "offerDates": {
+    "noDates": "No fixed dates",
+    "noDatesExtra": "For an offer that can be booked any day: the tourist chooses the date of the trip",
+    "saleUntil": "On sale until",
+    "saleUntilExtra": "Leave it empty to sell it always",
+    "startDate": "Start date",
+    "startDateRequired": "Select the start date",
+    "endDate": "End date",
+    "endDateRequired": "Select the end date",
+    "endDateAfterStart": "The end date must be after the start date"
+  },
+  "hotelOffer": {
+    "title": "Hotel Offers",
+    "entity": "Hotel offer"
+  },
+  "hotelOfferForm": {
+    "newTitle": "New hotel offer",
+    "editTitle": "Edit hotel offer",
+    "create": "Create hotel offer",
+    "namePlaceholder": "Weekend in Varadero",
+    "hotel": "Hotel",
+    "hotelRequired": "Select the hotel",
+    "hotelPlaceholder": "Search a hotel",
+    "availabilityPlaceholder": "Places, 1 to 999",
+    "descriptionPlaceholder": "What the offer includes, the rooms, the meals...",
+    "facilitiesPlaceholder": "Pool, Wi-Fi..."
+  },
+  "flightOffer": {
+    "title": "Flight Offers",
+    "entity": "Flight offer"
+  },
+  "flightOfferForm": {
+    "newTitle": "New flight offer",
+    "editTitle": "Edit flight offer",
+    "create": "Create flight offer",
+    "namePlaceholder": "Havana to Madrid, economy",
+    "flight": "Flight",
+    "flightRequired": "Select the flight",
+    "flightPlaceholder": "Search by company",
+    "availabilityPlaceholder": "Seats, 1 to 999",
+    "descriptionPlaceholder": "Luggage, meals, seat class...",
+    "facilitiesPlaceholder": "Wi-Fi, extra legroom..."
+  },
+  "excursionOffer": {
+    "title": "Excursion Offers",
+    "entity": "Excursion offer",
+    "overNight": "Over Night Excursion",
+    "excursion": "Excursion"
+  },
+  "excursionOfferForm": {
+    "newTitle": "New excursion offer",
+    "editTitle": "Edit excursion offer",
+    "create": "Create excursion offer",
+    "namePlaceholder": "Viñales day trip",
+    "excursion": "Excursion",
+    "excursionRequired": "Select the excursion",
+    "excursionPlaceholder": "Search an excursion",
+    "availabilityPlaceholder": "Places, 1 to 999",
+    "descriptionPlaceholder": "The itinerary, the guide, what to bring...",
+    "facilitiesPlaceholder": "Transport, lunch..."
+  },
+  "ticket": {
+    "title": "Sell tickets",
+    "table": "Packages and offers",
+    "name": "Name",
+    "type": "Type",
+    "offer": "Offer",
+    "package": "Package",
+    "includes": "Includes",
+    "dates": "Dates",
+    "dateRange": "{{start}} to {{end}}",
+    "places": "Places",
+    "discount": "Discount",
+    "price": "Price",
+    "actions": "Actions",
+    "show": "Show",
+    "showPackage": "Show package",
+    "sell": "Sell a ticket",
+    "sold": "Ticket sold"
+  },
+  "users": {
+    "title": "Users",
+    "entity": "User",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "manager": "Manager",
+    "employee": "Employee"
+  },
+  "userForm": {
+    "newTitle": "New user",
+    "editTitle": "Edit user",
+    "create": "Create user",
+    "name": "Name",
+    "nameRequired": "Introduce the name",
+    "namePlaceholder": "Ana Pérez",
+    "email": "Email",
+    "emailRequired": "Introduce the email",
+    "emailPlaceholder": "ana@agency.com",
+    "password": "Password",
+    "passwordRequired": "Introduce the password",
+    "passwordMin": "The password must have at least 6 characters",
+    "passwordPlaceholder": "At least 6 characters",
+    "role": "Role",
+    "roleRequired": "Select the role",
+    "rolePlaceholder": "Manager or employee",
+    "manager": "Manager",
+    "employee": "Employee"
+  },
+  "packages": {
+    "title": "Packages",
+    "entity": "Package",
+    "name": "Name",
+    "discount": "Discount",
+    "initialDate": "Initial Date",
+    "finalDate": "Final Date",
+    "hotelOffers": "Hotel Offers",
+    "flightOffers": "Flight Offers",
+    "excursionOffers": "Excursion Offers",
+    "price": "Price"
+  },
+  "packageForm": {
+    "newTitle": "New package",
+    "editTitle": "Edit package",
+    "create": "Create package",
+    "offerRequired": "Select at least one offer",
+    "name": "Name",
+    "nameRequired": "Introduce the name",
+    "namePlaceholder": "Havana and Varadero week",
+    "discount": "Discount",
+    "discountRange": "The discount is between 0 and 100",
+    "discountPlaceholder": "0 to 100",
+    "description": "Description",
+    "descriptionRequired": "Introduce the description",
+    "descriptionPlaceholder": "What the package includes and why it is worth it",
+    "hotelOffers": "Hotel offers",
+    "hotelOffersPlaceholder": "Search the future hotel offers of the agency",
+    "excursionOffers": "Excursion offers",
+    "excursionOffersPlaceholder": "Search the future excursion offers of the agency",
+    "flightOffers": "Flight offers",
+    "flightOffersPlaceholder": "Search the future flight offers of the agency"
+  },
+  "reserves": {
+    "title": "Reserves",
+    "ticketsSold": "Tickets sold",
+    "online": "Online reserves",
+    "tourist": "Tourist",
+    "soldBy": "Sold by",
+    "card": "Card"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "identity": {
+    "fullName": "Nombre completo",
+    "nameRequired": "Escribe el nombre",
+    "namePlaceholder": "Ana Pérez",
+    "identityDocument": "Documento de identidad",
+    "identityDocumentRequired": "Escribe el documento de identidad",
+    "identityDocumentPlaceholder": "Número de pasaporte o carné",
+    "nationality": "Nacionalidad",
+    "nationalityRequired": "Escribe la nacionalidad",
+    "nationalityPlaceholder": "Cubana"
+  },
+  "reserveForm": {
+    "title": "Nueva reserva",
+    "ok": "Reservar",
+    "personRequired": "Selecciona al menos una persona",
+    "repeated": "Hay identidades repetidas",
+    "you": "Tú",
+    "reserver": "Quien reserva",
+    "includeYourself": "Incluirte",
+    "includeReserver": "Incluir a quien reserva",
+    "person": "Persona {{number}}",
+    "removePerson": "Quitar la persona {{number}}",
+    "addPerson": "Agregar una persona",
+    "travelDate": "Fecha del viaje",
+    "travelDateRequired": "Selecciona la fecha del viaje",
+    "creditCard": "Tarjeta de crédito",
+    "creditCardRequired": "Escribe la tarjeta de crédito",
+    "creditCardPattern": "La tarjeta de crédito tiene de 12 a 19 dígitos, sin espacios"
+  },
+  "reservesTable": {
+    "onePerson": "Una persona",
+    "group": "Grupo",
+    "reservationType": "Tipo de reserva",
+    "city": "Ciudad",
+    "count_one": "{{count}} reserva",
+    "count_other": "{{count}} reservas",
+    "thisPage": "Esta página: {{total}}",
+    "package": "Paquete",
+    "price": "Precio",
+    "type": "Tipo",
+    "offerTag": "Oferta",
+    "packageTag": "Paquete",
+    "travelDate": "Fecha del viaje",
+    "packageDates": "Fechas del paquete",
+    "people": "Personas",
+    "actions": "Acciones",
+    "showPeople": "Ver personas"
+  },
+  "tourist": {
+    "title": "Mis reservas",
+    "from": "Desde",
+    "to": "Hasta"
+  },
+  "showUsers": {
+    "title": "Turistas",
+    "print": "Imprimir",
+    "name": "Nombre",
+    "identityDocument": "Documento de identidad",
+    "nationality": "Nacionalidad"
+  }
+}
