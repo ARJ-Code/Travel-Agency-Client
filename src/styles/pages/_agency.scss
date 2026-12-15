@@ -56,8 +56,17 @@
   gap: 8px;
 }
 
-.agency-pending p {
-  margin: 0 0 6px;
+// the top of the agency panel while its agency is not approved
+.agency-approval-banner {
+  margin: 20px 20px 0;
+
+  p {
+    margin: 0 0 4px;
+  }
+}
+
+.agency-documents-add {
+  margin-top: 16px;
 }
 
 .settings-fee {

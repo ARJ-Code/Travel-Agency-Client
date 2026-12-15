@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, Route, Routes } from "react-router";
 import AgencyRegister from "./AgencyRegister";
 import { UserProvider } from "../../context/UserProvider";
 import { fakeApi } from "../../test/api";
@@ -10,9 +10,12 @@ const type = (label: string, value: string) =>
 
 const renderRegister = () =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={["/auth/register/agency"]}>
       <UserProvider>
-        <AgencyRegister />
+        <Routes>
+          <Route path="/auth/register/agency" element={<AgencyRegister />} />
+          <Route path="/agency/profile" element={<p>The agency panel</p>} />
+        </Routes>
       </UserProvider>
     </MemoryRouter>
   );
@@ -57,18 +60,22 @@ describe("the registration of an agency", () => {
     expect(await screen.findByText("Registration fee: $150.00")).toBeInTheDocument();
   });
 
-  it("uploads the documents, sends the profile and waits for the approval without a session", async () => {
+  it("uploads the documents, sends the profile and logs the admin in to the agency panel", async () => {
     const api = fakeApi({
       "Settings/agency-fee": { body: { amount: 150, currency: "USD", from: "2026-12-01T00:00:00Z" } },
       AgencyDocument: { status: 201, body: { id: "d1", name: "license.pdf", type: "License" } },
       "auth/register/agency": {
         status: 201,
         body: {
+          id: "u1",
+          name: "Ana García",
+          token: "jwt",
+          role: "AdminAgency",
           agencyId: "a1",
-          name: "Sol Travel",
-          status: "Pending",
-          registrationFee: 150,
-          currency: "USD",
+          agencyName: "Sol Travel",
+          faxNumber: null,
+          agencyStatus: "Pending",
+          rejectionReason: null,
         },
       },
     });
@@ -80,9 +87,8 @@ describe("the registration of an agency", () => {
     expect(await screen.findByText("license.pdf")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Register the agency" }));
 
-    expect(await screen.findByText("Sol Travel is pending approval")).toBeInTheDocument();
-    expect(screen.getByText("Then you pay the registration fee of $150.00.")).toBeInTheDocument();
-    expect(localStorage.getItem("token")).toBeNull();
+    expect(await screen.findByText("The agency panel")).toBeInTheDocument();
+    expect(localStorage.getItem("token")).toBe("jwt");
 
     const upload = api.mock.calls.find(([url]) => /\/AgencyDocument$/.test(url.toString()));
     const form = (upload as unknown as [string, RequestInit])[1].body as FormData;

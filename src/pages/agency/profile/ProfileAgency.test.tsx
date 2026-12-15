@@ -26,6 +26,11 @@ const profile = {
   createdAt: "2026-12-01T10:00:00Z",
 };
 
+const uploadFile = (name: string) =>
+  fireEvent.change(document.querySelector('.agency-documents-upload input[type="file"]')!, {
+    target: { files: [new File(["%PDF"], name, { type: "application/pdf" })] },
+  });
+
 const renderAs = (role: Roles) => {
   const user: User = { id: "u", name: "Luis", token: "jwt", role };
   return render(
@@ -97,5 +102,46 @@ describe("the profile of the agency in its panel", () => {
     expect(
       screen.getByText("Only the admin and the managers of the agency change its profile.")
     ).toBeInTheDocument();
+  });
+
+  it("adds documents to an agency pending approval", async () => {
+    api = fakeApi({
+      "Agency/me": { body: { ...profile, status: "Pending" } },
+      "POST AgencyDocument": {
+        status: 201,
+        body: { id: "d2", name: "license.pdf", type: "License" },
+      },
+      "Agency/me/documents": { status: 204 },
+    });
+    vi.stubGlobal("fetch", api);
+    renderAs(Roles.AdminAgency);
+
+    expect(await screen.findByText(/Upload more documents for the review/)).toBeInTheDocument();
+    uploadFile("license.pdf");
+
+    await vi.waitFor(() =>
+      expect(api).toHaveBeenCalledWith(
+        expect.stringMatching(/\/Agency\/me\/documents$/),
+        expect.objectContaining({
+          method: "POST",
+          body: JSON.stringify({ documentIds: ["d2"] }),
+        })
+      )
+    );
+    // the list is read again
+    await vi.waitFor(() =>
+      expect(
+        api.mock.calls.filter(
+          ([url, init]) => /\/AgencyDocument\?/.test(url.toString()) && !init?.method?.match(/POST/)
+        ).length
+      ).toBe(2)
+    );
+  });
+
+  it("does not add documents once the agency is approved", async () => {
+    renderAs(Roles.AdminAgency);
+
+    expect(await screen.findByRole("link", { name: "tax.pdf" })).toBeInTheDocument();
+    expect(screen.queryByText(/Upload more documents for the review/)).not.toBeInTheDocument();
   });
 });

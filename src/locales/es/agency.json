@@ -185,6 +185,24 @@
     "fee": "Cuota de registro: {{fee}}",
     "readOnly": "Solo el administrador y los gerentes de la agencia cambian su perfil.",
     "save": "Guardar cambios",
-    "documents": "Documentos para la aprobación"
+    "documents": "Documentos para la aprobación",
+    "addDocuments": "Sube más documentos para la revisión: cada uno se añade a la agencia en cuanto se sube.",
+    "documentsAdded": "Documentos añadidos a la agencia"
+  },
+  "approval": {
+    "pendingTitle": "{{name}} espera la aprobación",
+    "pending": "La plataforma está revisando tu agencia. Hasta que sea aprobada no puedes crear ofertas, paquetes, reservas ni usuarios. Mientras tanto puedes completar su perfil y subir sus documentos.",
+    "rejectedTitle": "{{name}} fue rechazada",
+    "rejected": "Motivo: {{reason}}",
+    "rejectedHint": "Corrige el perfil y sube los documentos que pidió la plataforma; luego envía la agencia a revisión de nuevo.",
+    "rejectedHintMember": "Corrige el perfil y sube los documentos que pidió la plataforma; el administrador de la agencia la envía a revisión de nuevo.",
+    "toProfile": "Ir al perfil",
+    "resubmit": "Enviar a revisión de nuevo",
+    "resubmitted": "La agencia espera la aprobación de nuevo",
+    "approved": "Tu agencia fue aprobada",
+    "blocked": {
+      "Pending": "Disponible cuando la plataforma apruebe tu agencia",
+      "Rejected": "No disponible: la plataforma rechazó tu agencia"
+    }
   }
 }

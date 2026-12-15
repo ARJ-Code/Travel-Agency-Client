@@ -54,9 +54,17 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   #5, #17): the registration of an agency asks for its profile (legal name,
   tax id, country, phone, contact email, website, description, logo) and
   the documents for the approval (license, certificates: PDF, JPG or PNG up
-  to 10 MB), shows the registration fee, and ends in a "pending approval"
-  screen instead of logging in. The login shows why a pending or rejected
-  agency cannot enter, and a rejected one sends new documents from there.
+  to 10 MB) and shows the registration fee. Its admin is logged in right
+  away and lands on the profile of the agency in its panel.
+- Agencies not approved yet: their users log in and read everything, and the
+  agency panel shows a banner on top, "pending approval" (they can only
+  complete the profile and upload documents) or "rejected" with the reason
+  and, for its admin, "Send to review again". Creating, editing and deleting
+  offers, packages and users, and selling tickets, are disabled with a
+  tooltip that says why. The panel asks for the status of the agency (every
+  30 s and when the window gets the focus) and unlocks as soon as the
+  platform approves it, without logging in again. The profile page adds
+  documents for the review while the agency is not approved.
 - Review of agencies: the "Agencies" page of the admin panel starts with the
   pending ones (tabs by status, a status column) and reviews an agency (its
   profile and documents) to approve or reject it with a reason. Its admin
@@ -77,7 +85,10 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **Requires the API with the approval of agencies**
   (ARJ-Code/Travel-Agency#4, #5, #17, #37, #38): registering an agency
-  answers without a session, `/AgencyDocument`, `/Agency`, `/Settings`, and
+  answers with the session of its admin, the session of an agency user
+  brings `agencyStatus` and `rejectionReason`, `POST /Agency/me/documents`
+  and `POST /Agency/me/resubmit` (instead of `POST /auth/agency/resubmit`),
+  `/AgencyDocument`, `/Agency`, `/Settings`, and
   the review and edition of `/AdminAgency`. The fax number of an agency is
   optional, and the client never expands `agency` (the API refuses it).
 

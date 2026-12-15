@@ -2,7 +2,11 @@ import { useContext, useEffect, useState } from "react";
 import { Button, Card, Form, Typography, message } from "antd";
 import { useTranslation } from "react-i18next";
 import { agency } from "../../../api/agency";
-import { AgencyProfile, AgencyProfileForm } from "../../../types/agency";
+import {
+  AgencyProfile,
+  AgencyProfileForm,
+  UploadedAgencyDocument,
+} from "../../../types/agency";
 import { Roles } from "../../../types/auth";
 import { UserContext } from "../../../context/UserContext";
 import { showApiErrors } from "../../../common/apiErrors";
@@ -10,6 +14,7 @@ import { formatMoney } from "../../../common/format";
 import AgencyProfileFields from "../../../common/agency/AgencyProfileFields";
 import AgencyStatusTag from "../../../common/agency/AgencyStatusTag";
 import AgencyDocumentList from "../../../common/agency/AgencyDocumentList";
+import AgencyDocumentsUpload from "../../../common/agency/AgencyDocumentsUpload";
 import MySpin from "../../../layout/MySpin";
 
 const toForm = (profile: AgencyProfile): AgencyProfileForm => ({
@@ -29,13 +34,16 @@ const toForm = (profile: AgencyProfile): AgencyProfileForm => ({
 // The profile of the agency of the user. Its admin and managers edit how to
 // contact it, its description and its logo; the name, legal name, tax id and
 // country only change through the platform. Read-only for its employees.
-// Below, the documents it sent for its approval.
+// Below, the documents it sent for its approval; while it is not approved,
+// its admin and managers add more.
 const ProfileAgency = () => {
   const { t } = useTranslation("agency");
   const { user } = useContext(UserContext);
   const [form] = Form.useForm<AgencyProfileForm>();
   const [profile, setProfile] = useState<AgencyProfile>();
   const [saving, setSaving] = useState(false);
+  // remounts the list of documents after adding some
+  const [documentsVersion, setDocumentsVersion] = useState(0);
 
   const canEdit = user?.role === Roles.AdminAgency || user?.role === Roles.ManagerAgency;
 
@@ -74,7 +82,21 @@ const ProfileAgency = () => {
     message.success(t("profile.saved"));
   };
 
+  // each uploaded document is added to the agency right away
+  const attach = async (documents: UploadedAgencyDocument[]) => {
+    if (documents.length === 0) return;
+    const response = await agency().attachDocuments(documents.map((x) => x.id));
+    if (!response.ok) {
+      message.error(response.message);
+      return;
+    }
+    message.success(t("profile.documentsAdded"));
+    setDocumentsVersion((x) => x + 1);
+  };
+
   if (!profile) return <MySpin loading />;
+
+  const canAddDocuments = canEdit && profile.status !== "Approved";
 
   return (
     <div className="m-5">
@@ -121,7 +143,13 @@ const ProfileAgency = () => {
         </Form>
       </Card>
       <Card className="m-10" title={t("profile.documents")}>
-        <AgencyDocumentList agencyId={profile.id} />
+        <AgencyDocumentList key={documentsVersion} agencyId={profile.id} />
+        {canAddDocuments && (
+          <div className="agency-documents-add">
+            <Typography.Paragraph type="secondary">{t("profile.addDocuments")}</Typography.Paragraph>
+            <AgencyDocumentsUpload value={[]} onChange={attach} />
+          </div>
+        )}
       </Card>
     </div>
   );

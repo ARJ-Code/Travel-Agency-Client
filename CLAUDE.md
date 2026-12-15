@@ -69,7 +69,7 @@ src/
                                 in the panels (/agency, /app); UserMenu; MySpin
   theme.ts                      antd theme (ConfigProvider)
   pages/
-    auth/                       login, registration (tourist, agency: pending approval, resubmit)
+    auth/                       login, registration (tourist, agency: logs in to its panel)
     home/                       public catalog of offers, services and packages
     app/<entity>/               <Entity>App (table + CRUD) and <Entity>Form (modal)
     agency/                     same pattern for the agency's offers, packages, users, reserves
@@ -77,7 +77,8 @@ src/
     reserve/                    reservation form and the tourist's reserves
     profile/                    the tourist's profile and saved travelers
   common/                       TableEntities, FilterSearch (desktop/mobile), UploadImage, cards
-                                agency/: profile fields, documents upload and list, status tag
+                                agency/: profile fields, documents upload and list, status tag,
+                                useAgencyApproval (agency not approved: read-only panel) and its banner
   styles/                       styles.scss imports base/ and pages/ partials
 ```
 

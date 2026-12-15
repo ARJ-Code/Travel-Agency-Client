@@ -4,13 +4,16 @@ import { userAgency } from "../../../api/auth";
 import { Roles, UserAgency } from "../../../types/auth";
 import UserAgencyForm from "./UsersAgencyForm";
 import CrudPage from "../../../common/CrudPage";
+import { useAgencyApproval } from "../../../common/agency/approval";
 
 // the users of the agency are created and deleted, not edited
 const UsersAgency = () => {
   const { t } = useTranslation("agency");
+  const { blockedReason } = useAgencyApproval();
 
   return (
     <CrudPage
+      lockedReason={blockedReason}
       title={t("users.title")}
       entity={t("users.entity")}
       controller={userAgency()}
