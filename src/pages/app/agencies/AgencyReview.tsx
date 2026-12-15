@@ -16,22 +16,22 @@ import { DetailFacts, DetailModal, DetailSection } from "../../../common/Showcas
 import AgencyStatusTag from "../../../common/agency/AgencyStatusTag";
 import AgencyDocumentList from "../../../common/agency/AgencyDocumentList";
 import { formatMoney } from "../../../common/format";
-import RejectAgencyForm from "./RejectAgencyForm";
 
 export interface AgencyReviewProps {
   agency?: AdminAgency;
   onClose: () => void;
-  // after approving or rejecting it
+  // after approving it
   onReviewed: () => void;
+  // asks for the reason of the rejection (the form lives in the page)
+  onReject: () => void;
 }
 
 // The review of an agency by the users of the app: its whole profile, the
 // documents it sent, and approving or rejecting it (with a reason) while it
-// is pending.
-const AgencyReview: FC<AgencyReviewProps> = ({ agency, onClose, onReviewed }) => {
+// is pending, with the buttons fixed at the foot of the sheet.
+const AgencyReview: FC<AgencyReviewProps> = ({ agency, onClose, onReviewed, onReject }) => {
   const { t } = useTranslation("app");
   const [approving, setApproving] = useState(false);
-  const [rejecting, setRejecting] = useState(false);
 
   if (!agency) return null;
 
@@ -120,25 +120,11 @@ const AgencyReview: FC<AgencyReviewProps> = ({ agency, onClose, onReviewed }) =>
               {t("agencies.approve")}
             </Button>
           </Popconfirm>
-          <Button danger icon={<CloseOutlined />} onClick={() => setRejecting(true)}>
+          <Button danger icon={<CloseOutlined />} onClick={onReject}>
             {t("agencies.reject")}
           </Button>
         </Space>
       )}
-
-      <RejectAgencyForm
-        name={rejecting ? agency.name : null}
-        onCancel={() => setRejecting(false)}
-        onOk={async (reason) => {
-          const response = await adminAgency().reject(agency.id, reason);
-          if (response.ok) {
-            message.success(t("agencies.rejected", { name: agency.name }));
-            setRejecting(false);
-            onReviewed();
-          }
-          return response;
-        }}
-      />
     </DetailModal>
   );
 };

@@ -207,6 +207,8 @@
     "reasonLength": "Hasta 1000 caracteres",
     "review": "Revisar",
     "reviewAgency": "Revisar {{name}}",
+    "approveAgency": "Aprobar {{name}}",
+    "rejectAgency": "Rechazar {{name}}",
     "editAgency": "Editar {{name}}",
     "editTitle": "Editar {{name}}",
     "edited": "Agencia editada"

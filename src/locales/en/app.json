@@ -207,6 +207,8 @@
     "reasonLength": "Up to 1000 characters",
     "review": "Review",
     "reviewAgency": "Review {{name}}",
+    "approveAgency": "Approve {{name}}",
+    "rejectAgency": "Reject {{name}}",
     "editAgency": "Edit {{name}}",
     "editTitle": "Edit {{name}}",
     "edited": "Agency edited"
