@@ -27,9 +27,8 @@ import ShowHotelOffer from "../../show/offers/ShowHotelOffer";
 import ShowFlightOffer from "../../show/offers/ShowFlightOffer";
 import {
   availablePackageFilter,
-  endDate,
   getPackageAvailability,
-  startDate,
+  packageDates,
 } from "../../../common/packages/functions";
 import OfferFooterImage from "../../../common/OfferFooterImage";
 import ReserveOnline from "../../../common/ReserveOnline";
@@ -37,6 +36,7 @@ import { dateParam, searchParamsFilters, useCatalog } from "../../../common/cata
 import { FetchOptions } from "../../../common/RemoteSelect";
 import { odataOptions } from "../../../common/odataOptions";
 import { ApiResponse } from "../../../types/api";
+import { onSaleFilter } from "../../../common/offers/functions";
 
 // the offers that have not started yet, searched in the server; the date is
 // taken in every search and not when the module loads
@@ -48,7 +48,7 @@ const upcomingOfferOptions =
     odataOptions(get, {
       select: ["id", "name"],
       label: (x) => x.name,
-      filter: { startDate: { ge: new Date() } },
+      filter: onSaleFilter(),
     })(search, ids);
 
 const excursionOfferOptions = upcomingOfferOptions(excursionOffer().get);
@@ -73,7 +73,10 @@ const packageDatesFilter = (params: URLSearchParams): Filter[] => {
   const end = dateParam(params, "end");
   if (!(start && end)) return [];
 
-  const q = { all: { startDate: { ge: start }, endDate: { lt: end } } };
+  // the offers without dates can be booked any day
+  const q = {
+    all: { or: [{ and: [{ startDate: { ge: start } }, { endDate: { lt: end } }] }, { startDate: { eq: null } }] },
+  };
   return [{ hotelOffers: q, excursionOffers: q, flightOffers: q }];
 };
 
@@ -93,7 +96,7 @@ const PackageOffer = () => {
   // still have places
   const { data, loading, setLoading, reload, pagination } = useCatalog<Package>(
     (params, page) => {
-      const upcoming = { all: { startDate: { ge: new Date() } } };
+      const upcoming = { all: onSaleFilter() };
 
       return get({
         ...page,
@@ -107,6 +110,7 @@ const PackageOffer = () => {
               "startDate",
               "description",
               "endDate",
+              "saleUntil",
               "type",
               "availability",
               "reserved",
@@ -135,6 +139,7 @@ const PackageOffer = () => {
               "startDate",
               "description",
               "endDate",
+              "saleUntil",
               "type",
               "availability",
               "reserved",
@@ -156,6 +161,7 @@ const PackageOffer = () => {
               "startDate",
               "description",
               "endDate",
+              "saleUntil",
               "type",
               "availability",
               "reserved",
@@ -296,12 +302,12 @@ const PackageOffer = () => {
                       setLoading={setLoading}
                       id={value.id}
                       availability={getPackageAvailability(value)}
+                      dates={packageDates(value)}
                     />
                   }
                   price={value.price}
                   currency={value.currency}
-                  startDate={startDate(value)}
-                  endDate={endDate(value)}
+                  dates={packageDates(value)}
                 />
               ),
             })}

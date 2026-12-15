@@ -6,10 +6,13 @@ import { Button, message } from "antd";
 import { reserveOnline } from "../api/reserves";
 import { ReserveOnlineForm } from "../types/reserves";
 import ReserveForm from "../pages/reserve/ReserveForm";
+import { OfferDates } from "./offers/functions";
 
 export interface ReserveOnlineProps {
   id: string;
   availability: number;
+  // without fixed dates, the tourist chooses the date of the trip
+  dates: OfferDates;
   isSingleOffer: boolean;
   loading: boolean;
   setLoading: (loading: boolean) => void;
@@ -22,6 +25,7 @@ const ReserveOnline: FC<ReserveOnlineProps> = ({
   isSingleOffer,
   id,
   availability,
+  dates,
   reload,
 }) => {
   const { user } = useContext(UserContext);
@@ -62,6 +66,7 @@ const ReserveOnline: FC<ReserveOnlineProps> = ({
           <ReserveForm
             isOnline={true}
             availability={availability}
+            dates={dates}
             userIdentity={{
               name: userIdentity?.name ?? "",
               nationality: userIdentity?.nationality ?? "",
@@ -74,6 +79,7 @@ const ReserveOnline: FC<ReserveOnlineProps> = ({
                 isSingleOffer,
                 userIdentities: form.userIdentities,
                 creditCard: form.creditCard!,
+                travelDate: form.travelDate?.toISOString(),
                 userIdentity: {
                   name: form.name,
                   nationality: form.nationality,

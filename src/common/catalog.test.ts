@@ -12,16 +12,21 @@ describe("the filters of the url", () => {
     expect(dateParam(new URLSearchParams(), "start")).toBeUndefined();
   });
 
-  it("filters offers between two instants", () => {
+  it("filters offers between two instants, and the ones without dates", () => {
     const params = new URLSearchParams(
       "start=2027-01-15T00:00:00.000Z&end=2027-01-20T00:00:00.000Z"
     );
 
     expect(searchParamsFilters(params, { dates: true })).toEqual([
       {
-        and: [
-          { startDate: { ge: new Date("2027-01-15T00:00:00.000Z") } },
-          { endDate: { le: new Date("2027-01-20T00:00:00.000Z") } },
+        or: [
+          {
+            and: [
+              { startDate: { ge: new Date("2027-01-15T00:00:00.000Z") } },
+              { endDate: { le: new Date("2027-01-20T00:00:00.000Z") } },
+            ],
+          },
+          { startDate: { eq: null } },
         ],
       },
     ]);

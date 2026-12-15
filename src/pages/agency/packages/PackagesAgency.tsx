@@ -1,13 +1,13 @@
 import { useContext } from "react";
 import { Row, Tag } from "antd";
-import dayjs from "dayjs";
 import { packageOffer } from "../../../api/offers";
 import { UserContext } from "../../../context/UserContext";
 import { UserAgencyContext } from "../../../types/auth";
 import { Package } from "../../../types/packages";
 import { PackageForm } from "./PackagesForm";
 import ShowPackage from "../../show/offers/ShowPackage";
-import { endDate, startDate } from "../../../common/packages/functions";
+import { packageDates } from "../../../common/packages/functions";
+import { offerDateLabels } from "../../../common/offers/functions";
 import { formatMoney } from "../../../common/format";
 import CrudPage from "../../../common/CrudPage";
 
@@ -20,6 +20,7 @@ const offerSelect = [
   "type",
   "startDate",
   "endDate",
+  "saleUntil",
 ];
 
 const PackagesAgency = () => {
@@ -71,12 +72,13 @@ const PackagesAgency = () => {
           key: "start",
           title: "Initial Date",
           render: (v: Package) =>
-            dayjs(startDate(v)).format("YYYY-MM-DD HH:mm"),
+            offerDateLabels(packageDates(v), "YYYY-MM-DD HH:mm").start,
         },
         {
           key: "end",
           title: "Final Date",
-          render: (v: Package) => dayjs(endDate(v)).format("YYYY-MM-DD HH:mm"),
+          render: (v: Package) =>
+            offerDateLabels(packageDates(v), "YYYY-MM-DD HH:mm").end,
         },
         {
           title: "Hotel Offers",

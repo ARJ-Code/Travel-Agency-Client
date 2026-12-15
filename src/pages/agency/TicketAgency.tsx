@@ -1,25 +1,24 @@
 import { Button, message, Space, Tag, Tooltip, Typography } from "antd";
 import { useState, useRef, useContext } from "react";
 import { EyeOutlined, ShoppingCartOutlined } from "@ant-design/icons";
-import dayjs from "dayjs";
 import {
-  endDate,
   availablePackageFilter,
   getPackageAvailability,
-  startDate,
+  packageDates,
 } from "../../common/packages/functions";
 import { packageOffer } from "../../api/offers";
 import { formatMoney } from "../../common/format";
 import TableEntities, { TableEntitiesRef } from "../../common/TableEntities";
 import { UserContext } from "../../context/UserContext";
-import { UserAgencyContext, UserIdentityForm } from "../../types/auth";
+import { UserAgencyContext } from "../../types/auth";
 import { Package } from "../../types/packages";
 import { Offer } from "../../types/offers";
 import { Filter } from "../../types/odata";
 import { PageQuery } from "../../types/api";
 import ShowPackage from "../show/offers/ShowPackage";
-import ReserveForm from "../reserve/ReserveForm";
+import ReserveForm, { ReserveData } from "../reserve/ReserveForm";
 import { reserveTicket } from "../../api/reserves";
+import { offerDateLabels, onSaleFilter } from "../../common/offers/functions";
 
 // the three kinds of offers of a package, and the color of their tags
 const offerKinds = [
@@ -40,11 +39,11 @@ const offerFields = {
     "type",
     "startDate",
     "endDate",
+    "saleUntil",
   ],
   expand: { image: { select: ["id", "name", "url"] } },
 };
 
-const day = (date: string) => dayjs(date).format("DD/MM/YYYY");
 
 // The agency sells tickets for its packages and offers that have places and
 // have not started.
@@ -74,8 +73,7 @@ const TicketAgency = () => {
     const ownUpcoming: Filter[] = offerKinds.map(({ key }) => ({
       [key]: {
         all: {
-          agencyId: { eq: { type: "guid", value: agencyId } },
-          startDate: { ge: new Date() },
+          and: [{ agencyId: { eq: { type: "guid", value: agencyId } } }, onSaleFilter()],
         },
       },
     }));
@@ -101,12 +99,13 @@ const TicketAgency = () => {
   };
 
   // the first person of the ticket pays it
-  const sell = async (pack: Package, people: UserIdentityForm[]) => {
+  const sell = async (pack: Package, form: ReserveData) => {
     const response = await create({
       id: pack.id,
       isSingleOffer: false,
-      userIdentities: people,
-      userIdentity: people[0],
+      userIdentities: form.userIdentities,
+      userIdentity: form.userIdentities[0],
+      travelDate: form.travelDate?.toISOString(),
     });
 
     if (response.ok) {
@@ -158,7 +157,10 @@ const TicketAgency = () => {
             {
               title: "Dates",
               key: "dates",
-              render: (v: Package) => `${day(startDate(v))} to ${day(endDate(v))}`,
+              render: (v: Package) => {
+                const dates = offerDateLabels(packageDates(v), "DD/MM/YYYY");
+                return packageDates(v).startDate ? `${dates.start} to ${dates.end}` : dates.end;
+              },
             },
             {
               title: "Places",
@@ -215,8 +217,9 @@ const TicketAgency = () => {
         <ReserveForm
           isOnline={false}
           availability={getPackageAvailability(reserving)}
+          dates={packageDates(reserving)}
           open={true}
-          onOk={(form) => sell(reserving, form.userIdentities)}
+          onOk={(form) => sell(reserving, form)}
           onCancel={() => setReserving(undefined)}
         />
       )}

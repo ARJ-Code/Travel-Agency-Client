@@ -33,7 +33,13 @@ export const searchParamsFilters = (
   const start = dateParam(params, "start");
   const end = dateParam(params, "end");
   if (dates && start && end)
-    filters.push({ and: [{ startDate: { ge: start } }, { endDate: { le: end } }] });
+    // the offers without dates can be booked any day
+    filters.push({
+      or: [
+        { and: [{ startDate: { ge: start } }, { endDate: { le: end } }] },
+        { startDate: { eq: null } },
+      ],
+    });
 
   const minPrice = Number(params.get("minPrice"));
   const maxPrice = Number(params.get("maxPrice"));

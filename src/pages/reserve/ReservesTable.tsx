@@ -3,6 +3,7 @@ import { Button, message, Space, Tag, Tooltip, Typography } from "antd";
 import { ColumnsType } from "antd/es/table";
 import { TeamOutlined } from "@ant-design/icons";
 import { QueryOptions } from "odata-query";
+import dayjs from "dayjs";
 import TableEntities from "../../common/TableEntities";
 import { FilterItem } from "../../common/FilterSearch";
 import { odataOptions } from "../../common/odataOptions";
@@ -99,7 +100,7 @@ function ReservesTable<R extends ReserveWithPayment>({
     setLoading(true);
     const response = await get({
       ...page,
-      select: ["id", "quantity"] as QueryOptions<R>["select"],
+      select: ["id", "quantity", "travelDate"] as QueryOptions<R>["select"],
       expand,
       filter: {
         and: [{ package: { name: { contains: search } } }, ...buildFilter(filter)],
@@ -150,6 +151,12 @@ function ReservesTable<R extends ReserveWithPayment>({
               ),
           },
           ...columns,
+          {
+            title: "Travel date",
+            key: "travelDate",
+            render: (v: R) =>
+              v.travelDate ? dayjs(v.travelDate).format("DD MMM YYYY") : "Package dates",
+          },
           { title: "People", key: "quantity", render: (v: R) => v.quantity },
           {
             title: "Actions",

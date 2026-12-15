@@ -1,17 +1,17 @@
 import { FC, useState, useEffect } from "react";
-import { DatePicker, Form, Input, InputNumber, message } from "antd";
+import { Form, Input, InputNumber, message } from "antd";
 import { Image } from "../../../../types/api";
 import { FacilityType } from "../../../../types/services";
 import { hotel } from "../../../../api/services";
 import UploadImage from "../../../../common/UploadImage";
-import dayjs from "dayjs";
 import { HotelOfferFormType } from "../../../../types/offers";
 import { facility } from "../../../../api/services";
 import RemoteSelect from "../../../../common/RemoteSelect";
 import { odataOptions } from "../../../../common/odataOptions";
 import FormModal from "../../../../common/FormModal";
 import { EntityFormProps } from "../../../../common/CrudPage";
-import { dateFormat, disabledPast, endDateRule } from "../offerRules";
+import OfferDates from "../OfferDates";
+import { OfferDatesData, offerDatesRequest } from "../offerRules";
 
 // catalogs searched in the server while typing
 const hotelOptions = odataOptions(hotel().get, {
@@ -25,12 +25,10 @@ const hotelFacilityOptions = odataOptions(facility().get, {
   filter: { type: FacilityType[FacilityType.Hotel] },
 });
 
-export interface HotelOfferFormData {
+export interface HotelOfferFormData extends OfferDatesData {
   name: string;
   description: string;
   availability: number;
-  startDate: dayjs.Dayjs;
-  endDate: dayjs.Dayjs;
   image: Image;
   hotelId: string;
   price: number;
@@ -58,11 +56,6 @@ const HotelOfferForm: FC<HotelFormProps> = ({
     setImage(values?.image);
   }, [open, form, values]);
 
-  const disableEndDate = (current: dayjs.Dayjs) => {
-    const startDate = form.getFieldValue("startDate");
-    return current && current < startDate;
-  };
-
   return (
     <FormModal
       open={open}
@@ -81,8 +74,7 @@ const HotelOfferForm: FC<HotelFormProps> = ({
           hotelId: values.hotelId,
           price: values.price,
           availability: values.availability,
-          startDate: values.startDate.toISOString(),
-          endDate: values.endDate.toISOString(),
+          ...offerDatesRequest(values),
           description: values.description,
           imageId: image.id,
           facilities: values.facilities ?? [],
@@ -135,35 +127,7 @@ const HotelOfferForm: FC<HotelFormProps> = ({
         />
       </Form.Item>
 
-      <Form.Item
-        name="startDate"
-        label="Start date"
-        rules={[{ required: true, message: "Select the start date" }]}
-      >
-        <DatePicker
-          showTime
-          disabledDate={disabledPast}
-          allowClear={false}
-          format={dateFormat}
-        />
-      </Form.Item>
-
-      <Form.Item
-        name="endDate"
-        label="End date"
-        dependencies={["startDate"]}
-        rules={[
-          { required: true, message: "Select the end date" },
-          endDateRule,
-        ]}
-      >
-        <DatePicker
-          showTime
-          disabledDate={disableEndDate}
-          allowClear={false}
-          format={dateFormat}
-        />
-      </Form.Item>
+      <OfferDates />
 
       <Form.Item
         name="description"

@@ -1,6 +1,5 @@
 import { FC, useState, useEffect } from "react";
-import { DatePicker, Form, Input, InputNumber, message } from "antd";
-import dayjs from "dayjs";
+import { Form, Input, InputNumber, message } from "antd";
 import { FacilityType } from "../../../../types/services";
 import { FlightOfferFormType } from "../../../../types/offers";
 import { flight } from "../../../../api/services";
@@ -12,16 +11,15 @@ import { odataOptions } from "../../../../common/odataOptions";
 import { flightLabel } from "../../../../common/format";
 import FormModal from "../../../../common/FormModal";
 import { EntityFormProps } from "../../../../common/CrudPage";
-import { dateFormat, disabledPast, endDateRule } from "../offerRules";
+import OfferDates from "../OfferDates";
+import { OfferDatesData, offerDatesRequest } from "../offerRules";
 
-export interface FlightOfferFormData {
+export interface FlightOfferFormData extends OfferDatesData {
   name: string;
   flightId: string;
   availability: number;
   description: string;
   price: number;
-  startDate: dayjs.Dayjs;
-  endDate: dayjs.Dayjs;
   facilities: string[];
   image: Image;
 }
@@ -64,11 +62,6 @@ const FlightOfferForm: FC<FlightOfferFormProps> = ({
     setImage(values?.image);
   }, [open, form, values]);
 
-  const disableEndDate = (current: dayjs.Dayjs) => {
-    const startDate = form.getFieldValue("startDate");
-    return current && current < startDate;
-  };
-
   return (
     <FormModal
       open={open}
@@ -88,8 +81,7 @@ const FlightOfferForm: FC<FlightOfferFormProps> = ({
           availability: values.availability,
           description: values.description,
           price: values.price,
-          startDate: values.startDate.toISOString(),
-          endDate: values.endDate.toISOString(),
+          ...offerDatesRequest(values),
           facilities: values.facilities ?? [],
           imageId: image.id,
         });
@@ -141,35 +133,7 @@ const FlightOfferForm: FC<FlightOfferFormProps> = ({
         />
       </Form.Item>
 
-      <Form.Item
-        name="startDate"
-        label="Start date"
-        rules={[{ required: true, message: "Introduce the start date" }]}
-      >
-        <DatePicker
-          showTime
-          placeholder="Departure"
-          format={dateFormat}
-          disabledDate={disabledPast}
-        />
-      </Form.Item>
-
-      <Form.Item
-        name="endDate"
-        label="End date"
-        dependencies={["startDate"]}
-        rules={[
-          { required: true, message: "Introduce the end date" },
-          endDateRule,
-        ]}
-      >
-        <DatePicker
-          showTime
-          placeholder="Arrival"
-          format={dateFormat}
-          disabledDate={disableEndDate}
-        />
-      </Form.Item>
+      <OfferDates />
 
       <Form.Item
         name="description"

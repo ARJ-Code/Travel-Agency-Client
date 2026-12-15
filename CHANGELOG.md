@@ -5,6 +5,17 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Offers without fixed dates (ARJ-Code/Travel-Agency#22): the offer forms
+  have a "No fixed dates" switch that hides the dates and asks for an
+  optional end of the sale. The catalog, the details and the tables show
+  "Any day" and until when it is sold; the reserve and the ticket sale ask
+  for the date of the trip, and the reserve tables show it.
+- The catalog shows the offers and packages still on sale: the ones that
+  have not started and the ones without dates whose sale has not ended. A
+  search by dates includes the offers without dates.
+
 ### Changed
 
 - **Requires the API with money as decimal** (ARJ-Code/Travel-Agency#13):
