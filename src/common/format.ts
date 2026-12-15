@@ -2,13 +2,14 @@ import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
 import { Flight, TouristPlace } from "../types/services";
 import { Package } from "../types/packages";
+import { currentLanguage } from "../i18n";
 
 dayjs.extend(duration);
 
 // how the entities are written in the UI
 
 const currencyFormat = (currency: string) =>
-  new Intl.NumberFormat(undefined, { style: "currency", currency });
+  new Intl.NumberFormat(currentLanguage(), { style: "currency", currency });
 
 // amounts come from the API with their currency (ISO 4217): format them, and
 // take totals from the API instead of adding prices up here

@@ -1,4 +1,5 @@
 import { Button, Upload, message } from "antd";
+import { currentLanguage } from "../i18n";
 import { upload } from "../api/image";
 import { UploadChangeParam, UploadFile } from "antd/es/upload";
 import { FC, useEffect, useState } from "react";
@@ -26,6 +27,7 @@ const UploadImage: FC<{
 
   const uploadProps = {
     action: upload(),
+    headers: { "Accept-Language": currentLanguage() },
     accept: "image/*",
     fileList,
     onChange(info: UploadChangeParam) {

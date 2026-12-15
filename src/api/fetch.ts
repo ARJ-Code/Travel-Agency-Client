@@ -1,8 +1,12 @@
 import buildQuery, { QueryOptions } from "odata-query";
 import camelcaseKeys from "camelcase-keys";
 import { ApiResponse, HttpMethods } from "../types/api";
+import { currentLanguage } from "../i18n";
 
 const baseUrl: string | undefined = import.meta.env.VITE_API_URL;
+
+// the API answers its messages in the language of the app
+const language = () => ({ "Accept-Language": currentLanguage() });
 
 export const fetchNoToken = (
   endpoint: string,
@@ -12,11 +16,12 @@ export const fetchNoToken = (
   const url = `${baseUrl}/${endpoint}`;
 
   if (method === HttpMethods.GET) {
-    return fetch(url);
+    return fetch(url, { headers: language() });
   } else {
     return fetch(url, {
       method,
       headers: {
+        ...language(),
         "Content-Type": "application/json",
       },
       body: JSON.stringify(data),
@@ -37,6 +42,7 @@ export const fetchWithToken = (
     return fetch(url, {
       method,
       headers: {
+        ...language(),
         Authorization: `Bearer ${token}`,
       },
     });
@@ -44,6 +50,7 @@ export const fetchWithToken = (
     return fetch(url, {
       method,
       headers: {
+        ...language(),
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },

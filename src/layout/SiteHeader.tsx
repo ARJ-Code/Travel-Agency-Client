@@ -6,6 +6,7 @@ import logo from "../assets/logo.jpg";
 import { useIsMobile } from "../common/responsive";
 import UserMenu from "./UserMenu";
 import ThemeToggle from "./ThemeToggle";
+import LanguageToggle from "./LanguageToggle";
 
 // what you can book, then the catalog of the services they are made of
 const offerLinks = [
@@ -48,6 +49,7 @@ const SiteHeader: FC = () => {
         />
         {brand}
         <div className="site-header-end">
+          <LanguageToggle />
           <ThemeToggle />
           <UserMenu compact />
         </div>
@@ -108,6 +110,7 @@ const SiteHeader: FC = () => {
         </Dropdown>
       </nav>
       <div className="site-header-end">
+        <LanguageToggle />
         <ThemeToggle />
         <UserMenu />
       </div>

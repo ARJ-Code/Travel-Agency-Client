@@ -5,6 +5,7 @@ import { UserContext } from "../context/UserContext";
 import { panelOf } from "../common/roles";
 import UserMenu from "./UserMenu";
 import ThemeToggle from "./ThemeToggle";
+import LanguageToggle from "./LanguageToggle";
 
 interface MyHeaderProps {
   isMobile: boolean;
@@ -30,6 +31,7 @@ const MyHeader: FC<MyHeaderProps> = ({ isMobile, openMenu }) => {
         <Typography.Text strong>{panel?.name}</Typography.Text>
       </div>
       <div className="site-header-end">
+        <LanguageToggle />
         <ThemeToggle />
         <UserMenu compact={isMobile} />
       </div>
