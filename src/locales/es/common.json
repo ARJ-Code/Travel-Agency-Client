@@ -109,7 +109,11 @@
     "places": "Lugares",
     "activities": "Actividades",
     "facilities": "Servicios",
-    "cities": "Ciudades"
+    "cities": "Ciudades",
+    "employees": "Empleados",
+    "accounts": "Usuarios",
+    "agencies": "Agencias",
+    "audit": "Auditoría"
   },
   "authVisual": {
     "title": "Tu próximo viaje empieza aquí",
@@ -117,5 +121,22 @@
   },
   "session": {
     "expired": "Tu sesión expiró, inicia sesión de nuevo"
+  },
+  "activation": {
+    "state": "Estado",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "activated": "Activado: {{label}}",
+    "deactivated": "Desactivado: {{label}}",
+    "switch": "Activo: {{label}}"
+  },
+  "roles": {
+    "User": "Usuario",
+    "Tourist": "Turista",
+    "AdminAgency": "Admin de agencia",
+    "ManagerAgency": "Gerente de agencia",
+    "EmployeeAgency": "Empleado de agencia",
+    "AdminApp": "Admin de la app",
+    "EmployeeApp": "Empleado de la app"
   }
 }

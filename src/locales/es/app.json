@@ -148,5 +148,46 @@
     "introducePassword": "Escribe la contraseña",
     "passwordLength": "La contraseña debe tener al menos 6 caracteres",
     "passwordPlaceholder": "Al menos 6 caracteres"
+  },
+  "accounts": {
+    "title": "Usuarios",
+    "email": "Correo",
+    "role": "Rol",
+    "agency": "Agencia",
+    "state": "Estado",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "registered": "Registro"
+  },
+  "agencies": {
+    "title": "Agencias",
+    "fax": "Fax",
+    "users": "Usuarios",
+    "offers": "Ofertas"
+  },
+  "audit": {
+    "title": "Auditoría",
+    "when": "Cuándo",
+    "action": "Acción",
+    "target": "Objeto",
+    "who": "Quién",
+    "change": "Cambio",
+    "activated": "Activación: {{target}}",
+    "deactivated": "Desactivación: {{target}}",
+    "targets": {
+      "User": "Usuario",
+      "Agency": "Agencia",
+      "HotelOffer": "Oferta de hotel",
+      "ExcursionOffer": "Oferta de excursión",
+      "FlightOffer": "Oferta de vuelo",
+      "Package": "Paquete",
+      "Hotel": "Hotel",
+      "Excursion": "Excursión",
+      "Flight": "Vuelo",
+      "TouristPlace": "Lugar turístico",
+      "TouristActivity": "Actividad turística",
+      "Facility": "Facilidad",
+      "City": "Ciudad"
+    }
   }
 }

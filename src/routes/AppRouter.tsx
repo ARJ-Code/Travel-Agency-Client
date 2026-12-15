@@ -9,6 +9,9 @@ import PrivateRoutes from "./PrivateRoutes";
 import { Roles } from "../types/auth";
 import FacilityApp from "../pages/app/facility/FacilityApp";
 import CityApp from "../pages/app/city/CityApp";
+import AccountsApp from "../pages/app/accounts/AccountsApp";
+import AgenciesApp from "../pages/app/agencies/AgenciesApp";
+import AuditLog from "../pages/audit/AuditLog";
 
 const AppRoute = () => (
   <Routes>
@@ -18,6 +21,9 @@ const AppRoute = () => (
         <PrivateRoutes component={UsersApp} requiredRoles={[Roles.AdminApp]} />
       }
     ></Route>
+    <Route path="/accounts" element={<AccountsApp />}></Route>
+    <Route path="/agencies" element={<AgenciesApp />}></Route>
+    <Route path="/audit" element={<AuditLog />}></Route>
     <Route path="/city" element={<CityApp />}></Route>
     <Route path="/facility" element={<FacilityApp />}></Route>
     <Route path="/hotel" element={<HotelApp />}></Route>

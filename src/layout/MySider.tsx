@@ -2,17 +2,20 @@ import { useLocation, useNavigate } from "react-router";
 import logo from "../assets/logo.jpg";
 import {
   ApartmentOutlined,
+  AuditOutlined,
   BankOutlined,
   CompassOutlined,
   CreditCardOutlined,
   EnvironmentOutlined,
   GiftOutlined,
   SendOutlined,
+  ShopOutlined,
   TagOutlined,
   TagsOutlined,
   TeamOutlined,
   ToolOutlined,
   TrophyOutlined,
+  UserOutlined,
 } from "@ant-design/icons";
 
 import React, { FC, useContext } from "react";
@@ -69,6 +72,7 @@ const MySider: FC<MySiderProps> = ({ collapsed, onNavigate }) => {
               getItem(t("sider.flights"), "/agency/offer/flight", <SendOutlined />),
             ]),
             getItem(t("sider.packages"), "/agency/package", <GiftOutlined />),
+            getItem(t("sider.audit"), "/agency/audit", <AuditOutlined />),
           ]
         : []),
       ...(user?.role === Roles.AdminAgency
@@ -85,8 +89,12 @@ const MySider: FC<MySiderProps> = ({ collapsed, onNavigate }) => {
     getItem(t("sider.activities"), "/app/activity", <TrophyOutlined />),
     getItem(t("sider.facilities"), "/app/facility", <ToolOutlined />),
     getItem(t("sider.cities"), "/app/city", <BankOutlined />),
+    getItem(t("sider.accounts"), "/app/accounts", <UserOutlined />),
+    getItem(t("sider.agencies"), "/app/agencies", <ShopOutlined />),
+    getItem(t("sider.audit"), "/app/audit", <AuditOutlined />),
+    // the employees of the app, which only its admin registers
     ...(user?.role === Roles.AdminApp
-      ? [getItem(t("sider.users"), "/app/users", <TeamOutlined />)]
+      ? [getItem(t("sider.employees"), "/app/users", <TeamOutlined />)]
       : []),
   ];
 

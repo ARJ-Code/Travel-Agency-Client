@@ -51,6 +51,8 @@ export interface Offer {
   facilities: Facility[];
   // places already reserved: the available ones are availability - reserved
   reserved: number;
+  // in the lists of the panel (the public ones only bring what can be sold)
+  isActive?: boolean;
 }
 
 export interface FlightOfferType extends Offer {
