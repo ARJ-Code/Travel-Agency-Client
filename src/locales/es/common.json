@@ -114,7 +114,9 @@
     "employees": "Empleados",
     "accounts": "Usuarios",
     "agencies": "Agencias",
-    "audit": "Auditoría"
+    "audit": "Auditoría",
+    "agencyProfile": "Perfil de la agencia",
+    "settings": "Ajustes"
   },
   "authVisual": {
     "title": "Tu próximo viaje empieza aquí",
@@ -139,5 +141,51 @@
     "EmployeeAgency": "Empleado de agencia",
     "AdminApp": "Admin de la app",
     "EmployeeApp": "Empleado de la app"
+  },
+  "agencyStatus": {
+    "Pending": "Pendiente",
+    "Approved": "Aprobada",
+    "Rejected": "Rechazada"
+  },
+  "agencyFields": {
+    "name": "Nombre de la agencia",
+    "legalName": "Razón social",
+    "taxId": "Identificación fiscal",
+    "country": "País",
+    "address": "Dirección",
+    "phone": "Teléfono",
+    "contactEmail": "Correo de contacto",
+    "website": "Sitio web",
+    "faxNumber": "Número de fax",
+    "description": "Descripción",
+    "logo": "Logo",
+    "introduceName": "Escribe el nombre de la agencia",
+    "introduceLegalName": "Escribe la razón social",
+    "introduceTaxId": "Escribe la identificación fiscal",
+    "introduceCountry": "Escribe el país",
+    "introduceAddress": "Escribe la dirección",
+    "introducePhone": "Escribe el teléfono",
+    "introduceContactEmail": "Escribe el correo de contacto",
+    "invalidPhone": "Dígitos, espacios, paréntesis y guiones, de 6 a 30, con un + opcional al inicio",
+    "invalidEmail": "Ese correo no es válido",
+    "invalidWebsite": "Una dirección completa que empiece por http:// o https://",
+    "faxNumberMin": "El número de fax debe ser mayor que 0",
+    "tooLong": "Hasta {{max}} caracteres",
+    "lockedNote": "El nombre, la razón social, la identificación fiscal y el país no se cambian aquí: contacta a la plataforma para cambiarlos."
+  },
+  "agencyDocuments": {
+    "type": "Tipo de documento",
+    "types": {
+      "License": "Licencia",
+      "RegistrationCertificate": "Certificado de registro",
+      "TaxCertificate": "Certificado fiscal",
+      "Other": "Otro"
+    },
+    "upload": "Subir un documento",
+    "uploaded": "{{name}} subido",
+    "invalidType": "Solo archivos PDF, JPG y PNG",
+    "tooLarge": "El archivo puede tener hasta 10 MB",
+    "remove": "Quitar {{name}}",
+    "none": "Sin documentos"
   }
 }

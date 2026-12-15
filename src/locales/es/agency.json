@@ -178,5 +178,13 @@
     "tourist": "Turista",
     "soldBy": "Vendido por",
     "card": "Tarjeta"
+  },
+  "profile": {
+    "title": "Perfil de la agencia",
+    "saved": "Perfil guardado",
+    "fee": "Cuota de registro: {{fee}}",
+    "readOnly": "Solo el administrador y los gerentes de la agencia cambian su perfil.",
+    "save": "Guardar cambios",
+    "documents": "Documentos para la aprobación"
   }
 }

@@ -13,6 +13,7 @@ const AppRoute = lazy(() => import("./AppRouter"));
 const AgencyRoute = lazy(() => import("./AgencyRouter"));
 const ReservesTourist = lazy(() => import("../pages/reserve/ReserveTourist"));
 const ProfileTourist = lazy(() => import("../pages/profile/ProfileTourist"));
+const AgencyPage = lazy(() => import("../pages/home/agency/AgencyPage"));
 
 export const WebRouter = () => {
   return (
@@ -21,6 +22,8 @@ export const WebRouter = () => {
         <Route path="/offer/*" element={<OfferRoute />}></Route>
         <Route path="/service/*" element={<ServiceRoute />}></Route>
         <Route path="/package" element={<Packages />}></Route>
+        {/* the public page of an agency (not under /agency, the panel) */}
+        <Route path="/agencies/:id" element={<AgencyPage />}></Route>
         <Route
           path="/reserve"
           element={

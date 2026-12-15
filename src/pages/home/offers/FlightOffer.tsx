@@ -23,6 +23,7 @@ import {
 import ReserveOnline from "../../../common/ReserveOnline";
 import OfferFooterImage from "../../../common/OfferFooterImage";
 import {
+  agencyParamFilter,
   idParamFilter,
   searchParamsFilters,
   useCatalog,
@@ -76,6 +77,7 @@ const FlightOffer = () => {
           "saleUntil",
           "price",
           "currency",
+          "agencyId",
         ],
         expand: {
           image: { select: ["id", "name", "url"] },
@@ -98,6 +100,7 @@ const FlightOffer = () => {
         filter: {
           and: [
             ...idParamFilter(params, "flight", "flight"),
+            ...agencyParamFilter(params),
             ...searchParamsFilters(params, { dates: true, price: true }),
             onSaleFilter(),
             availableOfferFilter,

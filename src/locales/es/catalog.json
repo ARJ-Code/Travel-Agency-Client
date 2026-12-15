@@ -69,13 +69,26 @@
       "overNight": "Con noche"
     }
   },
+  "agencyPage": {
+    "kind": "Agencia de viajes",
+    "hotels": "Ofertas de hotel",
+    "excursions": "Ofertas de excursión",
+    "flights": "Ofertas de vuelo",
+    "seeAll_one": "Ver {{count}} en el catálogo",
+    "seeAll_other": "Ver las {{count}} en el catálogo",
+    "noOffers": "No hay ofertas a la venta",
+    "notFound": "Agencia no encontrada",
+    "home": "Ir al inicio"
+  },
   "offerSheet": {
     "price": "Precio",
     "places": "Plazas",
     "from": "Desde",
     "to": "Hasta",
     "about": "Descripción",
-    "included": "Incluye"
+    "included": "Incluye",
+    "agency": "Agencia",
+    "seeAgency": "Ver la agencia"
   },
   "hotelOfferSheet": { "kind": "Oferta de hotel", "hotel": "Hotel" },
   "flightOfferSheet": { "kind": "Oferta de vuelo", "flight": "Vuelo" },

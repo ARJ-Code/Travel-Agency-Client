@@ -1,20 +1,38 @@
-import { useRef, useState } from "react";
-import { message, Typography } from "antd";
+import { useContext, useRef, useState } from "react";
+import { Button, message, Segmented, Space, Tooltip, Typography } from "antd";
+import { EditOutlined, EyeOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
 import { adminAgency } from "../../../api/admin";
 import { AdminAgency } from "../../../types/admin";
+import { AgencyStatus, agencyStatuses } from "../../../types/agency";
 import { PageQuery } from "../../../types/api";
+import { Roles } from "../../../types/auth";
 import { Filter } from "../../../types/odata";
+import { UserContext } from "../../../context/UserContext";
 import TableEntities, { TableEntitiesRef } from "../../../common/TableEntities";
 import ActiveSwitch from "../../../common/ActiveSwitch";
+import AgencyStatusTag from "../../../common/agency/AgencyStatusTag";
+import AgencyReview from "./AgencyReview";
+import AgencyForm from "./AgencyForm";
 
-// Every agency of the platform, for the users of the app: an inactive agency
-// blocks all its users and its offers are no longer sold.
+type StatusTab = AgencyStatus | "All";
+
+// Every agency of the platform, for the users of the app, the pending ones
+// first: reviewing them (approve or reject), switching them on and off (an
+// inactive agency blocks all its users and its offers are no longer sold) and,
+// for the admin of the app, editing their whole profile.
 const AgenciesApp = () => {
   const { t } = useTranslation("app");
+  const { t: tc } = useTranslation();
+  const { user } = useContext(UserContext);
   const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState<StatusTab>("Pending");
+  const [reviewing, setReviewing] = useState<AdminAgency>();
+  const [editing, setEditing] = useState<AdminAgency>();
   const tableRef = useRef<TableEntitiesRef>({ reload: () => {}, reset: () => {} });
+
+  const isAdmin = user?.role === Roles.AdminApp;
 
   const load = async (
     filters: Record<string, string>,
@@ -23,7 +41,11 @@ const AgenciesApp = () => {
     setDataValue: (data: AdminAgency[], total?: number) => void
   ) => {
     const conditions: Filter[] = [];
-    if (search) conditions.push({ name: { contains: search } });
+    if (status !== "All") conditions.push({ status: { eq: status } });
+    if (search)
+      conditions.push({
+        or: [{ name: { contains: search } }, { legalName: { contains: search } }],
+      });
     if (filters.isActive) conditions.push({ isActive: { eq: filters.isActive === "true" } });
 
     setLoading(true);
@@ -44,7 +66,18 @@ const AgenciesApp = () => {
         <Typography.Title>{t("agencies.title")}</Typography.Title>
       </div>
       <div className="m-10">
+        <Segmented<StatusTab>
+          className="agency-status-tabs"
+          value={status}
+          onChange={setStatus}
+          options={[
+            ...agencyStatuses.map((x) => ({ value: x, label: tc(`agencyStatus.${x}`) })),
+            { value: "All", label: t("agencies.all") },
+          ]}
+        />
+        {/* a new status starts the table again, on its first page */}
         <TableEntities<AdminAgency>
+          key={status}
           ref={tableRef}
           title={t("agencies.title")}
           loading={loading}
@@ -62,8 +95,22 @@ const AgenciesApp = () => {
           ]}
           columns={[
             { title: t("shared.name"), key: "name", render: (v: AdminAgency) => v.name },
-            { title: t("shared.address"), key: "address", render: (v: AdminAgency) => v.address },
-            { title: t("agencies.fax"), key: "faxNumber", render: (v: AdminAgency) => v.faxNumber },
+            {
+              title: t("agencies.legalName"),
+              key: "legalName",
+              render: (v: AdminAgency) => v.legalName,
+            },
+            { title: t("agencies.country"), key: "country", render: (v: AdminAgency) => v.country },
+            {
+              title: t("agencies.status"),
+              key: "status",
+              render: (v: AdminAgency) => <AgencyStatusTag status={v.status} />,
+            },
+            {
+              title: t("agencies.documents"),
+              key: "documentCount",
+              render: (v: AdminAgency) => v.documentCount,
+            },
             { title: t("agencies.users"), key: "userCount", render: (v: AdminAgency) => v.userCount },
             { title: t("agencies.offers"), key: "offerCount", render: (v: AdminAgency) => v.offerCount },
             {
@@ -83,9 +130,60 @@ const AgenciesApp = () => {
                 />
               ),
             },
+            {
+              title: t("accounts.actions"),
+              key: "actions",
+              fixed: "right",
+              render: (v: AdminAgency) => (
+                <Space size={2}>
+                  <Tooltip title={t("agencies.review")}>
+                    <Button
+                      type="text"
+                      icon={<EyeOutlined />}
+                      aria-label={t("agencies.reviewAgency", { name: v.name })}
+                      onClick={() => setReviewing(v)}
+                    />
+                  </Tooltip>
+                  {isAdmin && (
+                    <Tooltip title={t("accounts.edit")}>
+                      <Button
+                        type="text"
+                        icon={<EditOutlined />}
+                        aria-label={t("agencies.editAgency", { name: v.name })}
+                        onClick={() => setEditing(v)}
+                      />
+                    </Tooltip>
+                  )}
+                </Space>
+              ),
+            },
           ]}
         />
       </div>
+
+      <AgencyReview
+        agency={reviewing}
+        onClose={() => setReviewing(undefined)}
+        onReviewed={() => {
+          setReviewing(undefined);
+          tableRef.current.reload();
+        }}
+      />
+      {isAdmin && (
+        <AgencyForm
+          agency={editing}
+          onCancel={() => setEditing(undefined)}
+          onOk={async (form) => {
+            const response = await adminAgency().update(editing!.id, form);
+            if (response.ok) {
+              message.success(t("agencies.edited"));
+              setEditing(undefined);
+              tableRef.current.reload();
+            }
+            return response;
+          }}
+        />
+      )}
     </div>
   );
 };

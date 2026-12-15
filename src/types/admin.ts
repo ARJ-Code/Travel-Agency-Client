@@ -1,4 +1,5 @@
 import { Roles, UserIdentityForm } from "./auth";
+import { AgencyStatus } from "./agency";
 
 // a user of any kind, as the users of the app list them (/AdminUser)
 export interface AdminUser {
@@ -31,8 +32,26 @@ export interface AdminUserForm {
 export interface AdminAgency {
   id: string;
   name: string;
-  faxNumber: number;
+  legalName: string;
+  taxId: string;
+  country: string;
   address: string;
+  phone: string;
+  contactEmail: string;
+  website: string | null;
+  description: string | null;
+  faxNumber: number | null;
+  logoId: string | null;
+  logoUrl: string | null;
+  status: AgencyStatus;
+  // who approved or rejected it, and when
+  reviewedById: string | null;
+  reviewedAt: string | null;
+  rejectionReason: string | null;
+  // what it pays to register, fixed when it registered
+  registrationFee: number;
+  currency: string;
+  documentCount: number;
   isActive: boolean;
   createdAt: string;
   userCount: number;

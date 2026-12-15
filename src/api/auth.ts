@@ -14,6 +14,7 @@ import {
   apiOdataWithToken,
 } from "./fetch";
 import { QueryOptions } from "odata-query";
+import { AgencyRegistration, AgencyResubmitForm } from "../types/agency";
 import { UserAgency, UserAgencyFormType } from "../types/auth";
 
 export const authService = () => {
@@ -22,14 +23,26 @@ export const authService = () => {
   }
 
   const login = (data: LoginForm) => method<LoginForm>(data, "login");
+  // an agency waits for the approval of the app: no session
   const registerAgency = (data: AgencyRegisterForm) =>
-    method<AgencyRegisterForm>(data, "register/agency");
+    apiNoToken<AgencyRegisterForm, AgencyRegistration>(
+      "auth/register/agency",
+      data,
+      HttpMethods.POST
+    );
+  // a rejected agency sends new documents and waits again
+  const resubmitAgency = (data: AgencyResubmitForm) =>
+    apiNoToken<AgencyResubmitForm, AgencyRegistration>(
+      "auth/agency/resubmit",
+      data,
+      HttpMethods.POST
+    );
   const registerTourist = (data: TouristRegisterForm) =>
     method<TouristRegisterForm>(data, "register/tourist");
   const renew = () =>
     apiWithToken<unknown, User>("auth/renew", {}, HttpMethods.POST);
 
-  return { login, registerAgency, registerTourist, renew };
+  return { login, registerAgency, resubmitAgency, registerTourist, renew };
 };
 
 export const usersController = <T1, T2>(controller: string) => {

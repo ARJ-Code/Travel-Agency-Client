@@ -1,14 +1,16 @@
 import { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { Tag } from "antd";
-import { CheckCircleOutlined, FileTextOutlined } from "@ant-design/icons";
+import { CheckCircleOutlined, FileTextOutlined, ShopOutlined } from "@ant-design/icons";
+import { Link } from "react-router";
 import { Offer } from "../../../types/offers";
 import { Facility } from "../../../types/services";
 import { DetailFacts, DetailSection } from "../../../common/Showcase";
 import { formatMoney } from "../../../common/format";
 import { offerDateLabels } from "../../../common/offers/functions";
 
-// what every offer detail shows: description, price, dates and facilities
+// what every offer detail shows: description, price, dates, facilities and a
+// link to the public page of its agency
 export const OfferDetailCommon: FC<{
   offer: Offer;
   facilities?: Facility[];
@@ -36,6 +38,11 @@ export const OfferDetailCommon: FC<{
               <Tag key={f.id}>{f.name}</Tag>
             ))}
           </div>
+        </DetailSection>
+      )}
+      {offer.agencyId && (
+        <DetailSection title={t("offerSheet.agency")} icon={<ShopOutlined />}>
+          <Link to={`/agencies/${offer.agencyId}`}>{t("offerSheet.seeAgency")}</Link>
         </DetailSection>
       )}
     </>

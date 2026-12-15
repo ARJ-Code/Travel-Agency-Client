@@ -34,7 +34,7 @@ export interface Offer {
   id: string;
   name: string;
   availability: number;
-  agencyId: number;
+  agencyId: string;
   description: string;
   price: number;
   // ISO 4217 code of the price

@@ -114,7 +114,9 @@
     "employees": "Employees",
     "accounts": "Users",
     "agencies": "Agencies",
-    "audit": "Audit"
+    "audit": "Audit",
+    "agencyProfile": "Agency profile",
+    "settings": "Settings"
   },
   "authVisual": {
     "title": "Your next trip starts here",
@@ -139,5 +141,51 @@
     "EmployeeAgency": "Agency employee",
     "AdminApp": "App admin",
     "EmployeeApp": "App employee"
+  },
+  "agencyStatus": {
+    "Pending": "Pending",
+    "Approved": "Approved",
+    "Rejected": "Rejected"
+  },
+  "agencyFields": {
+    "name": "Name of the agency",
+    "legalName": "Legal name",
+    "taxId": "Tax id",
+    "country": "Country",
+    "address": "Address",
+    "phone": "Phone",
+    "contactEmail": "Contact email",
+    "website": "Website",
+    "faxNumber": "Fax number",
+    "description": "Description",
+    "logo": "Logo",
+    "introduceName": "Introduce the name of the agency",
+    "introduceLegalName": "Introduce the legal name",
+    "introduceTaxId": "Introduce the tax id",
+    "introduceCountry": "Introduce the country",
+    "introduceAddress": "Introduce the address",
+    "introducePhone": "Introduce the phone",
+    "introduceContactEmail": "Introduce the contact email",
+    "invalidPhone": "Digits, spaces, parentheses and dashes, from 6 to 30, with an optional + at the start",
+    "invalidEmail": "That is not a valid email",
+    "invalidWebsite": "A full address that starts with http:// or https://",
+    "faxNumberMin": "The fax number must be greater than 0",
+    "tooLong": "Up to {{max}} characters",
+    "lockedNote": "The name, legal name, tax id and country cannot be changed here: contact the platform to change them."
+  },
+  "agencyDocuments": {
+    "type": "Kind of document",
+    "types": {
+      "License": "License",
+      "RegistrationCertificate": "Registration certificate",
+      "TaxCertificate": "Tax certificate",
+      "Other": "Other"
+    },
+    "upload": "Upload a document",
+    "uploaded": "{{name}} uploaded",
+    "invalidType": "Only PDF, JPG and PNG files",
+    "tooLarge": "The file can have up to 10 MB",
+    "remove": "Remove {{name}}",
+    "none": "No documents"
   }
 }

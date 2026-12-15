@@ -1,6 +1,7 @@
 import { QueryOptions } from "odata-query";
 import { HttpMethods } from "../types/api";
 import { AdminAgency, AdminUser, AdminUserForm, AuditEntry } from "../types/admin";
+import { AgencyProfileForm } from "../types/agency";
 import { apiOdataWithToken, apiSingleOdataWithToken, apiWithToken } from "./fetch";
 
 // the accounts of the platform for the users of the app: read them and switch
@@ -26,7 +27,16 @@ export const adminUser = () => ({
     apiWithToken(`adminUser/${id}/password`, { password }, HttpMethods.POST),
 });
 
-export const adminAgency = () => accountController<AdminAgency>("adminAgency");
+// the users of the app approve or reject the agencies that wait for it; only
+// the admin of the app edits an agency, the fields its users cannot included
+export const adminAgency = () => ({
+  ...accountController<AdminAgency>("adminAgency"),
+  approve: (id: string) => apiWithToken(`adminAgency/${id}/approve`, {}, HttpMethods.POST),
+  reject: (id: string, reason: string) =>
+    apiWithToken(`adminAgency/${id}/reject`, { reason }, HttpMethods.POST),
+  update: (id: string, form: AgencyProfileForm) =>
+    apiWithToken<AgencyProfileForm, AdminAgency>(`adminAgency/${id}`, form, HttpMethods.PUT),
+});
 
 // the users of the app read every entry; the admins and managers of an agency,
 // the ones about it

@@ -9,6 +9,7 @@ import ExcursionOffer from "../pages/agency/offers/excursion/ExcursionOffer";
 import HotelOfferAgency from "../pages/agency/offers/hotel/HotelOffer";
 import ReservesAgency from "../pages/agency/reserves/ReservesAgency";
 import AuditLog from "../pages/audit/AuditLog";
+import ProfileAgency from "../pages/agency/profile/ProfileAgency";
 
 const AgencyRoute = () => (
   <Routes>
@@ -50,6 +51,8 @@ const AgencyRoute = () => (
       }
     ></Route>
     <Route path="/ticket" element={<TicketAgency />}></Route>
+    {/* every agency role reads it; its admin and managers edit it */}
+    <Route path="/profile" element={<ProfileAgency />}></Route>
     <Route
       path="/audit"
       element={

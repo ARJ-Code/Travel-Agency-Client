@@ -27,6 +27,7 @@ const ritzOffer = {
   },
   reactions: [],
   facilities: [{ id: "f1", name: "Breakfast" }],
+  agencyId: "6f9619ff-8b86-d011-b42d-00cf4fc964ff",
 };
 
 describe("the catalog of hotel offers", () => {
@@ -74,6 +75,27 @@ describe("the catalog of hotel offers", () => {
     expect(within(sheet).getByText("Hotel offer")).toBeInTheDocument();
     expect(within(sheet).getByText("Breakfast")).toBeInTheDocument();
     expect(within(sheet).getByText("The Ritz")).toBeInTheDocument();
+    expect(within(sheet).getByRole("link", { name: "See the agency" })).toHaveAttribute(
+      "href",
+      "/agencies/6f9619ff-8b86-d011-b42d-00cf4fc964ff"
+    );
+  });
+
+  it("lists the offers of an agency, without expanding it", async () => {
+    render(
+      <MemoryRouter initialEntries={["/offer/hotel?agency=6f9619ff-8b86-d011-b42d-00cf4fc964ff"]}>
+        <HotelOffer />
+      </MemoryRouter>
+    );
+
+    await screen.findByText("Summer at the Ritz");
+    const offersUrl = api.mock.calls
+      .map(([input]) => decodeURIComponent(input.toString()))
+      .find((url) => url.toLowerCase().includes("/hoteloffer?"));
+
+    expect(offersUrl).toContain("agencyId eq 6f9619ff-8b86-d011-b42d-00cf4fc964ff");
+    expect(offersUrl).toMatch(/\$select=[^&]*agencyId/);
+    expect(offersUrl).not.toMatch(/\$expand=[^&]*agency\b/i);
   });
   it("speaks Spanish and asks the API in Spanish", async () => {
     await i18n.changeLanguage("es");
