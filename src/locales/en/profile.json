@@ -1,0 +1,24 @@
+{
+  "profile": {
+    "title": "My profile",
+    "name": "Name",
+    "nameRequired": "Introduce your name",
+    "email": "Email",
+    "emailRequired": "Introduce a valid email",
+    "identity": "Your identity",
+    "currentPassword": "Current password",
+    "currentPasswordRequired": "Introduce your current password",
+    "newEmailHelp": "A new email asks for your password and closes your other sessions",
+    "save": "Save changes",
+    "saved": "Profile saved"
+  },
+  "travelers": {
+    "title": "Saved travelers",
+    "entity": "Traveler",
+    "new": "New traveler",
+    "edit": "Edit traveler",
+    "name": "Name",
+    "identityDocument": "Identity document",
+    "nationality": "Nationality"
+  }
+}

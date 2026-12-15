@@ -31,4 +31,28 @@ describe("the reserve form", () => {
     expect(await screen.findByText("Reserver")).toBeInTheDocument();
     expect(screen.queryByText("Travel date")).not.toBeInTheDocument();
   });
+
+  it("offers the saved travelers of a tourist", async () => {
+    render(
+      <ReserveForm
+        availability={5}
+        dates={{ startDate: "2027-01-10T10:00:00Z", endDate: "2027-01-15T10:00:00Z", saleUntil: null }}
+        open
+        isOnline
+        travelers={vi.fn(async () => [])}
+        onOk={vi.fn()}
+        onCancel={vi.fn()}
+      />
+    );
+
+    expect(await screen.findByText("Saved travelers")).toBeInTheDocument();
+    expect(screen.getByText("Save the new people as travelers")).toBeInTheDocument();
+  });
+
+  it("has no saved travelers at the counter", async () => {
+    renderForm({ startDate: "2027-01-10T10:00:00Z", endDate: "2027-01-15T10:00:00Z", saleUntil: null });
+
+    expect(await screen.findByText("Reserver")).toBeInTheDocument();
+    expect(screen.queryByText("Saved travelers")).not.toBeInTheDocument();
+  });
 });

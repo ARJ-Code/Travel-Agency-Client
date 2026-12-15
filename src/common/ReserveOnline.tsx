@@ -7,6 +7,8 @@ import { reserveOnline } from "../api/reserves";
 import { ReserveOnlineForm } from "../types/reserves";
 import ReserveForm from "../pages/reserve/ReserveForm";
 import { OfferDates } from "./offers/functions";
+import { odataOptions } from "./odataOptions";
+import { traveler } from "../api/tourist";
 import { useTranslation } from "react-i18next";
 
 export interface ReserveOnlineProps {
@@ -74,12 +76,17 @@ const ReserveOnline: FC<ReserveOnlineProps> = ({
               nationality: userIdentity?.nationality ?? "",
               identityDocument: userIdentity?.identityDocument ?? "",
             }}
+            travelers={odataOptions(traveler().get, {
+              label: (v) => `${v.name} · ${v.identityDocument}`,
+              select: ["id", "name", "identityDocument"],
+            })}
             open={show}
             onOk={async (form) => {
               const response = await reserve({
                 id,
                 isSingleOffer,
                 userIdentities: form.userIdentities,
+                travelerIds: form.travelerIds,
                 creditCard: form.creditCard!,
                 travelDate: form.travelDate?.toISOString(),
                 userIdentity: {
@@ -88,7 +95,12 @@ const ReserveOnline: FC<ReserveOnlineProps> = ({
                   identityDocument: form.identityDocument,
                 },
               });
-              if (response.ok) setShow(false);
+              if (response.ok) {
+                setShow(false);
+                // the ones already saved answer 409: nothing to do
+                if (form.saveTravelers)
+                  await Promise.all(form.newPeople.map((person) => traveler().create(person)));
+              }
               return response;
             }}
             onCancel={() => setShow(false)}

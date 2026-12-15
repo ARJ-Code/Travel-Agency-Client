@@ -26,7 +26,11 @@
     "travelDateRequired": "Select the date of the trip",
     "creditCard": "Credit card",
     "creditCardRequired": "Introduce the credit card",
-    "creditCardPattern": "The credit card has 12 to 19 digits, without spaces"
+    "creditCardPattern": "The credit card has 12 to 19 digits, without spaces",
+    "savedTravelers": "Saved travelers",
+    "savedTravelersHelp": "People you saved in your profile",
+    "savedTravelersPlaceholder": "Search by name",
+    "saveTravelers": "Save the new people as travelers"
   },
   "reservesTable": {
     "onePerson": "One person",

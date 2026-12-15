@@ -1,4 +1,4 @@
-import { Roles } from "./auth";
+import { Roles, UserIdentityForm } from "./auth";
 
 // a user of any kind, as the users of the app list them (/AdminUser)
 export interface AdminUser {
@@ -12,6 +12,19 @@ export interface AdminUser {
   // the agency of an agency user, null for the others
   agencyId: string | null;
   agencyName: string | null;
+  // the identity of a tourist, null for the others
+  identityName: string | null;
+  identityDocument: string | null;
+  identityNationality: string | null;
+}
+
+// PUT /AdminUser/{id}: the role only for the managers and employees of an
+// agency, the identity only for tourists (left out, they do not change)
+export interface AdminUserForm {
+  name: string;
+  email: string;
+  role?: Roles;
+  userIdentity?: UserIdentityForm;
 }
 
 // an agency, as the users of the app list them (/AdminAgency)

@@ -157,7 +157,22 @@
     "state": "Estado",
     "active": "Activo",
     "inactive": "Inactivo",
-    "registered": "Registro"
+    "registered": "Registro",
+    "actions": "Acciones",
+    "edit": "Editar",
+    "editUser": "Editar a {{name}}",
+    "editTitle": "Editar a {{name}}",
+    "edited": "Usuario editado",
+    "identity": "Identidad",
+    "emailEndsSessions": "Un correo nuevo cierra las sesiones del usuario",
+    "roleEndsSessions": "Un rol nuevo cierra las sesiones del usuario",
+    "setPassword": "Cambiar contraseña",
+    "setPasswordOf": "Cambiar la contraseña de {{name}}",
+    "passwordTitle": "Contraseña nueva para {{name}}",
+    "passwordSet": "Contraseña cambiada",
+    "passwordEndsSessions": "Las sesiones del usuario se cierran",
+    "confirmPassword": "Confirma la contraseña",
+    "passwordsDiffer": "Las contraseñas no coinciden"
   },
   "agencies": {
     "title": "Agencias",

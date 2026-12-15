@@ -1,10 +1,11 @@
 import { useContext, useRef, useState } from "react";
-import { message, Tag, Typography } from "antd";
+import { Button, message, Space, Tag, Tooltip, Typography } from "antd";
+import { EditOutlined, KeyOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
 import { adminAgency, adminUser } from "../../../api/admin";
 import { AdminUser } from "../../../types/admin";
-import { PageQuery } from "../../../types/api";
+import { ApiResponse, PageQuery } from "../../../types/api";
 import { Roles } from "../../../types/auth";
 import { Filter } from "../../../types/odata";
 import { UserContext } from "../../../context/UserContext";
@@ -13,15 +14,19 @@ import ActiveSwitch from "../../../common/ActiveSwitch";
 import { odataOptions } from "../../../common/odataOptions";
 import { accountRoles, roleColor, roleLabel } from "../../../common/accounts";
 import { isAppRole } from "../../../common/roles";
+import AccountForm from "./AccountForm";
+import PasswordForm from "./PasswordForm";
 
 // Every user of the platform (tourists, agency users, users of the app), for
-// the users of the app: who they are and switching them on and off. Only the
-// admin of the app switches the users of the app, and nobody switches
-// themselves.
+// the users of the app: who they are, switching them on and off, editing them
+// and setting their passwords. Only the admin of the app touches the users of
+// the app, and nobody switches themselves.
 const AccountsApp = () => {
   const { t } = useTranslation("app");
   const { user } = useContext(UserContext);
   const [loading, setLoading] = useState(false);
+  const [editing, setEditing] = useState<AdminUser>();
+  const [settingPassword, setSettingPassword] = useState<AdminUser>();
   const tableRef = useRef<TableEntitiesRef>({ reload: () => {}, reset: () => {} });
 
   const load = async (
@@ -50,8 +55,20 @@ const AccountsApp = () => {
     setLoading(false);
   };
 
-  const canSwitch = (account: AdminUser) =>
-    account.id !== user?.id && (!isAppRole(account.role) || user?.role === Roles.AdminApp);
+  const canEdit = (account: AdminUser) =>
+    !isAppRole(account.role) || user?.role === Roles.AdminApp;
+
+  const canSwitch = (account: AdminUser) => account.id !== user?.id && canEdit(account);
+
+  // closes the form and reloads only if the API accepted it
+  const save = async <T,>(response: ApiResponse<T>, done: string, close: () => void) => {
+    if (response.ok) {
+      message.success(done);
+      close();
+      tableRef.current.reload();
+    }
+    return response;
+  };
 
   return (
     <div className="m-5">
@@ -121,9 +138,56 @@ const AccountsApp = () => {
                 />
               ),
             },
+            {
+              title: t("accounts.actions"),
+              key: "actions",
+              fixed: "right",
+              render: (v: AdminUser) =>
+                canEdit(v) && (
+                  <Space size={2}>
+                    <Tooltip title={t("accounts.edit")}>
+                      <Button
+                        type="text"
+                        icon={<EditOutlined />}
+                        aria-label={t("accounts.editUser", { name: v.name })}
+                        onClick={() => setEditing(v)}
+                      />
+                    </Tooltip>
+                    <Tooltip title={t("accounts.setPassword")}>
+                      <Button
+                        type="text"
+                        icon={<KeyOutlined />}
+                        aria-label={t("accounts.setPasswordOf", { name: v.name })}
+                        onClick={() => setSettingPassword(v)}
+                      />
+                    </Tooltip>
+                  </Space>
+                ),
+            },
           ]}
         />
       </div>
+
+      <AccountForm
+        account={editing}
+        onCancel={() => setEditing(undefined)}
+        onOk={async (form) =>
+          save(await adminUser().update(editing!.id, form), t("accounts.edited"), () =>
+            setEditing(undefined)
+          )
+        }
+      />
+      <PasswordForm
+        name={settingPassword?.name ?? null}
+        onCancel={() => setSettingPassword(undefined)}
+        onOk={async (password) =>
+          save(
+            await adminUser().setPassword(settingPassword!.id, password),
+            t("accounts.passwordSet"),
+            () => setSettingPassword(undefined)
+          )
+        }
+      />
     </div>
   );
 };

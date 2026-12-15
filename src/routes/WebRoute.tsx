@@ -12,6 +12,7 @@ const Packages = lazy(() => import("../pages/home/packages/Packages"));
 const AppRoute = lazy(() => import("./AppRouter"));
 const AgencyRoute = lazy(() => import("./AgencyRouter"));
 const ReservesTourist = lazy(() => import("../pages/reserve/ReserveTourist"));
+const ProfileTourist = lazy(() => import("../pages/profile/ProfileTourist"));
 
 export const WebRouter = () => {
   return (
@@ -26,6 +27,16 @@ export const WebRouter = () => {
             <PrivateRoutes
               requiredRoles={[Roles.Tourist]}
               component={ReservesTourist}
+            />
+          }
+        ></Route>
+
+        <Route
+          path="/profile"
+          element={
+            <PrivateRoutes
+              requiredRoles={[Roles.Tourist]}
+              component={ProfileTourist}
             />
           }
         ></Route>

@@ -75,6 +75,7 @@ src/
     agency/                     same pattern for the agency's offers, packages, users, reserves
     show/                       read-only modals of offers and services
     reserve/                    reservation form and the tourist's reserves
+    profile/                    the tourist's profile and saved travelers
   common/                       TableEntities, FilterSearch (desktop/mobile), UploadImage, cards
   styles/                       styles.scss imports base/ and pages/ partials
 ```
