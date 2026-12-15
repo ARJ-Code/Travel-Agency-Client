@@ -159,6 +159,40 @@ describe("the agencies in the admin panel", () => {
     expect(urls(api).some((u) => /reject$/i.test(u))).toBe(false);
   });
 
+  it("approves a pending agency from its row", async () => {
+    renderAs(Roles.EmployeeApp);
+    await screen.findByText("Sol Travel");
+
+    fireEvent.click(screen.getByRole("button", { name: "Approve Sol Travel" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Approve" }));
+
+    await vi.waitFor(() =>
+      expect(api).toHaveBeenCalledWith(
+        expect.stringMatching(/\/AdminAgency\/a1\/approve$/i),
+        expect.objectContaining({ method: "POST" })
+      )
+    );
+  });
+
+  it("rejects a pending agency from its row", async () => {
+    renderAs(Roles.EmployeeApp);
+    await screen.findByText("Sol Travel");
+
+    fireEvent.click(screen.getByRole("button", { name: "Reject Sol Travel" }));
+    const form = await modal("Reject Sol Travel");
+    fireEvent.change(within(form).getByLabelText("Reason"), {
+      target: { value: "The license expired" },
+    });
+    fireEvent.click(within(form).getByRole("button", { name: "Reject" }));
+
+    await vi.waitFor(() =>
+      expect(api).toHaveBeenCalledWith(
+        expect.stringMatching(/\/AdminAgency\/a1\/reject$/i),
+        expect.objectContaining({ body: JSON.stringify({ reason: "The license expired" }) })
+      )
+    );
+  });
+
   it("does not offer approving an agency that is not pending", async () => {
     api = fakeApi({
       AdminAgency: {
@@ -175,6 +209,8 @@ describe("the agencies in the admin panel", () => {
 
     expect(within(sheet).getByText("Rejected: The license expired")).toBeInTheDocument();
     expect(within(sheet).queryByRole("button", { name: /Approve/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Approve Sol Travel" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reject Sol Travel" })).not.toBeInTheDocument();
   });
 
   it("lets only the admin of the app edit an agency", async () => {

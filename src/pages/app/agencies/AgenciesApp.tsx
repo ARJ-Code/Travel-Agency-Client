@@ -1,6 +1,6 @@
 import { useContext, useRef, useState } from "react";
-import { Button, message, Segmented, Space, Tooltip, Typography } from "antd";
-import { EditOutlined, EyeOutlined } from "@ant-design/icons";
+import { Button, message, Popconfirm, Segmented, Space, Tooltip, Typography } from "antd";
+import { CheckOutlined, CloseOutlined, EditOutlined, EyeOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
 import { adminAgency } from "../../../api/admin";
@@ -15,11 +15,13 @@ import ActiveSwitch from "../../../common/ActiveSwitch";
 import AgencyStatusTag from "../../../common/agency/AgencyStatusTag";
 import AgencyReview from "./AgencyReview";
 import AgencyForm from "./AgencyForm";
+import RejectAgencyForm from "./RejectAgencyForm";
 
 type StatusTab = AgencyStatus | "All";
 
 // Every agency of the platform, for the users of the app, the pending ones
-// first: reviewing them (approve or reject), switching them on and off (an
+// first: reviewing them (approve or reject, from the row or from the review
+// sheet), switching them on and off (an
 // inactive agency blocks all its users and its offers are no longer sold) and,
 // for the admin of the app, editing their whole profile.
 const AgenciesApp = () => {
@@ -30,9 +32,18 @@ const AgenciesApp = () => {
   const [status, setStatus] = useState<StatusTab>("Pending");
   const [reviewing, setReviewing] = useState<AdminAgency>();
   const [editing, setEditing] = useState<AdminAgency>();
+  const [rejecting, setRejecting] = useState<AdminAgency>();
   const tableRef = useRef<TableEntitiesRef>({ reload: () => {}, reset: () => {} });
 
   const isAdmin = user?.role === Roles.AdminApp;
+
+  const approve = async (agency: AdminAgency) => {
+    const response = await adminAgency().approve(agency.id);
+    if (response.ok) {
+      message.success(t("agencies.approved", { name: agency.name }));
+      tableRef.current.reload();
+    } else message.error(response.message);
+  };
 
   const load = async (
     filters: Record<string, string>,
@@ -136,6 +147,33 @@ const AgenciesApp = () => {
               fixed: "right",
               render: (v: AdminAgency) => (
                 <Space size={2}>
+                  {v.status === "Pending" && (
+                    <>
+                      <Popconfirm
+                        title={t("agencies.approveConfirm", { name: v.name })}
+                        okText={t("agencies.approve")}
+                        onConfirm={() => approve(v)}
+                      >
+                        <Tooltip title={t("agencies.approve")}>
+                          <Button
+                            type="text"
+                            className="agency-approve"
+                            icon={<CheckOutlined />}
+                            aria-label={t("agencies.approveAgency", { name: v.name })}
+                          />
+                        </Tooltip>
+                      </Popconfirm>
+                      <Tooltip title={t("agencies.reject")}>
+                        <Button
+                          type="text"
+                          danger
+                          icon={<CloseOutlined />}
+                          aria-label={t("agencies.rejectAgency", { name: v.name })}
+                          onClick={() => setRejecting(v)}
+                        />
+                      </Tooltip>
+                    </>
+                  )}
                   <Tooltip title={t("agencies.review")}>
                     <Button
                       type="text"
@@ -167,6 +205,21 @@ const AgenciesApp = () => {
         onReviewed={() => {
           setReviewing(undefined);
           tableRef.current.reload();
+        }}
+        onReject={() => setRejecting(reviewing)}
+      />
+      <RejectAgencyForm
+        name={rejecting?.name ?? null}
+        onCancel={() => setRejecting(undefined)}
+        onOk={async (reason) => {
+          const response = await adminAgency().reject(rejecting!.id, reason);
+          if (response.ok) {
+            message.success(t("agencies.rejected", { name: rejecting!.name }));
+            setRejecting(undefined);
+            setReviewing(undefined);
+            tableRef.current.reload();
+          }
+          return response;
         }}
       />
       {isAdmin && (
