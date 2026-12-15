@@ -69,7 +69,7 @@ src/
                                 in the panels (/agency, /app); UserMenu; MySpin
   theme.ts                      antd theme (ConfigProvider)
   pages/
-    auth/                       login and registration (tourist, agency)
+    auth/                       login, registration (tourist, agency: pending approval, resubmit)
     home/                       public catalog of offers, services and packages
     app/<entity>/               <Entity>App (table + CRUD) and <Entity>Form (modal)
     agency/                     same pattern for the agency's offers, packages, users, reserves
@@ -77,6 +77,7 @@ src/
     reserve/                    reservation form and the tourist's reserves
     profile/                    the tourist's profile and saved travelers
   common/                       TableEntities, FilterSearch (desktop/mobile), UploadImage, cards
+                                agency/: profile fields, documents upload and list, status tag
   styles/                       styles.scss imports base/ and pages/ partials
 ```
 
@@ -95,7 +96,8 @@ src/
   role cannot do it.
 - OData queries go to the route of the resource (`HotelOffer?$filter=...`),
   there is no `odata/` prefix. The API rejects (400) expanding `reserves`,
-  `users` or `tourist`, and a `user` without `$select`. The free places of an
+  `users`, `tourist` or `agency`, and a `user` without `$select`; offers
+  bring `agencyId`, and the public page of an agency is `/agencies/:id`. The free places of an
   offer are `availability - reserved` (`offerAvailability`), and the
   catalogs filter sold out offers and packages in the server
   (`availableOfferFilter`, `availablePackageFilter`).

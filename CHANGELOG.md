@@ -50,8 +50,36 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The catalog shows the offers and packages still on sale: the ones that
   have not started and the ones without dates whose sale has not ended. A
   search by dates includes the offers without dates.
+- Agencies need the approval of the platform (ARJ-Code/Travel-Agency#4,
+  #5, #17): the registration of an agency asks for its profile (legal name,
+  tax id, country, phone, contact email, website, description, logo) and
+  the documents for the approval (license, certificates: PDF, JPG or PNG up
+  to 10 MB), shows the registration fee, and ends in a "pending approval"
+  screen instead of logging in. The login shows why a pending or rejected
+  agency cannot enter, and a rejected one sends new documents from there.
+- Review of agencies: the "Agencies" page of the admin panel starts with the
+  pending ones (tabs by status, a status column) and reviews an agency (its
+  profile and documents) to approve or reject it with a reason. Its admin
+  also edits the whole profile of any agency (ARJ-Code/Travel-Agency#38).
+- Agency profile (ARJ-Code/Travel-Agency#17, #37): a "Profile" page in the
+  agency panel. Its admin and managers edit the contact data, description
+  and logo; the name, legal name, tax id and country are read-only ("contact
+  the platform to change them"); read-only for employees. It lists the
+  documents of the agency.
+- Public page of an agency (`/agencies/:id`): its profile and the offers it
+  has on sale, linked from the detail of every offer. The catalog of offers
+  takes `?agency=<id>` to list the ones of an agency.
+- Settings (ARJ-Code/Travel-Agency#5): a "Settings" page in the admin panel
+  with the registration fee of agencies, which its admin changes, and its
+  history.
 
 ### Changed
+
+- **Requires the API with the approval of agencies**
+  (ARJ-Code/Travel-Agency#4, #5, #17, #37, #38): registering an agency
+  answers without a session, `/AgencyDocument`, `/Agency`, `/Settings`, and
+  the review and edition of `/AdminAgency`. The fax number of an agency is
+  optional, and the client never expands `agency` (the API refuses it).
 
 - **Requires the API with activation, the audit log and the administration
   of accounts** (ARJ-Code/Travel-Agency#1, #19, #2, #3): `PATCH
