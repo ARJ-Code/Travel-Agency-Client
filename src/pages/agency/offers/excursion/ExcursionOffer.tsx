@@ -8,6 +8,7 @@ import { excursionOffer } from "../../../../api/offers";
 import { UserContext } from "../../../../context/UserContext";
 import { UserAgencyContext } from "../../../../types/auth";
 import CrudPage from "../../../../common/CrudPage";
+import { useAgencyApproval } from "../../../../common/agency/approval";
 import { dateFormat } from "../offerRules";
 import { formatMoney } from "../../../../common/format";
 import { offerDateLabels } from "../../../../common/offers/functions";
@@ -15,11 +16,13 @@ import { offerDatesForm } from "../offerRules";
 
 const ExcursionOffer = () => {
   const { t } = useTranslation("agency");
+  const { blockedReason } = useAgencyApproval();
   const { user } = useContext(UserContext);
   const agencyId = (user as UserAgencyContext).agencyId;
 
   return (
     <CrudPage
+      lockedReason={blockedReason}
       title={t("excursionOffer.title")}
       entity={t("excursionOffer.entity")}
       controller={excursionOffer()}

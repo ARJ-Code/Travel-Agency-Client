@@ -11,6 +11,7 @@ import { packageDates } from "../../../common/packages/functions";
 import { offerDateLabels } from "../../../common/offers/functions";
 import { formatMoney } from "../../../common/format";
 import CrudPage from "../../../common/CrudPage";
+import { useAgencyApproval } from "../../../common/agency/approval";
 
 const offerSelect = [
   "id",
@@ -26,6 +27,7 @@ const offerSelect = [
 
 const PackagesAgency = () => {
   const { t } = useTranslation("agency");
+  const { blockedReason } = useAgencyApproval();
   const { user } = useContext(UserContext);
   const agencyId = (user as UserAgencyContext).agencyId;
   // every offer of the package is of the agency of the user
@@ -35,6 +37,7 @@ const PackagesAgency = () => {
 
   return (
     <CrudPage
+      lockedReason={blockedReason}
       title={t("packages.title")}
       entity={t("packages.entity")}
       controller={packageOffer()}

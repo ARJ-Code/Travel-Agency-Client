@@ -20,6 +20,7 @@ import ShowPackage from "../show/offers/ShowPackage";
 import ReserveForm, { ReserveData } from "../reserve/ReserveForm";
 import { reserveTicket } from "../../api/reserves";
 import { offerDateLabels, onSaleFilter } from "../../common/offers/functions";
+import { useAgencyApproval } from "../../common/agency/approval";
 
 // the three kinds of offers of a package, and the color of their tags
 const offerKinds = [
@@ -53,6 +54,7 @@ const TicketAgency = () => {
   const { get } = packageOffer();
   const { create } = reserveTicket();
   const { user } = useContext(UserContext);
+  const { blockedReason } = useAgencyApproval();
 
   const [loading, setLoading] = useState<boolean>(false);
   const [showing, setShowing] = useState<Package>();
@@ -193,10 +195,11 @@ const TicketAgency = () => {
                       onClick={() => setShowing(v)}
                     />
                   </Tooltip>
-                  <Tooltip title={t("ticket.sell")}>
+                  <Tooltip title={blockedReason ?? t("ticket.sell")}>
                     <Button
                       type="text"
                       icon={<ShoppingCartOutlined />}
+                      disabled={!!blockedReason}
                       aria-label={t("ticket.sell")}
                       onClick={() => setReserving(v)}
                     />

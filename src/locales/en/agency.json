@@ -185,6 +185,24 @@
     "fee": "Registration fee: {{fee}}",
     "readOnly": "Only the admin and the managers of the agency change its profile.",
     "save": "Save changes",
-    "documents": "Documents for the approval"
+    "documents": "Documents for the approval",
+    "addDocuments": "Upload more documents for the review: each one is added to the agency as soon as it is uploaded.",
+    "documentsAdded": "Documents added to the agency"
+  },
+  "approval": {
+    "pendingTitle": "{{name}} is pending approval",
+    "pending": "The platform is reviewing your agency. Until it is approved you cannot create offers, packages, reserves or users. Meanwhile you can complete its profile and upload its documents.",
+    "rejectedTitle": "{{name}} was rejected",
+    "rejected": "Reason: {{reason}}",
+    "rejectedHint": "Fix the profile and upload the documents the platform asked for, then send the agency to review again.",
+    "rejectedHintMember": "Fix the profile and upload the documents the platform asked for; the admin of the agency sends it to review again.",
+    "toProfile": "Go to the profile",
+    "resubmit": "Send to review again",
+    "resubmitted": "The agency is pending approval again",
+    "approved": "Your agency was approved",
+    "blocked": {
+      "Pending": "Available once the platform approves your agency",
+      "Rejected": "Not available: the platform rejected your agency"
+    }
   }
 }

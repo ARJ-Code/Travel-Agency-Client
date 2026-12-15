@@ -2,16 +2,16 @@ import { Form, Input, Button, Typography } from "antd";
 import AuthHeader from "./AuthHeader";
 import { AccountKind, PasswordFields } from "./AuthFields";
 import { AgencyRegisterForm } from "../../types/auth";
-import { AgencyRegistration, UploadedAgencyDocument } from "../../types/agency";
-import { useState } from "react";
+import { UploadedAgencyDocument } from "../../types/agency";
+import { useContext, useState } from "react";
 import { authService } from "../../api/auth";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { UserContext } from "../../context/UserContext";
 import { useTranslation } from "react-i18next";
 import { showApiErrors } from "../../common/apiErrors";
 import AgencyProfileFields from "../../common/agency/AgencyProfileFields";
 import AgencyDocumentsUpload from "../../common/agency/AgencyDocumentsUpload";
 import AgencyFeeNotice from "./AgencyFeeNotice";
-import AgencyPending from "./AgencyPending";
 
 type AgencyRegisterValues = Omit<AgencyRegisterForm, "documentIds"> & {
   confirm: string;
@@ -19,14 +19,16 @@ type AgencyRegisterValues = Omit<AgencyRegisterForm, "documentIds"> & {
 };
 
 // The registration of an agency: its profile, the documents for the approval
-// and its admin. It does not log in: the platform reviews the agency first.
+// and its admin, who is logged in right away and lands on the profile of the
+// agency in its panel: it only reads until the platform approves the agency.
 const AgencyRegister = () => {
   const { t } = useTranslation("auth");
   const { registerAgency } = authService();
+  const { login } = useContext(UserContext);
+  const navigate = useNavigate();
   const [form] = Form.useForm<AgencyRegisterValues>();
 
   const [loading, setLoading] = useState<boolean>(false);
-  const [registration, setRegistration] = useState<AgencyRegistration>();
 
   const onFinish = (values: AgencyRegisterValues) => {
     setLoading(true);
@@ -48,19 +50,13 @@ const AgencyRegister = () => {
       documentIds: values.documents?.map((x) => x.id) ?? [],
     })
       .then((response) => {
-        if (response.ok) setRegistration(response.value);
-        else showApiErrors(form, response);
+        if (response.ok) {
+          login(response.value!);
+          navigate("/agency/profile");
+        } else showApiErrors(form, response);
       })
       .finally(() => setLoading(false));
   };
-
-  if (registration)
-    return (
-      <div className="auth-box auth-box-wide">
-        <AuthHeader />
-        <AgencyPending registration={registration} />
-      </div>
-    );
 
   return (
     <div className="auth-box auth-box-wide">

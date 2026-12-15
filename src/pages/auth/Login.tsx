@@ -8,10 +8,6 @@ import { ApiResponse } from "../../types/api";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { showApiErrors } from "../../common/apiErrors";
-import { AgencyRegistration } from "../../types/agency";
-import AgencyResubmit from "./AgencyResubmit";
-import AgencyPending from "./AgencyPending";
-import { isAgencyRejection } from "../../common/agency/rejection";
 
 const Login = () => {
   const { t } = useTranslation("auth");
@@ -27,9 +23,6 @@ const Login = () => {
   const [disabled, setDisabled] = useState<string | undefined>(
     (location.state as { reason?: string } | null)?.reason
   );
-  // the credentials of the admin of a rejected agency, sending new documents
-  const [resubmitting, setResubmitting] = useState<Partial<LoginForm>>();
-  const [resubmitted, setResubmitted] = useState<AgencyRegistration>();
 
   const onFinish = (values: LoginForm) => {
     setLoading(true);
@@ -45,14 +38,6 @@ const Login = () => {
       .finally(() => setLoading(false));
   };
 
-  if (resubmitted)
-    return (
-      <div className="auth-box">
-        <AuthHeader />
-        <AgencyPending registration={resubmitted} />
-      </div>
-    );
-
   return (
     <div className="auth-box">
       <AuthHeader />
@@ -66,24 +51,8 @@ const Login = () => {
           type="error"
           showIcon
           title={disabled}
-          action={
-            isAgencyRejection(disabled) && (
-              <Button size="small" onClick={() => setResubmitting(form.getFieldsValue())}>
-                {t("resubmit.open")}
-              </Button>
-            )
-          }
         />
       )}
-      <AgencyResubmit
-        open={!!resubmitting}
-        credentials={resubmitting}
-        onCancel={() => setResubmitting(undefined)}
-        onSent={(registration) => {
-          setResubmitting(undefined);
-          setResubmitted(registration);
-        }}
-      />
 
       <Form form={form} layout="vertical" onFinish={onFinish} requiredMark={false}>
         <Form.Item

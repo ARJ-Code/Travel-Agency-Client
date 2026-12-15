@@ -53,8 +53,8 @@ export interface AgencyFeeChange extends AgencyFee {
   userId: string;
 }
 
-// 201 of POST /auth/register/agency and 200 of POST /auth/agency/resubmit:
-// the agency waits for the approval of the app, without a session
+// 200 of POST /Agency/me/resubmit: a rejected agency waits for the approval
+// of the app again
 export interface AgencyRegistration {
   agencyId: string;
   name: string;
@@ -63,11 +63,9 @@ export interface AgencyRegistration {
   currency: string;
 }
 
-// POST /auth/agency/resubmit: the credentials of the admin of a rejected
-// agency and its new documents
-export interface AgencyResubmitForm {
-  email: string;
-  password: string;
+// POST /Agency/me/documents: documents uploaded with POST /AgencyDocument
+// for the review of an agency not approved yet
+export interface AgencyDocumentsForm {
   documentIds: string[];
 }
 
@@ -106,6 +104,7 @@ export interface AgencyProfile {
   logoId: string | null;
   logoUrl: string | null;
   status: AgencyStatus;
+  rejectionReason: string | null;
   isActive: boolean;
   registrationFee: number;
   currency: string;

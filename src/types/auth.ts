@@ -1,3 +1,5 @@
+import { AgencyStatus } from "./agency";
+
 export interface User {
   id: string;
   token: string;
@@ -26,6 +28,10 @@ export interface UserAgencyContext extends User {
   agencyId: string;
   agencyName: string;
   faxNumber: number | null;
+  // until it is approved its users only read (and edit the profile and the
+  // documents of the agency); the API answers 403 to the rest
+  agencyStatus: AgencyStatus;
+  rejectionReason: string | null;
 }
 
 export interface LoginForm {

@@ -9,6 +9,7 @@ import { UserContext } from "../../../../context/UserContext";
 import { HotelOfferType } from "../../../../types/offers";
 import { HotelCategoryComp } from "../../../../common/service/HotelCategory";
 import CrudPage from "../../../../common/CrudPage";
+import { useAgencyApproval } from "../../../../common/agency/approval";
 import { dateFormat } from "../offerRules";
 import { formatMoney } from "../../../../common/format";
 import { offerDateLabels } from "../../../../common/offers/functions";
@@ -16,11 +17,13 @@ import { offerDatesForm } from "../offerRules";
 
 const HotelOfferAgency = () => {
   const { t } = useTranslation("agency");
+  const { blockedReason } = useAgencyApproval();
   const { user } = useContext(UserContext);
   const agencyId = (user as UserAgencyContext).agencyId;
 
   return (
     <CrudPage
+      lockedReason={blockedReason}
       title={t("hotelOffer.title")}
       entity={t("hotelOffer.entity")}
       controller={hotelOffer()}

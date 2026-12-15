@@ -57,6 +57,9 @@ export interface CrudPageProps<T extends { id: string; isActive?: boolean }, F, 
   toFormValues?: (value: T) => V;
   renderShow?: (value: T, open: boolean, onClose: () => void) => ReactNode;
   canCreate?: boolean;
+  // why the user cannot create, edit, delete or switch now (an agency not
+  // approved yet): those actions are disabled with it as their tooltip
+  lockedReason?: string;
 }
 
 // The screens of the panels that list, create, edit and delete one kind of
@@ -73,7 +76,9 @@ function CrudPage<T extends { id: string; isActive?: boolean }, F, V>({
   toFormValues,
   renderShow,
   canCreate = true,
+  lockedReason,
 }: CrudPageProps<T, F, V>) {
+  const locked = !!lockedReason;
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -155,6 +160,7 @@ function CrudPage<T extends { id: string; isActive?: boolean }, F, V>({
             <ActiveSwitch
               active={value.isActive ?? true}
               label={`${entity} ${value.name ?? ""}`.trim()}
+              disabled={locked}
               onChange={(isActive) => controller.setActive!(value.id, isActive)}
               onChanged={() => tableRef.current.reload()}
             />
@@ -194,10 +200,11 @@ function CrudPage<T extends { id: string; isActive?: boolean }, F, V>({
           </Tooltip>
         )}
         {toFormValues && controller.edit && (
-          <Tooltip title={t("crudPage.edit")}>
+          <Tooltip title={lockedReason ?? t("crudPage.edit")}>
             <Button
               type="text"
               icon={<EditOutlined />}
+              disabled={locked}
               aria-label={t("crudPage.editEntity", { entity })}
               onClick={() => {
                 setEditing(value);
@@ -212,11 +219,13 @@ function CrudPage<T extends { id: string; isActive?: boolean }, F, V>({
           okText={t("crudPage.delete")}
           okButtonProps={{ danger: true }}
           onConfirm={() => remove(value)}
+          disabled={locked}
         >
-          <Tooltip title={t("crudPage.delete")}>
+          <Tooltip title={lockedReason ?? t("crudPage.delete")}>
             <Button
               type="text"
               danger
+              disabled={locked}
               icon={<DeleteOutlined />}
               aria-label={t("crudPage.deleteEntity", { entity })}
             />
@@ -231,14 +240,16 @@ function CrudPage<T extends { id: string; isActive?: boolean }, F, V>({
       <div className="app-header">
         <Typography.Title>{title}</Typography.Title>
         {canCreate && (
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            disabled={loading}
-            onClick={() => setCreating(true)}
-          >
-            {t("crudPage.new", { entity: entity.toLowerCase() })}
-          </Button>
+          <Tooltip title={lockedReason}>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              disabled={loading || locked}
+              onClick={() => setCreating(true)}
+            >
+              {t("crudPage.new", { entity: entity.toLowerCase() })}
+            </Button>
+          </Tooltip>
         )}
       </div>
       <div className="m-10">
