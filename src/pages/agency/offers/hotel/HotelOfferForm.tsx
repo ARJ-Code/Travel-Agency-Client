@@ -1,5 +1,6 @@
 import { FC, useState, useEffect } from "react";
 import { Form, Input, InputNumber, message } from "antd";
+import { useTranslation } from "react-i18next";
 import { Image } from "../../../../types/api";
 import { FacilityType } from "../../../../types/services";
 import { hotel } from "../../../../api/services";
@@ -46,6 +47,7 @@ const HotelOfferForm: FC<HotelFormProps> = ({
   values,
   open,
 }) => {
+  const { t } = useTranslation("agency");
   const [form] = Form.useForm<HotelOfferFormData>();
   const [image, setImage] = useState<Image>();
 
@@ -59,14 +61,14 @@ const HotelOfferForm: FC<HotelFormProps> = ({
   return (
     <FormModal
       open={open}
-      title={values ? "Edit hotel offer" : "New hotel offer"}
+      title={values ? t("hotelOfferForm.editTitle") : t("hotelOfferForm.newTitle")}
       form={form}
       onCancel={onCancel}
-      okText={values ? "Save changes" : "Create hotel offer"}
+      okText={values ? t("form.saveChanges") : t("hotelOfferForm.create")}
       size="lg"
       onFinish={async (values) => {
         if (!image) {
-          message.error("Upload an image of the offer");
+          message.error(t("offerForm.imageRequired"));
           return;
         }
         return onOk({
@@ -83,28 +85,28 @@ const HotelOfferForm: FC<HotelFormProps> = ({
     >
       <Form.Item
         name="name"
-        label="Name"
-        rules={[{ required: true, message: "Introduce the name" }]}
+        label={t("offerForm.name")}
+        rules={[{ required: true, message: t("offerForm.nameRequired") }]}
       >
-        <Input placeholder="Weekend in Varadero" />
+        <Input placeholder={t("hotelOfferForm.namePlaceholder")} />
       </Form.Item>
 
       <Form.Item
         name="hotelId"
-        label="Hotel"
-        rules={[{ required: true, message: "Select the hotel" }]}
+        label={t("hotelOfferForm.hotel")}
+        rules={[{ required: true, message: t("hotelOfferForm.hotelRequired") }]}
       >
         <RemoteSelect
           fetchOptions={hotelOptions}
           allowClear
-          placeholder="Search a hotel"
+          placeholder={t("hotelOfferForm.hotelPlaceholder")}
         />
       </Form.Item>
 
       <Form.Item
         name="price"
-        label="Price"
-        rules={[{ required: true, message: "Introduce the price" }]}
+        label={t("offerForm.price")}
+        rules={[{ required: true, message: t("offerForm.priceRequired") }]}
       >
         <InputNumber<string>
           min="0.01"
@@ -117,11 +119,11 @@ const HotelOfferForm: FC<HotelFormProps> = ({
 
       <Form.Item
         name="availability"
-        label="Availability"
-        rules={[{ required: true, message: "Introduce the availability" }]}
+        label={t("offerForm.availability")}
+        rules={[{ required: true, message: t("offerForm.availabilityRequired") }]}
       >
         <InputNumber
-          placeholder="Places, 1 to 999"
+          placeholder={t("hotelOfferForm.availabilityPlaceholder")}
           min={1}
           max={999}
         />
@@ -131,26 +133,26 @@ const HotelOfferForm: FC<HotelFormProps> = ({
 
       <Form.Item
         name="description"
-        label="Description"
+        label={t("offerForm.description")}
         className="span-2"
-        rules={[{ required: true, message: "Introduce the description" }]}
+        rules={[{ required: true, message: t("offerForm.descriptionRequired") }]}
       >
         <Input.TextArea
           rows={3}
-          placeholder="What the offer includes, the rooms, the meals..."
+          placeholder={t("hotelOfferForm.descriptionPlaceholder")}
         />
       </Form.Item>
 
-      <Form.Item name="facilities" label="Facilities" className="span-2">
+      <Form.Item name="facilities" label={t("offerForm.facilities")} className="span-2">
         <RemoteSelect
           fetchOptions={hotelFacilityOptions}
           mode="multiple"
           allowClear
-          placeholder="Pool, Wi-Fi..."
+          placeholder={t("hotelOfferForm.facilitiesPlaceholder")}
         />
       </Form.Item>
 
-      <Form.Item label="Image" required className="span-2">
+      <Form.Item label={t("offerForm.image")} required className="span-2">
         <UploadImage setImage={setImage} image={image} />
       </Form.Item>
     </FormModal>

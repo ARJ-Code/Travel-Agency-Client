@@ -1,3 +1,121 @@
 {
-  "language": { "switch": "English" }
+  "language": { "switch": "English" },
+  "actions": {
+    "search": "Buscar",
+    "print": "Imprimir",
+    "resetFilters": "Restablecer filtros",
+    "close": "Cerrar",
+    "save": "Guardar"
+  },
+  "table": {
+    "items_one": "{{count}} elemento",
+    "items_other": "{{count}} elementos"
+  },
+  "crudPage": {
+    "actions": "Acciones",
+    "show": "Ver",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "showEntity": "Ver {{entity}}",
+    "editEntity": "Editar {{entity}}",
+    "deleteEntity": "Eliminar {{entity}}",
+    "deleteConfirm": "¿Eliminar {{entity}}?",
+    "cannotUndo": "No se puede deshacer.",
+    "new": "Crear {{entity}}",
+    "created": "{{entity}}: se creó con éxito",
+    "edited": "{{entity}}: se editó con éxito",
+    "deleted": "{{entity}}: se eliminó con éxito"
+  },
+  "filters": {
+    "title": "Filtros",
+    "offer": "Oferta",
+    "package": "Paquete",
+    "offerOrPackage": "Oferta o paquete"
+  },
+  "offers": {
+    "anyDay": "Cualquier día",
+    "onSaleUntil": "En venta hasta el {{date}}",
+    "alwaysOnSale": "Siempre en venta",
+    "flightOffer": "Oferta de vuelo",
+    "hotelOffer": "Oferta de hotel",
+    "excursionOffer": "Oferta de excursión",
+    "onlyTouristsReact": "Solo los turistas pueden reaccionar a las ofertas"
+  },
+  "format": {
+    "hours_one": "{{count}} hora",
+    "hours_other": "{{count}} horas",
+    "hoursAndMinutes_one": "{{hours}} y {{count}} minuto",
+    "hoursAndMinutes_other": "{{hours}} y {{count}} minutos",
+    "flight": "Aerolínea {{company}}, de {{origin}} a {{destination}}"
+  },
+  "reserveOnline": {
+    "reserve": "Reservar",
+    "created": "Reserva creada"
+  },
+  "offerStub": {
+    "from": "Desde",
+    "to": "Hasta",
+    "available": "Disponible",
+    "anyDay": "Cualquier día",
+    "until": "hasta el {{date}}",
+    "alwaysOnSale": "siempre en venta"
+  },
+  "showEntities": {
+    "empty": "Nada coincide con estos filtros. Prueba otros o quítalos."
+  },
+  "uploadImage": {
+    "upload": "Subir imagen",
+    "uploaded": "{{name}} se subió correctamente",
+    "failed": "No se pudo subir la imagen",
+    "connectionError": "Error de conexión"
+  },
+  "panel": {
+    "agency": "Panel de agencia",
+    "admin": "Panel de administración"
+  },
+  "nav": {
+    "main": "Principal",
+    "openMenu": "Abrir menú",
+    "book": "Reservar",
+    "explore": "Explorar",
+    "hotels": "Hoteles",
+    "excursions": "Excursiones",
+    "flights": "Vuelos",
+    "packages": "Paquetes",
+    "allHotels": "Todos los hoteles",
+    "allExcursions": "Todas las excursiones",
+    "allFlights": "Todos los vuelos"
+  },
+  "userMenu": {
+    "login": "Iniciar sesión",
+    "account": "Cuenta",
+    "myReserves": "Mis reservas",
+    "goToSite": "Ir al sitio",
+    "logout": "Cerrar sesión"
+  },
+  "theme": {
+    "light": "Modo claro",
+    "dark": "Modo oscuro"
+  },
+  "sider": {
+    "sellTickets": "Vender boletos",
+    "reserves": "Reservas",
+    "offers": "Ofertas",
+    "hotels": "Hoteles",
+    "excursions": "Excursiones",
+    "flights": "Vuelos",
+    "packages": "Paquetes",
+    "users": "Usuarios",
+    "places": "Lugares",
+    "activities": "Actividades",
+    "facilities": "Servicios",
+    "cities": "Ciudades"
+  },
+  "authVisual": {
+    "title": "Tu próximo viaje empieza aquí",
+    "text": "Reserva hoteles, excursiones y vuelos de agencias de viajes, o publica tus propias ofertas."
+  },
+  "session": {
+    "expired": "Tu sesión expiró, inicia sesión de nuevo"
+  }
 }

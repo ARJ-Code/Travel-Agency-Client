@@ -1,5 +1,6 @@
 import { useContext } from "react";
 import { Row, Tag } from "antd";
+import { useTranslation } from "react-i18next";
 import FlightOfferForm from "./FlightOfferForm";
 import { flightLabel } from "../../../../common/format";
 import { FlightOfferType } from "../../../../types/offers";
@@ -14,13 +15,14 @@ import { offerDateLabels } from "../../../../common/offers/functions";
 import { offerDatesForm } from "../offerRules";
 
 const FlightOfferAgency = () => {
+  const { t } = useTranslation("agency");
   const { user } = useContext(UserContext);
   const agencyId = (user as UserAgencyContext).agencyId;
 
   return (
     <CrudPage
-      title="Flight Offers"
-      entity="Flight offer"
+      title={t("flightOffer.title")}
+      entity={t("flightOffer.entity")}
       controller={flightOffer()}
       query={(search) => ({
         select: [
@@ -55,39 +57,39 @@ const FlightOfferAgency = () => {
         },
       })}
       columns={[
-        { title: "Name", key: "name", render: (v: FlightOfferType) => v.name },
+        { title: t("offerColumns.name"), key: "name", render: (v: FlightOfferType) => v.name },
         {
-          title: "Flight",
+          title: t("offerColumns.flight"),
           key: "flight",
           render: (v: FlightOfferType) => flightLabel(v.flight),
         },
         {
-          title: "Cant",
+          title: t("offerColumns.cant"),
           key: "availability",
           render: (v: FlightOfferType) => v.availability,
         },
         {
-          title: "Description",
+          title: t("offerColumns.description"),
           key: "description",
           render: (v: FlightOfferType) => v.description,
         },
         {
-          title: "Price",
+          title: t("offerColumns.price"),
           key: "price",
           render: (v: FlightOfferType) => formatMoney(v.price, v.currency),
         },
         {
-          title: "Initial Date",
+          title: t("offerColumns.initialDate"),
           key: "startDate",
           render: (v: FlightOfferType) => offerDateLabels(v, dateFormat).start,
         },
         {
-          title: "Final Date",
+          title: t("offerColumns.finalDate"),
           key: "endDate",
           render: (v: FlightOfferType) => offerDateLabels(v, dateFormat).end,
         },
         {
-          title: "Facilities",
+          title: t("offerColumns.facilities"),
           key: "facilities",
           render: (v: FlightOfferType) => (
             <Row>

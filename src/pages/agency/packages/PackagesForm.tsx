@@ -1,5 +1,6 @@
 import { Form, Input, InputNumber, message } from "antd";
 import { FC, useContext, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Filter } from "../../../types/odata";
 import { excursionOffer, flightOffer, hotelOffer } from "../../../api/offers";
 import RemoteSelect from "../../../common/RemoteSelect";
@@ -31,6 +32,7 @@ export const PackageForm: FC<PackageFormProps> = ({
   open,
   onOk,
 }) => {
+  const { t } = useTranslation("agency");
   const [form] = Form.useForm<PackageFormData>();
   const { user } = useContext(UserContext);
 
@@ -71,10 +73,10 @@ export const PackageForm: FC<PackageFormProps> = ({
   return (
     <FormModal
       open={open}
-      title={values ? "Edit package" : "New package"}
+      title={values ? t("packageForm.editTitle") : t("packageForm.newTitle")}
       form={form}
       onCancel={onCancel}
-      okText={values ? "Save changes" : "Create package"}
+      okText={values ? t("form.saveChanges") : t("packageForm.create")}
       size="lg"
       onFinish={async (values) => {
         if (
@@ -83,7 +85,7 @@ export const PackageForm: FC<PackageFormProps> = ({
             (values.hotelOffers ?? []).length ===
           0
         ) {
-          message.error("Select at least one offer");
+          message.error(t("packageForm.offerRequired"));
           return;
         }
 
@@ -99,26 +101,26 @@ export const PackageForm: FC<PackageFormProps> = ({
     >
       <Form.Item
         name="name"
-        label="Name"
-        rules={[{ required: true, message: "Introduce the name" }]}
+        label={t("packageForm.name")}
+        rules={[{ required: true, message: t("packageForm.nameRequired") }]}
       >
-        <Input placeholder="Havana and Varadero week" />
+        <Input placeholder={t("packageForm.namePlaceholder")} />
       </Form.Item>
 
       <Form.Item
         name="discount"
-        label="Discount"
+        label={t("packageForm.discount")}
         rules={[
           {
             type: "number",
             min: 0,
             max: 100,
-            message: "The discount is between 0 and 100",
+            message: t("packageForm.discountRange"),
           },
         ]}
       >
         <InputNumber
-          placeholder="0 to 100"
+          placeholder={t("packageForm.discountPlaceholder")}
           precision={2}
           suffix="%"
           min={0}
@@ -128,44 +130,44 @@ export const PackageForm: FC<PackageFormProps> = ({
 
       <Form.Item
         name="description"
-        label="Description"
+        label={t("packageForm.description")}
         className="span-2"
-        rules={[{ required: true, message: "Introduce the description" }]}
+        rules={[{ required: true, message: t("packageForm.descriptionRequired") }]}
       >
         <Input.TextArea
           rows={3}
-          placeholder="What the package includes and why it is worth it"
+          placeholder={t("packageForm.descriptionPlaceholder")}
         />
       </Form.Item>
 
-      <Form.Item name="hotelOffers" label="Hotel offers" className="span-2">
+      <Form.Item name="hotelOffers" label={t("packageForm.hotelOffers")} className="span-2">
         <RemoteSelect
           fetchOptions={hotelOfferOptions}
           mode="multiple"
           allowClear
-          placeholder="Search the future hotel offers of the agency"
+          placeholder={t("packageForm.hotelOffersPlaceholder")}
         />
       </Form.Item>
 
       <Form.Item
         name="excursionOffers"
-        label="Excursion offers"
+        label={t("packageForm.excursionOffers")}
         className="span-2"
       >
         <RemoteSelect
           fetchOptions={excursionOfferOptions}
           mode="multiple"
           allowClear
-          placeholder="Search the future excursion offers of the agency"
+          placeholder={t("packageForm.excursionOffersPlaceholder")}
         />
       </Form.Item>
 
-      <Form.Item name="flightOffers" label="Flight offers" className="span-2">
+      <Form.Item name="flightOffers" label={t("packageForm.flightOffers")} className="span-2">
         <RemoteSelect
           fetchOptions={flightOfferOptions}
           mode="multiple"
           allowClear
-          placeholder="Search the future flight offers of the agency"
+          placeholder={t("packageForm.flightOffersPlaceholder")}
         />
       </Form.Item>
     </FormModal>

@@ -9,13 +9,14 @@ import FloatingButton from "./FloatingButton";
 import { FilterOutlined } from "@ant-design/icons";
 import MobileFilterSearch from "./MobileFilterSearch";
 import { FetchOptions } from "./RemoteSelect";
+import { useTranslation } from "react-i18next";
 
 export interface FilterItem {
   // a catalog with more than a page searches in the server instead
   options?: DefaultOptionType[];
   fetchOptions?: FetchOptions;
   name: string;
-  key?: string;
+  key: string;
   styles?: CSSProperties;
   search?: boolean;
 }
@@ -43,6 +44,7 @@ const FilterSearch: FC<FilterSearchProps> = ({
   loading,
   packageOrOffer = false,
 }) => {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const isSmallScreen = useIsMobile();
   const [showDrawer, setShowDrawer] = useState(false);
@@ -110,7 +112,7 @@ const FilterSearch: FC<FilterSearchProps> = ({
         />
         <Drawer
           open={showDrawer}
-          title="Filters"
+          title={t("filters.title")}
           width="min(90vw, 400px)"
           closable
           onClose={() => setShowDrawer(false)}

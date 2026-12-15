@@ -2,6 +2,7 @@ import { message } from "antd";
 import { Offer, ReactionState } from "../../types/offers";
 import { User } from "../../types/auth";
 import { reaction } from "../../api/offers";
+import i18n from "../../i18n";
 
 export const reactionLogic = async (
     offer: Offer,
@@ -11,7 +12,7 @@ export const reactionLogic = async (
   ) => {
     const { create, edit, remove } = reaction();
     if (user?.role !== "Tourist")
-      return message.error("Only tourists can react to offers");
+      return message.error(i18n.t("offers.onlyTouristsReact"));
   
     const touristId = user.id;
   

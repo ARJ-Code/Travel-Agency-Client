@@ -8,6 +8,7 @@ import RemoteSelect from "../../../common/RemoteSelect";
 import { odataOptions } from "../../../common/odataOptions";
 import FormModal from "../../../common/FormModal";
 import { EntityFormProps } from "../../../common/CrudPage";
+import { useTranslation } from "react-i18next";
 
 // catalog searched in the server while typing
 const cityOptions = odataOptions(city().get, {
@@ -29,6 +30,7 @@ export type PlaceFormProps = EntityFormProps<
 >;
 
 const PlaceForm: FC<PlaceFormProps> = ({ onOk, onCancel, values, open }) => {
+  const { t } = useTranslation("app");
   const [form] = Form.useForm<PlaceFormData>();
   const [image, setImage] = useState<Image>();
 
@@ -42,13 +44,13 @@ const PlaceForm: FC<PlaceFormProps> = ({ onOk, onCancel, values, open }) => {
   return (
     <FormModal
       open={open}
-      title={values ? "Edit place" : "New place"}
+      title={values ? t("placeForm.edit") : t("placeForm.new")}
       form={form}
       onCancel={onCancel}
-      okText={values ? "Save changes" : "Create place"}
+      okText={values ? t("shared.saveChanges") : t("placeForm.create")}
       onFinish={async (values) => {
         if (!image) {
-          message.error("Upload an image of the place");
+          message.error(t("placeForm.uploadImage"));
           return;
         }
         return onOk({
@@ -62,42 +64,42 @@ const PlaceForm: FC<PlaceFormProps> = ({ onOk, onCancel, values, open }) => {
     >
       <Form.Item
         name="name"
-        label="Name"
-        rules={[{ required: true, message: "Introduce the name" }]}
+        label={t("shared.name")}
+        rules={[{ required: true, message: t("shared.introduceName") }]}
       >
         <Input placeholder="El Capitolio" />
       </Form.Item>
       <Form.Item
         name="cityId"
-        label="City"
-        rules={[{ required: true, message: "Select the city" }]}
+        label={t("placeForm.city")}
+        rules={[{ required: true, message: t("placeForm.selectCity") }]}
       >
         <RemoteSelect
           fetchOptions={cityOptions}
           allowClear
-          placeholder="Search a city"
+          placeholder={t("shared.searchCity")}
         />
       </Form.Item>
       <Form.Item
         name="address"
-        label="Address"
+        label={t("shared.address")}
         className="span-2"
-        rules={[{ required: true, message: "Introduce the address" }]}
+        rules={[{ required: true, message: t("shared.introduceAddress") }]}
       >
-        <Input placeholder="Paseo del Prado, between San José and Dragones" />
+        <Input placeholder={t("placeForm.addressPlaceholder")} />
       </Form.Item>
       <Form.Item
         name="description"
-        label="Description"
+        label={t("shared.description")}
         className="span-2"
-        rules={[{ required: true, message: "Introduce the description" }]}
+        rules={[{ required: true, message: t("shared.introduceDescription") }]}
       >
         <Input.TextArea
           rows={3}
-          placeholder="What makes the place worth a visit"
+          placeholder={t("placeForm.descriptionPlaceholder")}
         />
       </Form.Item>
-      <Form.Item label="Image" required className="span-2">
+      <Form.Item label={t("shared.image")} required className="span-2">
         <UploadImage setImage={setImage} image={image} />
       </Form.Item>
     </FormModal>

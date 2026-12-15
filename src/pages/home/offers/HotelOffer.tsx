@@ -1,4 +1,5 @@
 import { Col, Row } from "antd";
+import { useTranslation } from "react-i18next";
 import { useContext, useState } from "react";
 import { hotelOffer } from "../../../api/offers";
 import { hotel } from "../../../api/services";
@@ -35,6 +36,7 @@ const hotelOptions = odataOptions(hotel().get, {
 });
 
 const HotelOffer = () => {
+  const { t } = useTranslation("catalog");
   const { get } = hotelOffer();
 
   const { user } = useContext(UserContext);
@@ -88,7 +90,8 @@ const HotelOffer = () => {
 
   const filterHotel: FilterItem = {
     fetchOptions: hotelOptions,
-    name: "Hotel",
+    name: t("hotelOffers.filters.hotel"),
+    key: "hotel",
     search: true,
     styles: { width: "200px" },
   };
@@ -125,11 +128,11 @@ const HotelOffer = () => {
             actions={(value: HotelOfferType) => [
               <CardAction
                 icon={<EyeOutlined />}
-                label="Details"
+                label={t("card.details")}
                 onClick={() => setSelected(value)}
                 primary
               />,
-              <CardAction icon={<TagFilled />} label={`${offerAvailability(value)} left`} />,
+              <CardAction icon={<TagFilled />} label={t("card.left", { count: offerAvailability(value) })} />,
 
               <>
                 <LikeFilled

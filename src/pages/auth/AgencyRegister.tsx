@@ -7,9 +7,11 @@ import { UserContext } from "../../context/UserContext";
 import { authService } from "../../api/auth";
 import { ApiResponse } from "../../types/api";
 import { Link, useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 import { showApiErrors } from "../../common/apiErrors";
 
 const AgencyRegister = () => {
+  const { t } = useTranslation("auth");
   const { login } = useContext(UserContext);
   const { registerAgency } = authService();
   const navigate = useNavigate();
@@ -42,12 +44,12 @@ const AgencyRegister = () => {
         scrollToFirstError
       >
         <fieldset className="auth-section">
-          <legend>Your agency</legend>
+          <legend>{t("agencyRegister.agency")}</legend>
           <Form.Item
             name="nameAgency"
-            label="Name of the agency"
+            label={t("agencyRegister.nameAgency")}
             rules={[
-              { required: true, message: "Introduce the name of the agency" },
+              { required: true, message: t("agencyRegister.introduceNameAgency") },
             ]}
           >
             <Input autoComplete="organization" placeholder="Caribe Tours" />
@@ -55,29 +57,29 @@ const AgencyRegister = () => {
           <div className="auth-pair">
             <Form.Item
               name="address"
-              label="Address"
+              label={t("agencyRegister.address")}
               rules={[
-                { required: true, message: "Introduce the address" },
+                { required: true, message: t("agencyRegister.introduceAddress") },
                 {
                   max: 300,
-                  message: "The address can have up to 300 characters",
+                  message: t("agencyRegister.addressLength"),
                 },
               ]}
             >
               <Input
                 autoComplete="street-address"
-                placeholder="23 and L, Vedado, Havana"
+                placeholder={t("agencyRegister.addressPlaceholder")}
               />
             </Form.Item>
             <Form.Item
               name="faxNumber"
-              label="Fax number"
+              label={t("agencyRegister.faxNumber")}
               rules={[
-                { required: true, message: "Introduce the fax number" },
+                { required: true, message: t("agencyRegister.introduceFaxNumber") },
                 {
                   type: "number",
                   min: 1,
-                  message: "The fax number must be greater than 0",
+                  message: t("agencyRegister.faxNumberMin"),
                 },
               ]}
             >
@@ -93,28 +95,27 @@ const AgencyRegister = () => {
         </fieldset>
 
         <fieldset className="auth-section">
-          <legend>Your account</legend>
+          <legend>{t("agencyRegister.account")}</legend>
           <Typography.Paragraph type="secondary" className="auth-hint">
-            You will be the administrator of the agency: you can add employees
-            and managers later.
+            {t("agencyRegister.adminHint")}
           </Typography.Paragraph>
           <div className="auth-pair">
             <Form.Item
               name="name"
-              label="Your name"
-              rules={[{ required: true, message: "Introduce your name" }]}
+              label={t("fields.name")}
+              rules={[{ required: true, message: t("fields.introduceName") }]}
             >
               <Input autoComplete="name" placeholder="Ana García" />
             </Form.Item>
             <Form.Item
               name="email"
-              label="Email"
+              label={t("fields.email")}
               rules={[
-                { required: true, message: "Introduce your email" },
-                { type: "email", message: "That is not a valid email" },
+                { required: true, message: t("fields.introduceEmail") },
+                { type: "email", message: t("fields.invalidEmail") },
               ]}
             >
-              <Input autoComplete="email" placeholder="you@agency.com" />
+              <Input autoComplete="email" placeholder={t("agencyRegister.emailPlaceholder")} />
             </Form.Item>
             <PasswordFields />
           </div>
@@ -127,16 +128,16 @@ const AgencyRegister = () => {
           block
           loading={loading}
         >
-          Register the agency
+          {t("agencyRegister.submit")}
         </Button>
       </Form>
 
       <div className="auth-links">
         <span>
           <Typography.Text type="secondary">
-            Already have an account?
+            {t("fields.haveAccount")}
           </Typography.Text>{" "}
-          <Link to="/auth/login">Log in</Link>
+          <Link to="/auth/login">{t("fields.logIn")}</Link>
         </span>
       </div>
     </div>

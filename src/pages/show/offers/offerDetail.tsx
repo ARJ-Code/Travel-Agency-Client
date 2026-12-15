@@ -1,4 +1,5 @@
 import { FC } from "react";
+import { useTranslation } from "react-i18next";
 import { Tag } from "antd";
 import { CheckCircleOutlined, FileTextOutlined } from "@ant-design/icons";
 import { Offer } from "../../../types/offers";
@@ -12,23 +13,24 @@ export const OfferDetailCommon: FC<{
   offer: Offer;
   facilities?: Facility[];
 }> = ({ offer, facilities = [] }) => {
+  const { t } = useTranslation("catalog");
   const dates = offerDateLabels(offer, "DD MMM YYYY, HH:mm");
 
   return (
     <>
       <DetailFacts
         facts={[
-          { label: "Price", value: formatMoney(offer.price, offer.currency) },
-          { label: "Places", value: offer.availability },
-          { label: "From", value: dates.start },
-          { label: "To", value: dates.end },
+          { label: t("offerSheet.price"), value: formatMoney(offer.price, offer.currency) },
+          { label: t("offerSheet.places"), value: offer.availability },
+          { label: t("offerSheet.from"), value: dates.start },
+          { label: t("offerSheet.to"), value: dates.end },
         ]}
       />
-      <DetailSection title="About" icon={<FileTextOutlined />}>
+      <DetailSection title={t("offerSheet.about")} icon={<FileTextOutlined />}>
         {offer.description}
       </DetailSection>
       {facilities.length > 0 && (
-        <DetailSection title="Included" icon={<CheckCircleOutlined />}>
+        <DetailSection title={t("offerSheet.included")} icon={<CheckCircleOutlined />}>
           <div className="detail-tags">
             {facilities.map((f) => (
               <Tag key={f.id}>{f.name}</Tag>

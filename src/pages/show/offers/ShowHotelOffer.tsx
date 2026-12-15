@@ -1,4 +1,5 @@
 import { FC } from "react";
+import { useTranslation } from "react-i18next";
 import { HomeOutlined } from "@ant-design/icons";
 import { HotelOfferType } from "../../../types/offers";
 import { ShowMiniHotel } from "../services/ShowHotel";
@@ -17,35 +18,43 @@ export interface ShowminiHotelOfferProps {
 
 export const ShowMiniHotelOffer: FC<ShowminiHotelOfferProps> = ({
   hoteloffer,
-}) => (
-  <MiniEntity
-    kind="Hotel offer"
-    title={hoteloffer.name}
-    subtitle={hoteloffer.description}
-    image={hoteloffer.image.url}
-  />
-);
+}) => {
+  const { t } = useTranslation("catalog");
+
+  return (
+    <MiniEntity
+      kind={t("hotelOfferSheet.kind")}
+      title={hoteloffer.name}
+      subtitle={hoteloffer.description}
+      image={hoteloffer.image.url}
+    />
+  );
+};
 
 const ShowHotelOffer: FC<ShowHotelOfferProps> = ({
   open,
   onOk,
   hoteloffer,
-}) => (
-  <DetailModal
-    open={open}
-    onClose={onOk}
-    kind="Hotel offer"
-    title={hoteloffer.name}
-    image={hoteloffer.image.url}
-  >
-    <OfferDetailCommon
-      offer={hoteloffer}
-      facilities={hoteloffer.facilities}
-    />
-    <DetailSection title="Hotel" icon={<HomeOutlined />}>
-      <ShowMiniHotel hotel={hoteloffer.hotel} />
-    </DetailSection>
-  </DetailModal>
-);
+}) => {
+  const { t } = useTranslation("catalog");
+
+  return (
+    <DetailModal
+      open={open}
+      onClose={onOk}
+      kind={t("hotelOfferSheet.kind")}
+      title={hoteloffer.name}
+      image={hoteloffer.image.url}
+    >
+      <OfferDetailCommon
+        offer={hoteloffer}
+        facilities={hoteloffer.facilities}
+      />
+      <DetailSection title={t("hotelOfferSheet.hotel")} icon={<HomeOutlined />}>
+        <ShowMiniHotel hotel={hoteloffer.hotel} />
+      </DetailSection>
+    </DetailModal>
+  );
+};
 
 export default ShowHotelOffer;

@@ -1,4 +1,5 @@
 import { Col, Row } from "antd";
+import { useTranslation } from "react-i18next";
 import ShowEntities from "../../../common/ShowEntities";
 import CardAction from "../../../common/CardAction";
 import { useState } from "react";
@@ -37,6 +38,7 @@ const excursionOptions = odataOptions(excursion().get, {
 });
 
 const ExcursionOffer = () => {
+  const { t } = useTranslation("catalog");
   const { get } = excursionOffer();
 
   const { user } = useContext(UserContext);
@@ -103,7 +105,8 @@ const ExcursionOffer = () => {
 
   const filterExcursion: FilterItem = {
     fetchOptions: excursionOptions,
-    name: "Excursion",
+    name: t("excursionOffers.filters.excursion"),
+    key: "excursion",
     search: true,
     styles: { width: "200px" },
   };
@@ -140,11 +143,11 @@ const ExcursionOffer = () => {
             actions={(value: ExcursionOfferType) => [
               <CardAction
                 icon={<EyeOutlined />}
-                label="Details"
+                label={t("card.details")}
                 onClick={() => setSelected(value)}
                 primary
               />,
-              <CardAction icon={<TagFilled />} label={`${offerAvailability(value)} left`} />,
+              <CardAction icon={<TagFilled />} label={t("card.left", { count: offerAvailability(value) })} />,
               <>
                 <LikeFilled
                   style={

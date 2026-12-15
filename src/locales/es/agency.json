@@ -1,0 +1,182 @@
+{
+  "form": {
+    "saveChanges": "Guardar cambios"
+  },
+  "offerColumns": {
+    "name": "Nombre",
+    "hotel": "Hotel",
+    "flight": "Vuelo",
+    "excursion": "Excursión",
+    "category": "Categoría",
+    "type": "Tipo",
+    "cant": "Cant.",
+    "description": "Descripción",
+    "initialDate": "Fecha de inicio",
+    "finalDate": "Fecha de fin",
+    "price": "Precio",
+    "facilities": "Servicios"
+  },
+  "offerForm": {
+    "name": "Nombre",
+    "nameRequired": "Escribe el nombre",
+    "price": "Precio",
+    "priceRequired": "Escribe el precio",
+    "availability": "Disponibilidad",
+    "availabilityRequired": "Escribe la disponibilidad",
+    "description": "Descripción",
+    "descriptionRequired": "Escribe la descripción",
+    "facilities": "Servicios",
+    "image": "Imagen",
+    "imageRequired": "Sube una imagen de la oferta"
+  },
+  "offerDates": {
+    "noDates": "Sin fechas fijas",
+    "noDatesExtra": "Para una oferta que se puede reservar cualquier día: el turista elige la fecha del viaje",
+    "saleUntil": "En venta hasta",
+    "saleUntilExtra": "Déjalo vacío para venderla siempre",
+    "startDate": "Fecha de inicio",
+    "startDateRequired": "Selecciona la fecha de inicio",
+    "endDate": "Fecha de fin",
+    "endDateRequired": "Selecciona la fecha de fin",
+    "endDateAfterStart": "La fecha de fin debe ser posterior a la de inicio"
+  },
+  "hotelOffer": {
+    "title": "Ofertas de hotel",
+    "entity": "Oferta de hotel"
+  },
+  "hotelOfferForm": {
+    "newTitle": "Nueva oferta de hotel",
+    "editTitle": "Editar oferta de hotel",
+    "create": "Crear oferta de hotel",
+    "namePlaceholder": "Fin de semana en Varadero",
+    "hotel": "Hotel",
+    "hotelRequired": "Selecciona el hotel",
+    "hotelPlaceholder": "Busca un hotel",
+    "availabilityPlaceholder": "Plazas, de 1 a 999",
+    "descriptionPlaceholder": "Lo que incluye la oferta, las habitaciones, las comidas...",
+    "facilitiesPlaceholder": "Piscina, wifi..."
+  },
+  "flightOffer": {
+    "title": "Ofertas de vuelo",
+    "entity": "Oferta de vuelo"
+  },
+  "flightOfferForm": {
+    "newTitle": "Nueva oferta de vuelo",
+    "editTitle": "Editar oferta de vuelo",
+    "create": "Crear oferta de vuelo",
+    "namePlaceholder": "La Habana a Madrid, turista",
+    "flight": "Vuelo",
+    "flightRequired": "Selecciona el vuelo",
+    "flightPlaceholder": "Busca por compañía",
+    "availabilityPlaceholder": "Asientos, de 1 a 999",
+    "descriptionPlaceholder": "Equipaje, comidas, clase del asiento...",
+    "facilitiesPlaceholder": "Wifi, más espacio para las piernas..."
+  },
+  "excursionOffer": {
+    "title": "Ofertas de excursión",
+    "entity": "Oferta de excursión",
+    "overNight": "Excursión con noche",
+    "excursion": "Excursión"
+  },
+  "excursionOfferForm": {
+    "newTitle": "Nueva oferta de excursión",
+    "editTitle": "Editar oferta de excursión",
+    "create": "Crear oferta de excursión",
+    "namePlaceholder": "Día en Viñales",
+    "excursion": "Excursión",
+    "excursionRequired": "Selecciona la excursión",
+    "excursionPlaceholder": "Busca una excursión",
+    "availabilityPlaceholder": "Plazas, de 1 a 999",
+    "descriptionPlaceholder": "El itinerario, el guía, qué llevar...",
+    "facilitiesPlaceholder": "Transporte, almuerzo..."
+  },
+  "ticket": {
+    "title": "Vender boletos",
+    "table": "Paquetes y ofertas",
+    "name": "Nombre",
+    "type": "Tipo",
+    "offer": "Oferta",
+    "package": "Paquete",
+    "includes": "Incluye",
+    "dates": "Fechas",
+    "dateRange": "{{start}} a {{end}}",
+    "places": "Plazas",
+    "discount": "Descuento",
+    "price": "Precio",
+    "actions": "Acciones",
+    "show": "Ver",
+    "showPackage": "Ver paquete",
+    "sell": "Vender un boleto",
+    "sold": "Boleto vendido"
+  },
+  "users": {
+    "title": "Usuarios",
+    "entity": "Usuario",
+    "name": "Nombre",
+    "email": "Correo",
+    "role": "Rol",
+    "manager": "Gerente",
+    "employee": "Empleado"
+  },
+  "userForm": {
+    "newTitle": "Nuevo usuario",
+    "editTitle": "Editar usuario",
+    "create": "Crear usuario",
+    "name": "Nombre",
+    "nameRequired": "Escribe el nombre",
+    "namePlaceholder": "Ana Pérez",
+    "email": "Correo",
+    "emailRequired": "Escribe el correo",
+    "emailPlaceholder": "ana@agencia.com",
+    "password": "Contraseña",
+    "passwordRequired": "Escribe la contraseña",
+    "passwordMin": "La contraseña debe tener al menos 6 caracteres",
+    "passwordPlaceholder": "Al menos 6 caracteres",
+    "role": "Rol",
+    "roleRequired": "Selecciona el rol",
+    "rolePlaceholder": "Gerente o empleado",
+    "manager": "Gerente",
+    "employee": "Empleado"
+  },
+  "packages": {
+    "title": "Paquetes",
+    "entity": "Paquete",
+    "name": "Nombre",
+    "discount": "Descuento",
+    "initialDate": "Fecha de inicio",
+    "finalDate": "Fecha de fin",
+    "hotelOffers": "Ofertas de hotel",
+    "flightOffers": "Ofertas de vuelo",
+    "excursionOffers": "Ofertas de excursión",
+    "price": "Precio"
+  },
+  "packageForm": {
+    "newTitle": "Nuevo paquete",
+    "editTitle": "Editar paquete",
+    "create": "Crear paquete",
+    "offerRequired": "Selecciona al menos una oferta",
+    "name": "Nombre",
+    "nameRequired": "Escribe el nombre",
+    "namePlaceholder": "Semana en La Habana y Varadero",
+    "discount": "Descuento",
+    "discountRange": "El descuento está entre 0 y 100",
+    "discountPlaceholder": "De 0 a 100",
+    "description": "Descripción",
+    "descriptionRequired": "Escribe la descripción",
+    "descriptionPlaceholder": "Lo que incluye el paquete y por qué vale la pena",
+    "hotelOffers": "Ofertas de hotel",
+    "hotelOffersPlaceholder": "Busca las ofertas de hotel futuras de la agencia",
+    "excursionOffers": "Ofertas de excursión",
+    "excursionOffersPlaceholder": "Busca las ofertas de excursión futuras de la agencia",
+    "flightOffers": "Ofertas de vuelo",
+    "flightOffersPlaceholder": "Busca las ofertas de vuelo futuras de la agencia"
+  },
+  "reserves": {
+    "title": "Reservas",
+    "ticketsSold": "Boletos vendidos",
+    "online": "Reservas en línea",
+    "tourist": "Turista",
+    "soldBy": "Vendido por",
+    "card": "Tarjeta"
+  }
+}

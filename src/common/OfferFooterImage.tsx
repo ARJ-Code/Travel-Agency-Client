@@ -2,6 +2,7 @@ import { FC, ReactNode } from "react";
 import dayjs from "dayjs";
 import { moneyParts } from "./format";
 import { OfferDates } from "./offers/functions";
+import { useTranslation } from "react-i18next";
 
 export interface OfferFooterImageProps {
   price: number;
@@ -17,6 +18,7 @@ const OfferFooterImage: FC<OfferFooterImageProps> = ({
   dates,
   reserveBtn,
 }) => {
+  const { t } = useTranslation();
   const money = moneyParts(price, currency);
 
   return (
@@ -29,14 +31,14 @@ const OfferFooterImage: FC<OfferFooterImageProps> = ({
         {dates.startDate ? (
           <>
             <div>
-              <dt>From</dt>
+              <dt>{t("offerStub.from")}</dt>
               <dd>
                 {dayjs(dates.startDate).format("DD MMM YY")}
                 <span>{dayjs(dates.startDate).format("HH:mm")}</span>
               </dd>
             </div>
             <div>
-              <dt>To</dt>
+              <dt>{t("offerStub.to")}</dt>
               <dd>
                 {dayjs(dates.endDate).format("DD MMM YY")}
                 <span>{dayjs(dates.endDate).format("HH:mm")}</span>
@@ -45,13 +47,15 @@ const OfferFooterImage: FC<OfferFooterImageProps> = ({
           </>
         ) : (
           <div>
-            <dt>Available</dt>
+            <dt>{t("offerStub.available")}</dt>
             <dd>
-              Any day
+              {t("offerStub.anyDay")}
               <span>
                 {dates.saleUntil
-                  ? `until ${dayjs(dates.saleUntil).format("DD MMM YY")}`
-                  : "always on sale"}
+                  ? t("offerStub.until", {
+                      date: dayjs(dates.saleUntil).format("DD MMM YY"),
+                    })
+                  : t("offerStub.alwaysOnSale")}
               </span>
             </dd>
           </div>

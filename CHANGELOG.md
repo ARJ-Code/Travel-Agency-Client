@@ -7,6 +7,13 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Spanish (ARJ-Code/Travel-Agency#23): the whole client in English and
+  Spanish, with a switch in the headers (EN/ES). The first time it follows
+  the language of the browser and then the choice of the user. The API is
+  asked to answer in the same language (`Accept-Language`), so its errors
+  arrive translated too. Dates, money, date pickers, tables and pagination
+  follow the language.
+
 - Offers without fixed dates (ARJ-Code/Travel-Agency#22): the offer forms
   have a "No fixed dates" switch that hides the dates and asks for an
   optional end of the sale. The catalog, the details and the tables show
@@ -17,6 +24,8 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   search by dates includes the offers without dates.
 
 ### Changed
+
+- Filters keep the same parameters in the URL in every language.
 
 - **Requires the API with money as decimal** (ARJ-Code/Travel-Agency#13):
   prices, payments and packages come with their `currency`, and every amount

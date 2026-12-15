@@ -5,6 +5,7 @@ import { Image } from "../../../types/api";
 import UploadImage from "../../../common/UploadImage";
 import FormModal from "../../../common/FormModal";
 import { EntityFormProps } from "../../../common/CrudPage";
+import { useTranslation } from "react-i18next";
 
 export interface TouristActivityFormData {
   name: string;
@@ -23,6 +24,7 @@ const TouristActivityForm: FC<TouristActivityFormProps> = ({
   values,
   open,
 }) => {
+  const { t } = useTranslation("app");
   const [form] = Form.useForm<TouristActivityFormData>();
   const [image, setImage] = useState<Image>();
 
@@ -36,13 +38,13 @@ const TouristActivityForm: FC<TouristActivityFormProps> = ({
   return (
     <FormModal
       open={open}
-      title={values ? "Edit tourist activity" : "New tourist activity"}
+      title={values ? t("activityForm.edit") : t("activityForm.new")}
       form={form}
       onCancel={onCancel}
-      okText={values ? "Save changes" : "Create tourist activity"}
+      okText={values ? t("shared.saveChanges") : t("activityForm.create")}
       onFinish={async (values) => {
         if (!image) {
-          message.error("Upload an image of the activity");
+          message.error(t("activityForm.uploadImage"));
           return;
         }
         return onOk({
@@ -54,23 +56,23 @@ const TouristActivityForm: FC<TouristActivityFormProps> = ({
     >
       <Form.Item
         name="name"
-        label="Name"
-        rules={[{ required: true, message: "Introduce the name" }]}
+        label={t("shared.name")}
+        rules={[{ required: true, message: t("shared.introduceName") }]}
       >
-        <Input placeholder="Snorkeling" />
+        <Input placeholder={t("activityForm.namePlaceholder")} />
       </Form.Item>
       <Form.Item
         name="description"
-        label="Description"
+        label={t("shared.description")}
         className="span-2"
-        rules={[{ required: true, message: "Introduce the description" }]}
+        rules={[{ required: true, message: t("shared.introduceDescription") }]}
       >
         <Input.TextArea
           rows={3}
-          placeholder="What the activity is about, its duration, what to bring..."
+          placeholder={t("activityForm.descriptionPlaceholder")}
         />
       </Form.Item>
-      <Form.Item label="Image" required className="span-2">
+      <Form.Item label={t("shared.image")} required className="span-2">
         <UploadImage setImage={setImage} image={image} />
       </Form.Item>
     </FormModal>

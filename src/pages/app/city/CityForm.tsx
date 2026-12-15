@@ -5,6 +5,7 @@ import UploadImage from "../../../common/UploadImage";
 import { Image } from "../../../types/api";
 import FormModal from "../../../common/FormModal";
 import { EntityFormProps } from "../../../common/CrudPage";
+import { useTranslation } from "react-i18next";
 
 export interface CityFormData {
   name: string;
@@ -15,6 +16,7 @@ export interface CityFormData {
 export type CityFormProps = EntityFormProps<CityFormType, CityFormData>;
 
 const CityForm: FC<CityFormProps> = ({ onOk, onCancel, values, open }) => {
+  const { t } = useTranslation("app");
   const [form] = Form.useForm<CityFormData>();
   const [image, setImage] = useState<Image>();
 
@@ -28,13 +30,13 @@ const CityForm: FC<CityFormProps> = ({ onOk, onCancel, values, open }) => {
   return (
     <FormModal
       open={open}
-      title={values ? "Edit city" : "New city"}
+      title={values ? t("cityForm.edit") : t("cityForm.new")}
       form={form}
       onCancel={onCancel}
-      okText={values ? "Save changes" : "Create city"}
+      okText={values ? t("shared.saveChanges") : t("cityForm.create")}
       onFinish={async (values) => {
         if (!image) {
-          message.error("Upload an image of the city");
+          message.error(t("cityForm.uploadImage"));
           return;
         }
         return onOk({
@@ -46,19 +48,19 @@ const CityForm: FC<CityFormProps> = ({ onOk, onCancel, values, open }) => {
     >
       <Form.Item
         name="name"
-        label="Name"
-        rules={[{ required: true, message: "Introduce the name" }]}
+        label={t("shared.name")}
+        rules={[{ required: true, message: t("shared.introduceName") }]}
       >
-        <Input placeholder="Havana" />
+        <Input placeholder={t("cityForm.namePlaceholder")} />
       </Form.Item>
       <Form.Item
         name="country"
-        label="Country"
-        rules={[{ required: true, message: "Introduce the country" }]}
+        label={t("cityForm.country")}
+        rules={[{ required: true, message: t("cityForm.introduceCountry") }]}
       >
         <Input placeholder="Cuba" />
       </Form.Item>
-      <Form.Item label="Image" required className="span-2">
+      <Form.Item label={t("shared.image")} required className="span-2">
         <UploadImage setImage={setImage} image={image} />
       </Form.Item>
     </FormModal>

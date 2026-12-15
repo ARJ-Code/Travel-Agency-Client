@@ -9,6 +9,7 @@ import RemoteSelect from "../../../common/RemoteSelect";
 import { odataOptions } from "../../../common/odataOptions";
 import FormModal from "../../../common/FormModal";
 import { EntityFormProps } from "../../../common/CrudPage";
+import { useTranslation } from "react-i18next";
 
 // catalog searched in the server while typing
 const placeOptions = odataOptions(touristPlace().get, {
@@ -26,6 +27,7 @@ export interface HotelFormData {
 export type HotelFormProps = EntityFormProps<HotelFormType, HotelFormData>;
 
 const HotelForm: FC<HotelFormProps> = ({ onOk, onCancel, values, open }) => {
+  const { t } = useTranslation("app");
   const [form] = Form.useForm<HotelFormData>();
   const [image, setImage] = useState<Image>();
 
@@ -39,13 +41,13 @@ const HotelForm: FC<HotelFormProps> = ({ onOk, onCancel, values, open }) => {
   return (
     <FormModal
       open={open}
-      title={values ? "Edit hotel" : "New hotel"}
+      title={values ? t("hotelForm.edit") : t("hotelForm.new")}
       form={form}
       onCancel={onCancel}
-      okText={values ? "Save changes" : "Create hotel"}
+      okText={values ? t("shared.saveChanges") : t("hotelForm.create")}
       onFinish={async (values) => {
         if (!image) {
-          message.error("Upload an image of the hotel");
+          message.error(t("hotelForm.uploadImage"));
           return;
         }
         return onOk({
@@ -58,15 +60,15 @@ const HotelForm: FC<HotelFormProps> = ({ onOk, onCancel, values, open }) => {
     >
       <Form.Item
         name="name"
-        label="Name"
-        rules={[{ required: true, message: "Introduce the name" }]}
+        label={t("shared.name")}
+        rules={[{ required: true, message: t("shared.introduceName") }]}
       >
         <Input placeholder="Hotel Nacional" />
       </Form.Item>
       <Form.Item
         name="category"
-        label="Category"
-        rules={[{ required: true, message: "Select the category" }]}
+        label={t("hotelForm.category")}
+        rules={[{ required: true, message: t("hotelForm.selectCategory") }]}
       >
         <Select
           allowClear
@@ -81,22 +83,22 @@ const HotelForm: FC<HotelFormProps> = ({ onOk, onCancel, values, open }) => {
             label: <HotelCategoryComp x={x} />,
             key: x,
           }))}
-          placeholder="Stars"
+          placeholder={t("hotelForm.stars")}
         />
       </Form.Item>
       <Form.Item
         name="touristPlaceId"
-        label="Place"
+        label={t("hotelForm.place")}
         className="span-2"
-        rules={[{ required: true, message: "Select the place" }]}
+        rules={[{ required: true, message: t("hotelForm.selectPlace") }]}
       >
         <RemoteSelect
           fetchOptions={placeOptions}
           allowClear
-          placeholder="Search a place by name"
+          placeholder={t("hotelForm.searchPlace")}
         />
       </Form.Item>
-      <Form.Item label="Image" required className="span-2">
+      <Form.Item label={t("shared.image")} required className="span-2">
         <UploadImage setImage={setImage} image={image} />
       </Form.Item>
     </FormModal>

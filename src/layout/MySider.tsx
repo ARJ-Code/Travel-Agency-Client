@@ -21,6 +21,7 @@ import { Menu } from "antd";
 import { UserContext } from "../context/UserContext";
 import { Roles } from "../types/auth";
 import { isAgencyRole, isAppRole, panelOf } from "../common/roles";
+import { useTranslation } from "react-i18next";
 
 type MenuItem = Required<MenuProps>["items"][number];
 
@@ -43,6 +44,7 @@ interface MySiderProps {
 }
 
 const MySider: FC<MySiderProps> = ({ collapsed, onNavigate }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { user } = useContext(UserContext);
@@ -53,38 +55,38 @@ const MySider: FC<MySiderProps> = ({ collapsed, onNavigate }) => {
 
     return [
       // every agency role sells tickets and sees the reserves of its agency
-      getItem("Sell tickets", "/agency/ticket", <TagsOutlined />),
-      getItem("Reserves", "/agency/reserve", <CreditCardOutlined />),
+      getItem(t("sider.sellTickets"), "/agency/ticket", <TagsOutlined />),
+      getItem(t("sider.reserves"), "/agency/reserve", <CreditCardOutlined />),
       ...(manager
         ? [
-            getItem("Offers", "sub:agency-offers", <TagOutlined />, [
-              getItem("Hotels", "/agency/offer/hotel", <ApartmentOutlined />),
+            getItem(t("sider.offers"), "sub:agency-offers", <TagOutlined />, [
+              getItem(t("sider.hotels"), "/agency/offer/hotel", <ApartmentOutlined />),
               getItem(
-                "Excursions",
+                t("sider.excursions"),
                 "/agency/offer/excursion",
                 <CompassOutlined />
               ),
-              getItem("Flights", "/agency/offer/flight", <SendOutlined />),
+              getItem(t("sider.flights"), "/agency/offer/flight", <SendOutlined />),
             ]),
-            getItem("Packages", "/agency/package", <GiftOutlined />),
+            getItem(t("sider.packages"), "/agency/package", <GiftOutlined />),
           ]
         : []),
       ...(user?.role === Roles.AdminAgency
-        ? [getItem("Users", "/agency/users", <TeamOutlined />)]
+        ? [getItem(t("sider.users"), "/agency/users", <TeamOutlined />)]
         : []),
     ];
   };
 
   const appMenu = (): MenuItem[] => [
-    getItem("Hotels", "/app/hotel", <ApartmentOutlined />),
-    getItem("Excursions", "/app/excursion", <CompassOutlined />),
-    getItem("Flights", "/app/flight", <SendOutlined />),
-    getItem("Places", "/app/place", <EnvironmentOutlined />),
-    getItem("Activities", "/app/activity", <TrophyOutlined />),
-    getItem("Facilities", "/app/facility", <ToolOutlined />),
-    getItem("Cities", "/app/city", <BankOutlined />),
+    getItem(t("sider.hotels"), "/app/hotel", <ApartmentOutlined />),
+    getItem(t("sider.excursions"), "/app/excursion", <CompassOutlined />),
+    getItem(t("sider.flights"), "/app/flight", <SendOutlined />),
+    getItem(t("sider.places"), "/app/place", <EnvironmentOutlined />),
+    getItem(t("sider.activities"), "/app/activity", <TrophyOutlined />),
+    getItem(t("sider.facilities"), "/app/facility", <ToolOutlined />),
+    getItem(t("sider.cities"), "/app/city", <BankOutlined />),
     ...(user?.role === Roles.AdminApp
-      ? [getItem("Users", "/app/users", <TeamOutlined />)]
+      ? [getItem(t("sider.users"), "/app/users", <TeamOutlined />)]
       : []),
   ];
 

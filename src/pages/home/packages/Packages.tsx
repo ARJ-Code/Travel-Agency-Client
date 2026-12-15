@@ -1,4 +1,5 @@
 import { Col, Row } from "antd";
+import { useTranslation } from "react-i18next";
 import ShowEntities from "../../../common/ShowEntities";
 import CardAction from "../../../common/CardAction";
 import { useState } from "react";
@@ -81,6 +82,7 @@ const packageDatesFilter = (params: URLSearchParams): Filter[] => {
 };
 
 const PackageOffer = () => {
+  const { t } = useTranslation("catalog");
   const { get } = packageOffer();
 
   const [selected, setSelected] = useState<Package>();
@@ -201,7 +203,7 @@ const PackageOffer = () => {
 
   const filterExcursionOffer: FilterItem = {
     fetchOptions: excursionOfferOptions,
-    name: "Excursion Offer",
+    name: t("packages.filters.excursionOffer"),
     key: "excursionOffer",
     search: true,
     styles: { width: "150px" },
@@ -209,7 +211,7 @@ const PackageOffer = () => {
 
   const filterHotelOffer: FilterItem = {
     fetchOptions: hotelOfferOptions,
-    name: "Hotel Offer",
+    name: t("packages.filters.hotelOffer"),
     key: "hotelOffer",
     search: true,
     styles: { width: "150px" },
@@ -217,7 +219,7 @@ const PackageOffer = () => {
 
   const filterFlightOffer: FilterItem = {
     fetchOptions: flightOfferOptions,
-    name: "Flight Offer",
+    name: t("packages.filters.flightOffer"),
     key: "flightOffer",
     search: true,
     styles: { width: "150px" },
@@ -277,15 +279,15 @@ const PackageOffer = () => {
             actions={(value: Package) => [
               <CardAction
                 icon={<EyeOutlined />}
-                label="Details"
+                label={t("card.details")}
                 onClick={() => setSelected(value)}
                 primary
               />,
-              <CardAction icon={<TagFilled />} label={`${getPackageAvailability(value)} left`} />,
+              <CardAction icon={<TagFilled />} label={t("card.left", { count: getPackageAvailability(value) })} />,
 
               <CardAction
                 icon={<PercentageOutlined />}
-                label={`${value.discount} % off`}
+                label={t("card.off", { discount: value.discount })}
               />,
             ]}
             convert={(value: Package) => ({

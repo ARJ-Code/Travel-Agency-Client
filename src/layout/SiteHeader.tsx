@@ -7,19 +7,21 @@ import { useIsMobile } from "../common/responsive";
 import UserMenu from "./UserMenu";
 import ThemeToggle from "./ThemeToggle";
 import LanguageToggle from "./LanguageToggle";
+import { useTranslation } from "react-i18next";
 
 // what you can book, then the catalog of the services they are made of
+// label: the key of its text
 const offerLinks = [
-  { to: "/offer/hotel", label: "Hotels" },
-  { to: "/offer/excursion", label: "Excursions" },
-  { to: "/offer/flight", label: "Flights" },
-  { to: "/package", label: "Packages" },
+  { to: "/offer/hotel", label: "nav.hotels" },
+  { to: "/offer/excursion", label: "nav.excursions" },
+  { to: "/offer/flight", label: "nav.flights" },
+  { to: "/package", label: "nav.packages" },
 ];
 
 const exploreLinks = [
-  { to: "/service/hotel", label: "All hotels" },
-  { to: "/service/excursion", label: "All excursions" },
-  { to: "/service/flight", label: "All flights" },
+  { to: "/service/hotel", label: "nav.allHotels" },
+  { to: "/service/excursion", label: "nav.allExcursions" },
+  { to: "/service/flight", label: "nav.allFlights" },
 ];
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
@@ -27,6 +29,7 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
 
 // the bar of the public site: brand, what you can book and the account
 const SiteHeader: FC = () => {
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -43,7 +46,7 @@ const SiteHeader: FC = () => {
       <header className="site-header">
         <Button
           type="text"
-          aria-label="Open menu"
+          aria-label={t("nav.openMenu")}
           icon={<MenuOutlined />}
           onClick={() => setOpen(true)}
         />
@@ -62,7 +65,7 @@ const SiteHeader: FC = () => {
           className="site-drawer"
         >
           <nav className="site-drawer-nav">
-            <span className="site-drawer-group">Book</span>
+            <span className="site-drawer-group">{t("nav.book")}</span>
             {offerLinks.map((l) => (
               <NavLink
                 key={l.to}
@@ -70,10 +73,10 @@ const SiteHeader: FC = () => {
                 className={navClass}
                 onClick={() => setOpen(false)}
               >
-                {l.label}
+                {t(l.label)}
               </NavLink>
             ))}
-            <span className="site-drawer-group">Explore</span>
+            <span className="site-drawer-group">{t("nav.explore")}</span>
             {exploreLinks.map((l) => (
               <NavLink
                 key={l.to}
@@ -81,7 +84,7 @@ const SiteHeader: FC = () => {
                 className={navClass}
                 onClick={() => setOpen(false)}
               >
-                {l.label}
+                {t(l.label)}
               </NavLink>
             ))}
           </nav>
@@ -92,20 +95,20 @@ const SiteHeader: FC = () => {
   return (
     <header className="site-header">
       {brand}
-      <nav className="site-nav" aria-label="Main">
+      <nav className="site-nav" aria-label={t("nav.main")}>
         {offerLinks.map((l) => (
           <NavLink key={l.to} to={l.to} className={navClass}>
-            {l.label}
+            {t(l.label)}
           </NavLink>
         ))}
         <Dropdown
           menu={{
-            items: exploreLinks.map((l) => ({ key: l.to, label: l.label })),
+            items: exploreLinks.map((l) => ({ key: l.to, label: t(l.label) })),
             onClick: ({ key }) => navigate(key),
           }}
         >
           <button className="site-nav-link">
-            Explore <DownOutlined />
+            {t("nav.explore")} <DownOutlined />
           </button>
         </Dropdown>
       </nav>

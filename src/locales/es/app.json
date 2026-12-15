@@ -1,0 +1,152 @@
+{
+  "shared": {
+    "name": "Nombre",
+    "description": "Descripción",
+    "image": "Imagen",
+    "address": "Dirección",
+    "saveChanges": "Guardar cambios",
+    "introduceName": "Escribe el nombre",
+    "introduceDescription": "Escribe la descripción",
+    "introduceAddress": "Escribe la dirección",
+    "searchCity": "Busca una ciudad"
+  },
+  "facilityType": {
+    "hotel": "Hotel",
+    "excursion": "Excursión",
+    "flight": "Vuelo"
+  },
+  "activity": {
+    "title": "Actividades turísticas",
+    "entity": "Actividad turística"
+  },
+  "activityForm": {
+    "edit": "Editar actividad turística",
+    "new": "Nueva actividad turística",
+    "create": "Crear actividad turística",
+    "uploadImage": "Sube una imagen de la actividad",
+    "namePlaceholder": "Snorkel",
+    "descriptionPlaceholder": "De qué trata la actividad, cuánto dura, qué llevar..."
+  },
+  "city": {
+    "title": "Ciudades",
+    "entity": "Ciudad",
+    "country": "País"
+  },
+  "cityForm": {
+    "edit": "Editar ciudad",
+    "new": "Nueva ciudad",
+    "create": "Crear ciudad",
+    "uploadImage": "Sube una imagen de la ciudad",
+    "namePlaceholder": "La Habana",
+    "country": "País",
+    "introduceCountry": "Escribe el país"
+  },
+  "excursion": {
+    "title": "Excursiones",
+    "entity": "Excursión",
+    "places": "Lugares",
+    "activities": "Actividades",
+    "hotels": "Hoteles"
+  },
+  "excursionForm": {
+    "edit": "Editar excursión",
+    "new": "Nueva excursión",
+    "create": "Crear excursión",
+    "uploadImage": "Sube una imagen de la excursión",
+    "namePlaceholder": "Recorrido por La Habana Vieja",
+    "places": "Lugares",
+    "selectPlaces": "Selecciona los lugares",
+    "searchPlaces": "Busca lugares por nombre",
+    "activities": "Actividades",
+    "selectActivities": "Selecciona las actividades",
+    "searchActivities": "Busca actividades por nombre",
+    "hotels": "Hoteles",
+    "searchHotels": "Opcional, busca hoteles por nombre"
+  },
+  "facility": {
+    "title": "Servicios",
+    "entity": "Servicio",
+    "type": "Tipo"
+  },
+  "facilityForm": {
+    "edit": "Editar servicio",
+    "new": "Nuevo servicio",
+    "create": "Crear servicio",
+    "type": "Tipo",
+    "selectType": "Selecciona el tipo",
+    "typePlaceholder": "Hotel, vuelo o excursión"
+  },
+  "flight": {
+    "title": "Vuelos",
+    "entity": "Vuelo",
+    "company": "Compañía",
+    "origin": "Origen",
+    "destination": "Destino",
+    "duration": "Duración"
+  },
+  "flightForm": {
+    "edit": "Editar vuelo",
+    "new": "Nuevo vuelo",
+    "create": "Crear vuelo",
+    "introduceDuration": "Debes escribir una duración",
+    "sameCity": "El origen y el destino deben ser distintos",
+    "company": "Compañía",
+    "introduceCompany": "Escribe la compañía",
+    "duration": "Duración",
+    "hours": "Horas",
+    "minutes": "Minutos",
+    "origin": "Origen",
+    "selectOrigin": "Selecciona el origen",
+    "destination": "Destino",
+    "selectDestination": "Selecciona el destino"
+  },
+  "hotel": {
+    "title": "Hoteles",
+    "entity": "Hotel",
+    "category": "Categoría",
+    "place": "Lugar"
+  },
+  "hotelForm": {
+    "edit": "Editar hotel",
+    "new": "Nuevo hotel",
+    "create": "Crear hotel",
+    "uploadImage": "Sube una imagen del hotel",
+    "category": "Categoría",
+    "selectCategory": "Selecciona la categoría",
+    "stars": "Estrellas",
+    "place": "Lugar",
+    "selectPlace": "Selecciona el lugar",
+    "searchPlace": "Busca un lugar por nombre"
+  },
+  "place": {
+    "title": "Lugares",
+    "entity": "Lugar"
+  },
+  "placeForm": {
+    "edit": "Editar lugar",
+    "new": "Nuevo lugar",
+    "create": "Crear lugar",
+    "uploadImage": "Sube una imagen del lugar",
+    "city": "Ciudad",
+    "selectCity": "Selecciona la ciudad",
+    "addressPlaceholder": "Paseo del Prado, entre San José y Dragones",
+    "descriptionPlaceholder": "Qué hace que valga la pena visitarlo"
+  },
+  "users": {
+    "title": "Usuarios",
+    "entity": "Usuario",
+    "email": "Correo",
+    "role": "Rol",
+    "employee": "Empleado"
+  },
+  "usersForm": {
+    "new": "Nuevo usuario",
+    "create": "Crear usuario",
+    "email": "Correo",
+    "introduceEmail": "Escribe el correo",
+    "password": "Contraseña",
+    "introducePassword": "Escribe la contraseña",
+    "passwordLength": "La contraseña debe tener al menos 6 caracteres",
+    "passwordPlaceholder": "Al menos 6 caracteres"
+  }
+}

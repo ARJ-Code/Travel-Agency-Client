@@ -3,17 +3,17 @@ import TouristRegister from "../pages/auth/TouristRegister";
 import AgencyRegister from "../pages/auth/AgencyRegister";
 import Login from "../pages/auth/Login";
 import logo from "../assets/logo.jpg";
+import { useTranslation } from "react-i18next";
 
 export const AuthRouter = () => {
+  const { t } = useTranslation();
+
   return (
     <div className="auth-main">
       <aside className="auth-visual">
         <img className="auth-visual-logo" src={logo} alt="" />
-        <p className="auth-visual-title">Your next trip starts here</p>
-        <p className="auth-visual-text">
-          Book hotels, excursions and flights from travel agencies, or publish
-          your own offers.
-        </p>
+        <p className="auth-visual-title">{t("authVisual.title")}</p>
+        <p className="auth-visual-text">{t("authVisual.text")}</p>
       </aside>
       <div className="auth-panel">
         <Routes>

@@ -1,11 +1,13 @@
 import { FC } from "react";
 import { DatePicker, Form, Switch } from "antd";
+import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
 import { dateFormat, disabledPast, endDateRule, OfferDatesData } from "./offerRules";
 
 // the date fields of an offer form: fixed dates, or none and optionally the
 // end of the sale
 const OfferDates: FC = () => {
+  const { t } = useTranslation("agency");
   const form = Form.useFormInstance<OfferDatesData>();
 
   const disableEndDate = (current: dayjs.Dayjs) => {
@@ -17,10 +19,10 @@ const OfferDates: FC = () => {
     <>
       <Form.Item
         name="noDates"
-        label="No fixed dates"
+        label={t("offerDates.noDates")}
         valuePropName="checked"
         className="span-2"
-        extra="For an offer that can be booked any day: the tourist chooses the date of the trip"
+        extra={t("offerDates.noDatesExtra")}
       >
         <Switch />
       </Form.Item>
@@ -33,8 +35,8 @@ const OfferDates: FC = () => {
           getFieldValue("noDates") ? (
             <Form.Item
               name="saleUntil"
-              label="On sale until"
-              extra="Leave it empty to sell it always"
+              label={t("offerDates.saleUntil")}
+              extra={t("offerDates.saleUntilExtra")}
             >
               <DatePicker showTime disabledDate={disabledPast} format={dateFormat} />
             </Form.Item>
@@ -42,8 +44,8 @@ const OfferDates: FC = () => {
             <>
               <Form.Item
                 name="startDate"
-                label="Start date"
-                rules={[{ required: true, message: "Select the start date" }]}
+                label={t("offerDates.startDate")}
+                rules={[{ required: true, message: t("offerDates.startDateRequired") }]}
               >
                 <DatePicker
                   showTime
@@ -55,10 +57,10 @@ const OfferDates: FC = () => {
 
               <Form.Item
                 name="endDate"
-                label="End date"
+                label={t("offerDates.endDate")}
                 dependencies={["startDate"]}
                 rules={[
-                  { required: true, message: "Select the end date" },
+                  { required: true, message: t("offerDates.endDateRequired") },
                   endDateRule,
                 ]}
               >

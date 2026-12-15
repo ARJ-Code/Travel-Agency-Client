@@ -1,4 +1,5 @@
 import { FC } from "react";
+import { useTranslation } from "react-i18next";
 import { CompassOutlined } from "@ant-design/icons";
 import { ExcursionOfferType } from "../../../types/offers";
 import { ShowMiniExcursion } from "../services/ShowExcursion";
@@ -15,22 +16,26 @@ const ShowExcursionOffer: FC<ShowExcursionOfferProps> = ({
   open,
   onOk,
   excursionOffer,
-}) => (
-  <DetailModal
-    open={open}
-    onClose={onOk}
-    kind="Excursion offer"
-    title={excursionOffer.name}
-    image={excursionOffer.image.url}
-  >
-    <OfferDetailCommon
-      offer={excursionOffer}
-      facilities={excursionOffer.facilities}
-    />
-    <DetailSection title="Excursion" icon={<CompassOutlined />}>
-      <ShowMiniExcursion excursion={excursionOffer.excursion} />
-    </DetailSection>
-  </DetailModal>
-);
+}) => {
+  const { t } = useTranslation("catalog");
+
+  return (
+    <DetailModal
+      open={open}
+      onClose={onOk}
+      kind={t("excursionOfferSheet.kind")}
+      title={excursionOffer.name}
+      image={excursionOffer.image.url}
+    >
+      <OfferDetailCommon
+        offer={excursionOffer}
+        facilities={excursionOffer.facilities}
+      />
+      <DetailSection title={t("excursionOfferSheet.excursion")} icon={<CompassOutlined />}>
+        <ShowMiniExcursion excursion={excursionOffer.excursion} />
+      </DetailSection>
+    </DetailModal>
+  );
+};
 
 export default ShowExcursionOffer;

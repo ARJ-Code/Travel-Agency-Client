@@ -1,4 +1,5 @@
 import { FC } from "react";
+import { useTranslation } from "react-i18next";
 import {
   CompassOutlined,
   FileTextOutlined,
@@ -30,42 +31,46 @@ const OfferList: FC<{ offers: Offer[] }> = ({ offers }) => (
   </MiniEntityList>
 );
 
-const ShowPackage: FC<ShowPackageProps> = ({ open, onOk, packageOffer }) => (
-  <DetailModal
-    open={open}
-    onClose={onOk}
-    kind="Package"
-    title={packageOffer.name}
-    image={packageImage(packageOffer)}
-  >
-    <DetailFacts
-      facts={[
-        {
-          label: "Price",
-          value: formatMoney(packageOffer.price, packageOffer.currency),
-        },
-        { label: "Discount", value: `${packageOffer.discount} %` },
-      ]}
-    />
-    <DetailSection title="About" icon={<FileTextOutlined />}>
-      {packageOffer.description}
-    </DetailSection>
-    {packageOffer.hotelOffers.length > 0 && (
-      <DetailSection title="Hotels" icon={<HomeOutlined />}>
-        <OfferList offers={packageOffer.hotelOffers} />
+const ShowPackage: FC<ShowPackageProps> = ({ open, onOk, packageOffer }) => {
+  const { t } = useTranslation("catalog");
+
+  return (
+    <DetailModal
+      open={open}
+      onClose={onOk}
+      kind={t("packageSheet.kind")}
+      title={packageOffer.name}
+      image={packageImage(packageOffer)}
+    >
+      <DetailFacts
+        facts={[
+          {
+            label: t("packageSheet.price"),
+            value: formatMoney(packageOffer.price, packageOffer.currency),
+          },
+          { label: t("packageSheet.discount"), value: `${packageOffer.discount} %` },
+        ]}
+      />
+      <DetailSection title={t("packageSheet.about")} icon={<FileTextOutlined />}>
+        {packageOffer.description}
       </DetailSection>
-    )}
-    {packageOffer.excursionOffers.length > 0 && (
-      <DetailSection title="Excursions" icon={<CompassOutlined />}>
-        <OfferList offers={packageOffer.excursionOffers} />
-      </DetailSection>
-    )}
-    {packageOffer.flightOffers.length > 0 && (
-      <DetailSection title="Flights" icon={<SendOutlined />}>
-        <OfferList offers={packageOffer.flightOffers} />
-      </DetailSection>
-    )}
-  </DetailModal>
-);
+      {packageOffer.hotelOffers.length > 0 && (
+        <DetailSection title={t("packageSheet.hotels")} icon={<HomeOutlined />}>
+          <OfferList offers={packageOffer.hotelOffers} />
+        </DetailSection>
+      )}
+      {packageOffer.excursionOffers.length > 0 && (
+        <DetailSection title={t("packageSheet.excursions")} icon={<CompassOutlined />}>
+          <OfferList offers={packageOffer.excursionOffers} />
+        </DetailSection>
+      )}
+      {packageOffer.flightOffers.length > 0 && (
+        <DetailSection title={t("packageSheet.flights")} icon={<SendOutlined />}>
+          <OfferList offers={packageOffer.flightOffers} />
+        </DetailSection>
+      )}
+    </DetailModal>
+  );
+};
 
 export default ShowPackage;
