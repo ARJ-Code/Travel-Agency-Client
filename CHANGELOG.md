@@ -7,6 +7,44 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Online payments with Stripe: one payment modal (Stripe's PaymentElement,
+  the amount and a pay button) for reserves, the registration fee and
+  settlements. The publishable key comes from the API (`GET
+  /payments/config`), or `VITE_STRIPE_PUBLISHABLE_KEY` when the API has none;
+  without either the modal says that online payments are not configured.
+- Reserves paid online: reserving opens the payment with a countdown of the
+  places held, and the reserve is confirmed when the payment goes through.
+  "My reserves" shows the state of each reserve (pending payment,
+  confirmed, cancelled, expired) and of its payment (refunds included), and
+  resumes the payment of a reserve pending payment ("Pay").
+- Saved payment methods: the reserve form offers the saved cards (the
+  default one chosen, charged at once) or a new one with "Save for future
+  payments"; "My profile" lists them to make one the default or delete it.
+- Cancellations: the reserve form shows the cancellation policy of the
+  agency (or the platform's), and a tourist cancels a confirmed reserve
+  after seeing what the policy gives back. The admin and managers of an
+  agency cancel online and counter reserves with a refund of any amount
+  (everything by default), and set the cancellation policy of their agency
+  in its profile (or go back to the platform's).
+- Receipts and tickets in PDF: from "My reserves" and from the reserves of
+  the agency (confirmed and cancelled reserves), downloaded with the
+  session. A "Check ticket" page in the agency panel reads the QR of a
+  ticket with the camera (where the browser has `BarcodeDetector`) or takes
+  its pasted code, shows whether it is valid, its package, date and people,
+  and checks them in.
+- Registration fee: an approved agency with its fee pending only reads, and
+  the panel shows a banner; its admin pays the fee there and the panel
+  unlocks at once. The profile shows when it was paid and its receipt.
+- Commissions and settlements: a "Balance" page in the agency panel (admin
+  and managers) with what is not settled by currency, the commissions, the
+  payout account (set by the admin with their password), the settlements
+  (the admin pays the ones the agency owes, receipts) and every movement;
+  the admin requests a settlement. An overdue settlement blocks the panel
+  with a banner until it is paid. The admin panel gets a "Settlements" page
+  (record the transfer of a payout, with the payout account of the agency),
+  the commissions in "Settings" (its admin changes them, the counter one
+  lower), and "Settle now" and "Verify payout account" on the agencies.
+
 - Activation (ARJ-Code/Travel-Agency#1): the tables of the admin panel
   (cities, places, activities, hotels, flights, excursions, facilities) and of
   the agency panel (offers and packages) have an "Active" switch and a filter
@@ -82,6 +120,14 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   history.
 
 ### Changed
+
+- **Breaking: requires the API with payments with Stripe.** The reserve form
+  has no credit card field any more and the client never sends nor shows
+  card numbers (the card column of the agency reserves is gone): online
+  reserves are created pending payment and paid with Stripe.js, then
+  confirmed (`POST /ReserveTourist/{id}/confirm`). Agency sessions bring
+  `feePending`, and the panel is read-only while the fee is pending or a
+  settlement is overdue.
 
 - **Requires the API with the approval of agencies**
   (ARJ-Code/Travel-Agency#4, #5, #17, #37, #38): registering an agency

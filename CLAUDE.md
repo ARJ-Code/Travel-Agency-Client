@@ -36,6 +36,11 @@ lint, tests and the build.
   to the deployed backend on Render; `.env.local` (ignored by git) overrides
   it, e.g. `http://localhost:5000` for a local backend. CI and the release
   build use `.env`.
+- `VITE_STRIPE_PUBLISHABLE_KEY` (optional) is the publishable key of Stripe
+  when the API gives none (`GET /payments/config` first). Payments go through
+  `common/payments/PaymentModal` (Stripe's `Elements` + `PaymentElement`,
+  `confirmPayment` with `redirect: "if_required"`, then the confirmation of
+  the API); tests mock Stripe with `src/test/stripe.tsx`.
 - `server.js` serves `build/` and answers every other path with
   `index.html`, so that `BrowserRouter` routes work on reload. It uses
   Express 5, whose catch-all route is `/{*splat}` (a bare `*` throws).
@@ -56,7 +61,9 @@ src/
     auth.ts                     login, register, renew; user controllers
     services.ts                 serviceController<T, Form>(controller): hotels, flights, cities...
     offers.ts                   offerController: hotel/flight/excursion offers, reactions, packages
-    reserves.ts, image.ts       reserves; image upload URL and random images
+    reserves.ts, image.ts       reserves (pay, confirm, cancel, receipts, tickets, check);
+                                image upload URL and random images
+    payments.ts                 Stripe config, default cancellation policy, commission rates
   types/                        API models and form types (services, offers, packages, auth...)
   context/UserProvider.tsx      current user; login/logout keep the token in localStorage
   routes/

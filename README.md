@@ -88,8 +88,8 @@ src/
 - **The money of the reserve tables is the sum of the page**, because the
   API returns the count of every page but not the sum.
 - **The session token lives in `localStorage`**, as the API issues a bearer
-  token; the app never stores card data, and only the last digits of a card
-  are shown.
+  token; cards are typed only in Stripe's PaymentElement, so the app never
+  sees, sends nor stores card data.
 - **Tests run against a fake API in jsdom** instead of a browser runner: fast
   and deterministic, at the cost of not testing real layout.
 
@@ -103,6 +103,11 @@ yarn install
 echo "VITE_API_URL=http://localhost:5000" > .env.local
 yarn start            # http://localhost:3000
 ```
+
+Online payments use Stripe with the publishable key the API gives (`GET
+/payments/config`). To use another one, or when the API has none, set
+`VITE_STRIPE_PUBLISHABLE_KEY=pk_test_...` in `.env.local`; without any key
+the payment says that online payments are not configured.
 
 | Script | |
 |---|---|
