@@ -10,9 +10,11 @@ import { showApiErrors } from "../../../common/apiErrors";
 import { formatMoney } from "../../../common/format";
 import { PAGE_SIZE_OPTIONS, usePagination } from "../../../common/pagination";
 import { useIsMobile } from "../../../common/responsive";
+import CommissionRatesCard from "./CommissionRatesCard";
 
 // The settings of the platform: the fee for registering an agency (what new
-// agencies pay; the ones already registered keep theirs). Its admin changes
+// agencies pay; the ones already registered keep theirs) and the commissions
+// on sales. Its admin changes
 // it; the users of the app see it and its history, newest first.
 const SettingsApp = () => {
   const { t } = useTranslation("app");
@@ -158,6 +160,7 @@ const SettingsApp = () => {
           ]}
         />
       </Card>
+      <CommissionRatesCard isAdmin={isAdmin} />
     </div>
   );
 };
