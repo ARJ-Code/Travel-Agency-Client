@@ -1,5 +1,5 @@
 import { useContext, useRef, useState } from "react";
-import { Button, message, Popconfirm, Segmented, Space, Tooltip, Typography } from "antd";
+import { Button, message, Popconfirm, Segmented, Space, Tag, Tooltip, Typography } from "antd";
 import {
   CheckOutlined,
   CloseOutlined,
@@ -11,7 +11,7 @@ import {
 import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
 import { adminAgency } from "../../../api/admin";
-import { AdminAgency } from "../../../types/admin";
+import { AdminAgency, PayoutAccountStatus, payoutAccountStatuses } from "../../../types/admin";
 import { AgencyStatus, agencyStatuses } from "../../../types/agency";
 import { PageQuery } from "../../../types/api";
 import { Roles } from "../../../types/auth";
@@ -25,6 +25,12 @@ import AgencyForm from "./AgencyForm";
 import RejectAgencyForm from "./RejectAgencyForm";
 
 type StatusTab = AgencyStatus | "All";
+
+const payoutColors: Record<PayoutAccountStatus, string> = {
+  None: "default",
+  Unverified: "orange",
+  Verified: "green",
+};
 
 // Every agency of the platform, for the users of the app, the pending ones
 // first: reviewing them (approve or reject, from the row or from the review
@@ -61,6 +67,7 @@ const AgenciesApp = () => {
       return;
     }
     const count = response.value?.length ?? 0;
+    tableRef.current.reload();
     message.success(
       count > 0
         ? tp("agencies.settled", { name: agency.name, count })
@@ -72,8 +79,10 @@ const AgenciesApp = () => {
   // legal name of the agency
   const verify = async (agency: AdminAgency) => {
     const response = await adminAgency().verifyPayoutAccount(agency.id);
-    if (response.ok) message.success(tp("agencies.verified", { name: agency.name }));
-    else message.error(response.message);
+    if (response.ok) {
+      message.success(tp("agencies.verified", { name: agency.name }));
+      tableRef.current.reload();
+    } else message.error(response.message);
   };
 
   const load = async (
@@ -89,6 +98,8 @@ const AgenciesApp = () => {
         or: [{ name: { contains: search } }, { legalName: { contains: search } }],
       });
     if (filters.isActive) conditions.push({ isActive: { eq: filters.isActive === "true" } });
+    if (filters.payoutAccount) conditions.push({ payoutAccount: { eq: filters.payoutAccount } });
+    if (filters.settlementRequested === "true") conditions.push({ settlementRequestedAt: { ne: null } });
 
     setLoading(true);
     const response = await adminAgency().get({
@@ -134,6 +145,21 @@ const AgenciesApp = () => {
               ],
               styles: { width: 140 },
             },
+            {
+              name: tp("agencies.payoutAccount"),
+              key: "payoutAccount",
+              options: payoutAccountStatuses.map((x) => ({
+                label: tp(`agencies.payoutStatus.${x}`),
+                value: x,
+              })),
+              styles: { width: 170 },
+            },
+            {
+              name: tp("agencies.settlementRequested"),
+              key: "settlementRequested",
+              options: [{ label: tp("agencies.requestedOnly"), value: "true" }],
+              styles: { width: 190 },
+            },
           ]}
           columns={[
             { title: t("shared.name"), key: "name", render: (v: AdminAgency) => v.name },
@@ -155,6 +181,25 @@ const AgenciesApp = () => {
             },
             { title: t("agencies.users"), key: "userCount", render: (v: AdminAgency) => v.userCount },
             { title: t("agencies.offers"), key: "offerCount", render: (v: AdminAgency) => v.offerCount },
+            {
+              title: tp("agencies.payoutAccount"),
+              key: "payoutAccount",
+              render: (v: AdminAgency) => (
+                <Tag color={payoutColors[v.payoutAccount]}>
+                  {tp(`agencies.payoutStatus.${v.payoutAccount}`)}
+                </Tag>
+              ),
+            },
+            {
+              title: tp("agencies.settlementRequested"),
+              key: "settlementRequestedAt",
+              render: (v: AdminAgency) =>
+                v.settlementRequestedAt ? (
+                  <Tag color="blue">{dayjs(v.settlementRequestedAt).format("YYYY-MM-DD")}</Tag>
+                ) : (
+                  "—"
+                ),
+            },
             {
               title: t("accounts.registered"),
               key: "createdAt",
@@ -228,7 +273,7 @@ const AgenciesApp = () => {
                       </Tooltip>
                     </Popconfirm>
                   )}
-                  {isAdmin && v.status === "Approved" && (
+                  {isAdmin && v.payoutAccount === "Unverified" && (
                     <Popconfirm
                       title={tp("agencies.verifyConfirm", { name: v.name })}
                       okText={tp("agencies.verify")}

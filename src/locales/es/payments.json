@@ -250,6 +250,14 @@
     "verify": "Verificar cuenta de cobro",
     "verifyAgency": "Verificar la cuenta de cobro de {{name}}",
     "verifyConfirm": "¿Aceptar la cuenta de cobro de {{name}}?",
-    "verified": "Cuenta de cobro de {{name}} verificada"
+    "verified": "Cuenta de cobro de {{name}} verificada",
+    "payoutAccount": "Cuenta de cobro",
+    "payoutStatus": {
+      "None": "Sin cuenta",
+      "Unverified": "Sin verificar",
+      "Verified": "Verificada"
+    },
+    "settlementRequested": "Liquidación pedida",
+    "requestedOnly": "Pedida"
   }
 }
