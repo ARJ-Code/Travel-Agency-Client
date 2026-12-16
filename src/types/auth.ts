@@ -85,11 +85,20 @@ export enum Roles {
   EmployeeApp = "EmployeeApp",
 }
 
+// a manager or employee of the agency, as its admin lists them
 export interface UserAgency {
   id: string;
   name: string;
   email: string;
-  password: string;
+  role: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+// PUT /UserAgency/{id}: a new email or role ends the sessions of the user
+export interface UserAgencyEditForm {
+  name: string;
+  email: string;
   role: string;
 }
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import AccountsApp from "./AccountsApp";
 import { fakeApi } from "../../../test/api";
 import { UserContext } from "../../../context/UserContext";
@@ -171,15 +171,35 @@ describe("the employees of the app in the admin panel", () => {
     renderEmployees(api);
 
     fireEvent.click(await screen.findByRole("button", { name: /New employee/ }));
-    fireEvent.change(await screen.findByLabelText("Name"), { target: { value: "Leo" } });
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "leo@mail.com" } });
-    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "password1" } });
-    fireEvent.click(screen.getByRole("button", { name: "Create employee" }));
+    const dialog = (await screen.findByText("New employee", { selector: ".ant-modal-title" }))
+      .closest(".ant-modal") as HTMLElement;
+    fireEvent.change(within(dialog).getByLabelText("Name"), { target: { value: "Leo" } });
+    fireEvent.change(within(dialog).getByLabelText("Email"), { target: { value: "leo@mail.com" } });
+    fireEvent.change(within(dialog).getByLabelText("Password"), { target: { value: "password1" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Create employee" }));
 
     await vi.waitFor(() =>
       expect(api).toHaveBeenCalledWith(
         expect.stringMatching(/\/userApp$/i),
         expect.objectContaining({ method: "POST" })
+      )
+    );
+  });
+
+  it("deletes an employee after confirming", async () => {
+    const api = fakeApi({
+      AdminUser: { body: [account("u3", "Eva", Roles.EmployeeApp)], total: 1 },
+      "DELETE userApp/u3": { status: 204 },
+    });
+    renderEmployees(api);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Delete Eva" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+
+    await vi.waitFor(() =>
+      expect(api).toHaveBeenCalledWith(
+        expect.stringMatching(/\/userApp\/u3$/i),
+        expect.objectContaining({ method: "DELETE" })
       )
     );
   });

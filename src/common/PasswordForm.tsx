@@ -1,8 +1,8 @@
 import { FC, useEffect } from "react";
 import { Form, Input } from "antd";
 import { useTranslation } from "react-i18next";
-import { ApiResponse } from "../../../types/api";
-import FormModal from "../../../common/FormModal";
+import { ApiResponse } from "../types/api";
+import FormModal from "./FormModal";
 
 interface PasswordFormValues {
   password: string;
@@ -16,7 +16,8 @@ export interface PasswordFormProps {
   onOk: (password: string) => Promise<ApiResponse<unknown>>;
 }
 
-// a new password for a user, set by a user of the app: their sessions end
+// a new password for a user, set by a user of the app or the admin of its
+// agency: their sessions end
 const PasswordForm: FC<PasswordFormProps> = ({ name, onCancel, onOk }) => {
   const { t } = useTranslation("app");
   const [form] = Form.useForm<PasswordFormValues>();

@@ -169,7 +169,12 @@
     "passwordEndsSessions": "Las sesiones del usuario se cierran",
     "confirmPassword": "Confirma la contraseña",
     "passwordsDiffer": "Las contraseñas no coinciden",
-    "created": "Empleado creado"
+    "created": "Empleado creado",
+    "delete": "Eliminar",
+    "deleteUser": "Eliminar a {{name}}",
+    "deleteConfirm": "¿Eliminar a {{name}}?",
+    "cannotUndo": "No se puede deshacer.",
+    "deleted": "{{name}} eliminado"
   },
   "agencies": {
     "title": "Agencias",

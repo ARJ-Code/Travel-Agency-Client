@@ -169,7 +169,9 @@ src/
   columns (`className="span-2"` for a whole row), labels on every field, and
   `onFinish` returns `onOk(...)`, so the modal stays open and marks the
   fields when the API rejects (`showApiErrors`, `src/common/apiErrors.ts`).
-  Name the fields as the API names them so its `errors` land on them.
+  Name the fields as the API names them so its `errors` land on them. `FormModal`
+  renders closed (`forceRender`) and names its form with `useId`, so the ids
+  of the fields of two modals never collide; scope tests to the open modal.
 - Tourists book through the cart: `AddToCart` (with `offerCartItem` /
   `packageCartItem` of `common/cart.ts`) on the catalog, then `/checkout`
   opens the payment modal, which sends `POST /Checkout` with the people once

@@ -169,7 +169,12 @@
     "passwordEndsSessions": "The sessions of the user end",
     "confirmPassword": "Confirm the password",
     "passwordsDiffer": "The passwords are different",
-    "created": "Employee created"
+    "created": "Employee created",
+    "delete": "Delete",
+    "deleteUser": "Delete {{name}}",
+    "deleteConfirm": "Delete {{name}}?",
+    "cannotUndo": "This cannot be undone.",
+    "deleted": "{{name}} deleted"
   },
   "agencies": {
     "title": "Agencies",

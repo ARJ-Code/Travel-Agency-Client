@@ -1,6 +1,6 @@
 import { FC, useContext, useRef, useState } from "react";
-import { Button, message, Space, Tag, Tooltip, Typography } from "antd";
-import { EditOutlined, KeyOutlined, PlusOutlined } from "@ant-design/icons";
+import { Button, message, Popconfirm, Space, Tag, Tooltip, Typography } from "antd";
+import { DeleteOutlined, EditOutlined, KeyOutlined, PlusOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
 import { adminAgency, adminUser } from "../../../api/admin";
@@ -16,7 +16,7 @@ import { odataOptions } from "../../../common/odataOptions";
 import { accountRoles, roleColor, roleLabel } from "../../../common/accounts";
 import { isAppRole } from "../../../common/roles";
 import AccountForm from "./AccountForm";
-import PasswordForm from "./PasswordForm";
+import PasswordForm from "../../../common/PasswordForm";
 import UserForm from "../users/UsersForm";
 
 export interface AccountsAppProps {
@@ -28,7 +28,7 @@ export interface AccountsAppProps {
 // the users of the app: who they are, switching them on and off, editing them
 // and setting their passwords. Only the admin of the app touches the users of
 // the app, and nobody switches themselves. With employees, the same list of
-// the employees of the app only, where its admin registers new ones.
+// the employees of the app only, where its admin registers and deletes them.
 const AccountsApp: FC<AccountsAppProps> = ({ employees = false }) => {
   const { t } = useTranslation("app");
   const { user } = useContext(UserContext);
@@ -69,6 +69,16 @@ const AccountsApp: FC<AccountsAppProps> = ({ employees = false }) => {
     !isAppRole(account.role) || user?.role === Roles.AdminApp;
 
   const canSwitch = (account: AdminUser) => account.id !== user?.id && canEdit(account);
+
+  const remove = async (account: AdminUser) => {
+    const response = await userSystem().remove(account.id);
+    if (!response.ok) {
+      message.error(response.message);
+      return;
+    }
+    message.success(t("accounts.deleted", { name: account.name }));
+    tableRef.current.reload();
+  };
 
   // closes the form and reloads only if the API accepted it
   const save = async <T,>(response: ApiResponse<T>, done: string, close: () => void) => {
@@ -190,6 +200,24 @@ const AccountsApp: FC<AccountsAppProps> = ({ employees = false }) => {
                         onClick={() => setSettingPassword(v)}
                       />
                     </Tooltip>
+                    {employees && v.id !== user?.id && (
+                      <Popconfirm
+                        title={t("accounts.deleteConfirm", { name: v.name })}
+                        description={t("accounts.cannotUndo")}
+                        okText={t("accounts.delete")}
+                        okButtonProps={{ danger: true }}
+                        onConfirm={() => remove(v)}
+                      >
+                        <Tooltip title={t("accounts.delete")}>
+                          <Button
+                            type="text"
+                            danger
+                            icon={<DeleteOutlined />}
+                            aria-label={t("accounts.deleteUser", { name: v.name })}
+                          />
+                        </Tooltip>
+                      </Popconfirm>
+                    )}
                   </Space>
                 ),
             },

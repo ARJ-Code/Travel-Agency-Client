@@ -1,19 +1,21 @@
 import { FC, useEffect } from "react";
 import { Form, Input, Select } from "antd";
 import { useTranslation } from "react-i18next";
-import { UserAgencyFormType } from "../../../types/auth";
+import { UserAgencyEditForm, UserAgencyFormType } from "../../../types/auth";
 import FormModal from "../../../common/FormModal";
 import { EntityFormProps } from "../../../common/CrudPage";
 
 export interface UserAgencyFormData {
   name: string;
   email: string;
-  password: string;
+  password?: string;
   role: string;
 }
 
+// creates a user (with its password) or, with values, edits one (the password
+// is set apart)
 export type UserAgencyFormProps = EntityFormProps<
-  UserAgencyFormType,
+  UserAgencyFormType | UserAgencyEditForm,
   UserAgencyFormData
 >;
 
@@ -39,13 +41,12 @@ const UserAgencyForm: FC<UserAgencyFormProps> = ({
       form={form}
       onCancel={onCancel}
       okText={values ? t("form.saveChanges") : t("userForm.create")}
-      onFinish={(values) =>
-        onOk({
-          name: values.name,
-          email: values.email,
-          password: values.password,
-          role: values.role,
-        })
+      onFinish={(form) =>
+        onOk(
+          values
+            ? { name: form.name, email: form.email, role: form.role }
+            : { name: form.name, email: form.email, password: form.password!, role: form.role }
+        )
       }
     >
       <Form.Item
@@ -66,19 +67,21 @@ const UserAgencyForm: FC<UserAgencyFormProps> = ({
         <Input placeholder={t("userForm.emailPlaceholder")} />
       </Form.Item>
 
-      <Form.Item
-        name="password"
-        label={t("userForm.password")}
-        rules={[
-          { required: true, message: t("userForm.passwordRequired") },
-          {
-            min: 6,
-            message: t("userForm.passwordMin"),
-          },
-        ]}
-      >
-        <Input.Password placeholder={t("userForm.passwordPlaceholder")} />
-      </Form.Item>
+      {!values && (
+        <Form.Item
+          name="password"
+          label={t("userForm.password")}
+          rules={[
+            { required: true, message: t("userForm.passwordRequired") },
+            {
+              min: 6,
+              message: t("userForm.passwordMin"),
+            },
+          ]}
+        >
+          <Input.Password placeholder={t("userForm.passwordPlaceholder")} />
+        </Form.Item>
+      )}
 
       <Form.Item
         name="role"
