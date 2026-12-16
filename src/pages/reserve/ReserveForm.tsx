@@ -1,4 +1,4 @@
-import { Button, Card, Checkbox, DatePicker, Form, Input, message } from "antd";
+import { Button, Card, Checkbox, DatePicker, Form, Radio, Typography, message } from "antd";
 import dayjs from "dayjs";
 import { FC, useEffect, useState, useEffectEvent } from "react";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
@@ -9,6 +9,11 @@ import FormModal from "../../common/FormModal";
 import { OfferDates } from "../../common/offers/functions";
 import IdentityFields from "../../common/IdentityFields";
 import RemoteSelect, { FetchOptions } from "../../common/RemoteSelect";
+import { CancellationTier, SavedPaymentMethod } from "../../types/payments";
+import CancellationPolicyView from "../../common/payments/CancellationPolicyView";
+
+// the value of "pay with a new method" among the saved ones
+export const NEW_PAYMENT_METHOD = "new";
 
 export interface ReserveData {
   userIdentities: UserIdentityForm[];
@@ -20,7 +25,10 @@ export interface ReserveData {
   name: string;
   identityDocument: string;
   nationality: string;
-  creditCard?: string;
+  // a saved payment method, or NEW_PAYMENT_METHOD to pay with Stripe
+  paymentMethodId?: string;
+  // save the new method for the next payments
+  savePaymentMethod: boolean;
   // only for an offer or package without fixed dates
   travelDate?: dayjs.Dayjs;
 }
@@ -45,6 +53,10 @@ export interface ReserveFormProps {
   // the saved travelers of the tourist: with them, the form lets them pick
   // some and save the new people
   travelers?: FetchOptions;
+  // online: the saved payment methods of the tourist (the default one chosen)
+  paymentMethods?: SavedPaymentMethod[];
+  // the cancellation policy of the agency, shown before reserving
+  policy?: { tiers: CancellationTier[]; isDefault: boolean };
 }
 
 function isUnique(list: UserIdentityForm[]): boolean {
@@ -72,11 +84,15 @@ const ReserveForm: FC<ReserveFormProps> = ({
   onCancel,
   userIdentity,
   travelers,
+  paymentMethods = [],
+  policy,
 }) => {
   const { t } = useTranslation("reserve");
   const [form] = Form.useForm<ReserveFormValues>();
   const travelerIds: string[] = Form.useWatch("travelerIds", form) ?? [];
   const typedPeople: number = Form.useWatch("userIdentities", form)?.length ?? 0;
+  const paymentMethodId: string | undefined = Form.useWatch("paymentMethodId", form);
+  const defaultMethod = (paymentMethods.find((x) => x.isDefault) ?? paymentMethods[0])?.id;
 
   const [includeReserver, setIncludeReserver] = useState(true);
 
@@ -112,7 +128,8 @@ const ReserveForm: FC<ReserveFormProps> = ({
         userIdentities: [],
         travelerIds: [],
         saveTravelers: false,
-        creditCard: "",
+        paymentMethodId: defaultMethod ?? NEW_PAYMENT_METHOD,
+        savePaymentMethod: false,
       });
       setIncludeReserver(true);
     }
@@ -156,6 +173,7 @@ const ReserveForm: FC<ReserveFormProps> = ({
           newPeople,
           travelerIds,
           saveTravelers: !!values.saveTravelers,
+          savePaymentMethod: !!values.savePaymentMethod,
         });
       }}
     >
@@ -256,24 +274,43 @@ const ReserveForm: FC<ReserveFormProps> = ({
       )}
 
       {isOnline && (
-        <Form.Item
-          label={t("reserveForm.creditCard")}
-          name="creditCard"
-          rules={[
-            { required: true, message: t("reserveForm.creditCardRequired") },
-            {
-              pattern: /^\d{12,19}$/,
-              message: t("reserveForm.creditCardPattern"),
-            },
-          ]}
-        >
-          <Input
-            placeholder="4111111111111111"
-            inputMode="numeric"
-            autoComplete="cc-number"
-            maxLength={19}
-          />
-        </Form.Item>
+        <Card size="small" className="span-2 mb-5" title={t("reserveForm.payment")}>
+          {paymentMethods.length > 0 && (
+            <Form.Item name="paymentMethodId" className="mb-0">
+              <Radio.Group className="payment-methods-choice">
+                {paymentMethods.map((method) => (
+                  <Radio key={method.id} value={method.id}>
+                    {method.label}
+                    {method.isDefault && (
+                      <Typography.Text type="secondary"> · {t("reserveForm.default")}</Typography.Text>
+                    )}
+                  </Radio>
+                ))}
+                <Radio value={NEW_PAYMENT_METHOD}>{t("reserveForm.newMethod")}</Radio>
+              </Radio.Group>
+            </Form.Item>
+          )}
+          {(paymentMethodId ?? NEW_PAYMENT_METHOD) === NEW_PAYMENT_METHOD ? (
+            <>
+              <Typography.Paragraph type="secondary">
+                {t("reserveForm.payWithStripe")}
+              </Typography.Paragraph>
+              <Form.Item name="savePaymentMethod" valuePropName="checked" className="mb-0">
+                <Checkbox>{t("reserveForm.savePaymentMethod")}</Checkbox>
+              </Form.Item>
+            </>
+          ) : (
+            <Typography.Paragraph type="secondary" className="mb-0">
+              {t("reserveForm.chargedAtOnce")}
+            </Typography.Paragraph>
+          )}
+        </Card>
+      )}
+
+      {policy && (
+        <Card size="small" className="span-2" title={t("reserveForm.cancellationPolicy")}>
+          <CancellationPolicyView policy={policy.tiers} isDefault={policy.isDefault} />
+        </Card>
       )}
     </FormModal>
   );

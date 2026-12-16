@@ -9,6 +9,7 @@ import MySider from "./MySider";
 import SiteHeader from "./SiteHeader";
 import { SIDER_BG } from "../theme";
 import AgencyApprovalBanner from "../common/agency/AgencyApprovalBanner";
+import AgencyPaymentsBanner from "../common/agency/AgencyPaymentsBanner";
 
 const { Header, Content, Sider } = Layout;
 
@@ -75,7 +76,12 @@ const MyLayout: FC = () => {
         </Header>
 
         <Content className="layout-main">
-          {pathname.startsWith("/agency") && <AgencyApprovalBanner />}
+          {pathname.startsWith("/agency") && (
+            <>
+              <AgencyApprovalBanner />
+              <AgencyPaymentsBanner />
+            </>
+          )}
           <WebRouter />
         </Content>
       </Layout>

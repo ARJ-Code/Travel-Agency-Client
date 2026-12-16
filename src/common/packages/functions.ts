@@ -51,3 +51,7 @@ export const getPackageAvailability = (x: Package) => {
 
   return Math.min(minHotel, minFlight, minExcursion);
 };
+
+// the agency of a package: the one of its offers (all are of the same agency)
+export const packageAgency = (x: Package): string | undefined =>
+  [...x.hotelOffers, ...x.excursionOffers, ...x.flightOffers][0]?.agencyId;

@@ -13,7 +13,16 @@ import {
   PublicAgency,
   UploadedAgencyDocument,
 } from "../types/agency";
+import { CancellationTier, PaymentIntent } from "../types/payments";
 import {
+  Balance,
+  LedgerEntry,
+  PayoutAccount,
+  PayoutAccountForm,
+  Settlement,
+} from "../types/settlements";
+import {
+  apiDownload,
   apiFormNoToken,
   apiNoToken,
   apiOdataWithToken,
@@ -61,4 +70,65 @@ export const agency = () => ({
   resubmit: () =>
     apiWithToken<unknown, AgencyRegistration>("Agency/me/resubmit", {}, HttpMethods.POST),
   getPublic: (id: string) => apiNoToken<unknown, PublicAgency>(`Agency/${id}`, {}),
+  // the cancellation policy of its new reserves (no tiers: the platform's)
+  setCancellationPolicy: (tiers: CancellationTier[]) =>
+    apiWithToken<{ tiers: CancellationTier[] }, AgencyProfile>(
+      "Agency/me/cancellation-policy",
+      { tiers },
+      HttpMethods.PUT
+    ),
+});
+
+// the registration fee of an approved agency, paid by its admin with Stripe.js
+// (409 if there is nothing to pay); the confirmation answers the profile
+export const agencyFeePayment = () => ({
+  create: () => apiWithToken<unknown, PaymentIntent>("Agency/me/fee/payment", {}, HttpMethods.POST),
+  confirm: () =>
+    apiWithToken<unknown, AgencyProfile>("Agency/me/fee/confirm", {}, HttpMethods.POST),
+  receipt: () => apiDownload("Agency/me/fee/receipt", "registration-fee.pdf"),
+});
+
+// the money of the agency with the platform: its balance, the movements, the
+// settlements (it pays the ones it owes with Stripe.js) and where the platform
+// pays it
+export const agencyBalance = () => ({
+  get: () => apiWithToken<unknown, Balance>("Agency/me/balance", {}),
+  requestSettlement: () =>
+    apiWithToken("Agency/me/settlements/request", {}, HttpMethods.POST),
+  paySettlement: (id: string) =>
+    apiWithToken<unknown, PaymentIntent>(
+      `Agency/me/settlements/${id}/payment`,
+      {},
+      HttpMethods.POST
+    ),
+  confirmSettlement: (id: string) =>
+    apiWithToken<unknown, Settlement>(`Agency/me/settlements/${id}/confirm`, {}, HttpMethods.POST),
+  // 204 (no value) while it has none
+  payoutAccount: () => apiWithToken<unknown, PayoutAccount>("Agency/me/payout-account", {}),
+  setPayoutAccount: (form: PayoutAccountForm) =>
+    apiWithToken<PayoutAccountForm, PayoutAccount>(
+      "Agency/me/payout-account",
+      form,
+      HttpMethods.PUT
+    ),
+});
+
+// the movements (/Ledger) and settlements (/Settlement) of an agency, or of
+// every agency for the users of the app
+export const ledger = () => ({
+  get: (odataQuery: Partial<QueryOptions<LedgerEntry>>) =>
+    apiOdataWithToken<LedgerEntry>("Ledger", odataQuery),
+});
+
+export const settlement = () => ({
+  get: (odataQuery: Partial<QueryOptions<Settlement>>) =>
+    apiOdataWithToken<Settlement>("Settlement", odataQuery),
+  receipt: (id: string) => apiDownload(`Settlement/${id}/receipt`, `settlement-${id}.pdf`),
+  // the transfer the platform made to a PayoutPending one (users of the app)
+  markPaid: (id: string, reference: string) =>
+    apiWithToken<{ reference: string }, Settlement>(
+      `Settlement/${id}/paid`,
+      { reference },
+      HttpMethods.POST
+    ),
 });

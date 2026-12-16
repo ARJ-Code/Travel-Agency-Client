@@ -9,10 +9,11 @@ import { showApiErrors } from "../../common/apiErrors";
 import IdentityFields from "../../common/IdentityFields";
 import MySpin from "../../layout/MySpin";
 import TravelersTourist from "./TravelersTourist";
+import PaymentMethodsTourist from "./PaymentMethodsTourist";
 
 // The data of the logged tourist (a new email asks for the password and ends
-// the other sessions; the answer brings the new token of this one) and the
-// travelers they saved.
+// the other sessions; the answer brings the new token of this one), the
+// travelers they saved and their saved payment methods.
 const ProfileTourist = () => {
   const { t } = useTranslation("profile");
   const { user, login } = useContext(UserContext);
@@ -125,6 +126,7 @@ const ProfileTourist = () => {
         </Card>
       </div>
       <TravelersTourist />
+      <PaymentMethodsTourist />
     </>
   );
 };

@@ -108,6 +108,10 @@ main {
   margin-bottom: 5px;
 }
 
+.mb-0 {
+  margin-bottom: 0 !important;
+}
+
 .mb-5 {
   margin-bottom: 20px;
 }
@@ -156,4 +160,8 @@ main {
   .m-10 {
     margin: 12px 0;
   }
+}
+
+.w-full {
+  width: 100%;
 }

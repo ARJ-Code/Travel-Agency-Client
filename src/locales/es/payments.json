@@ -1,0 +1,255 @@
+{
+  "modal": {
+    "pay": "Pagar {{amount}}",
+    "failed": "El pago falló",
+    "notConfigured": "Los pagos en línea no están configurados",
+    "secure": "Los pagos los procesa Stripe: la tarjeta nunca llega a Jara Travel"
+  },
+  "hold": {
+    "left": "Plazas reservadas por {{time}}",
+    "expired": "La reserva de plazas venció y se liberaron"
+  },
+  "reserve": {
+    "title": "Paga tu reserva",
+    "description": "Tus plazas quedan apartadas mientras pagas. La reserva se confirma en cuanto se acepta el pago.",
+    "paid": "Reserva pagada y confirmada",
+    "payLater": "La reserva espera su pago: págala desde Mis reservas antes de que venza"
+  },
+  "reserveStatus": {
+    "PendingPayment": "Pendiente de pago",
+    "Confirmed": "Confirmada",
+    "Cancelled": "Cancelada",
+    "Expired": "Vencida"
+  },
+  "paymentStatus": {
+    "Pending": "Pendiente",
+    "Completed": "Pagado",
+    "Failed": "Fallido",
+    "Cancelled": "Cancelado",
+    "Refunded": "Reembolsado",
+    "PartiallyRefunded": "Reembolsado en parte"
+  },
+  "reserves": {
+    "status": "Estado",
+    "payment": "Pago",
+    "refunded": "{{amount}} devueltos"
+  },
+  "actions": {
+    "pay": "Pagar",
+    "payReserve": "Pagar la reserva de {{name}}",
+    "cancel": "Cancelar",
+    "cancelReserve": "Cancelar la reserva de {{name}}",
+    "refund": "Cancelar y reembolsar",
+    "refundReserve": "Cancelar y reembolsar la reserva de {{name}}",
+    "receipt": "Recibo",
+    "ticket": "Billete"
+  },
+  "policy": {
+    "title": "Política de cancelación",
+    "hint": "Lo que recibe un turista al cancelar una reserva. Las reservas nuevas la toman; las ya hechas conservan la suya.",
+    "tier_one": "Hasta {{count}} día antes del viaje: se devuelve el {{percent}}%",
+    "tier_other": "Hasta {{count}} días antes del viaje: se devuelve el {{percent}}%",
+    "after": "Después: sin reembolso",
+    "noRefund": "Sin reembolso una vez reservado",
+    "platformDefault": "La política por defecto de la plataforma",
+    "daysBefore": "Días antes del viaje",
+    "daysBeforeRequired": "Escribe los días",
+    "refundPercent": "Reembolso",
+    "refundPercentRequired": "Escribe el porcentaje",
+    "addTier": "Añadir un tramo",
+    "removeTier": "Quitar el tramo {{number}}",
+    "save": "Guardar política",
+    "saved": "Política de cancelación guardada",
+    "useDefault": "Usar la de la plataforma",
+    "useDefaultConfirm": "¿Usar la política por defecto de la plataforma para las reservas nuevas?"
+  },
+  "cancel": {
+    "title": "Cancelar la reserva",
+    "refund": "Cancelar ahora devuelve {{amount}} ({{percent}}%)",
+    "cannot": "Esta reserva no se puede cancelar",
+    "startsAt": "El viaje empieza",
+    "policy": "Política",
+    "confirm": "Cancelar la reserva",
+    "keep": "Mantenerla",
+    "cancelled": "Reserva cancelada: se devuelven {{amount}}"
+  },
+  "refund": {
+    "title": "Cancelar y reembolsar: {{name}}",
+    "online": "El reembolso vuelve a la tarjeta del turista a través de Stripe y las plazas vuelven a las ofertas.",
+    "counter": "Registra el reembolso pagado en el mostrador; las plazas vuelven a las ofertas.",
+    "amount": "Importe a reembolsar",
+    "amountHelp": "Hasta {{max}}; vacío reembolsa todo",
+    "amountRange": "Entre 0,01 y {{max}}",
+    "ok": "Cancelar y reembolsar",
+    "done": "Reserva cancelada: {{amount}} reembolsados"
+  },
+  "methods": {
+    "title": "Métodos de pago",
+    "hint": "Las tarjetas que guardaste al pagar una reserva. La predeterminada se ofrece primero.",
+    "empty": "No tienes métodos de pago guardados. Marca \"Guardar para próximos pagos\" al pagar una reserva.",
+    "default": "Predeterminado",
+    "savedAt": "Guardado el {{date}}",
+    "setDefault": "Hacer predeterminado",
+    "setDefaultOf": "Hacer predeterminado {{label}}",
+    "defaultSet": "Método de pago predeterminado cambiado",
+    "delete": "Eliminar",
+    "deleteOf": "Eliminar {{label}}",
+    "deleteConfirm": "¿Eliminar {{label}}?",
+    "deleted": "Método de pago eliminado"
+  },
+  "fee": {
+    "title": "{{name}} está aprobada: paga su cuota de registro",
+    "text": "La agencia solo consulta hasta que pague su cuota de registro.",
+    "textAmount": "La agencia solo consulta hasta que pague su cuota de registro de {{fee}}.",
+    "member": "La paga el administrador de la agencia.",
+    "pay": "Pagar cuota de registro",
+    "payTitle": "Cuota de registro",
+    "payDescription": "Una vez pagada, la agencia vende al instante.",
+    "paid": "Cuota de registro pagada: la agencia está activa",
+    "pendingTag": "Cuota pendiente",
+    "paidAt": "Pagada el {{date}}",
+    "receipt": "Recibo de la cuota"
+  },
+  "overdue": {
+    "title": "Una liquidación con la plataforma está vencida",
+    "text": "La agencia solo consulta hasta que la pague. Págala desde el balance.",
+    "textMember": "La agencia solo consulta hasta que su administrador la pague.",
+    "toBalance": "Ir al balance"
+  },
+  "blocked": {
+    "feePending": "La cuota de registro de la agencia está pendiente",
+    "overdue": "Una liquidación de la agencia está vencida"
+  },
+  "balance": {
+    "title": "Balance",
+    "summary": "Sin liquidar",
+    "empty": "Aún no hay movimientos",
+    "owedToYou": "la plataforma le debe a la agencia",
+    "youOwe": "la agencia le debe a la plataforma",
+    "payoutPending": "Pagos por recibir",
+    "chargePending": "Cargos por pagar",
+    "rates": "Comisiones de la plataforma: {{online}}% en línea, {{counter}}% en mostrador",
+    "request": "Pedir liquidación",
+    "requestConfirm": "¿Pedir a la plataforma que liquide el balance ahora?",
+    "requested": "Liquidación pedida",
+    "requestedAt": "Liquidación pedida el {{date}}"
+  },
+  "payout": {
+    "title": "Cuenta de cobro",
+    "none": "Sin cuenta de cobro: la plataforma no puede pagar a la agencia",
+    "set": "Añadir cuenta",
+    "change": "Cambiar",
+    "holder": "Titular",
+    "holderRequired": "Escribe el titular",
+    "bank": "Banco",
+    "bankRequired": "Escribe el banco",
+    "accountNumber": "Número de cuenta",
+    "accountNumberRequired": "Escribe el número de cuenta",
+    "currency": "Moneda",
+    "currencyRequired": "Escribe la moneda",
+    "currencyInvalid": "Tres letras, p. ej. USD",
+    "password": "Tu contraseña",
+    "passwordRequired": "Escribe tu contraseña",
+    "passwordHelp": "Tu contraseña confirma el cambio",
+    "state": "Estado",
+    "verified": "Verificada",
+    "unverified": "Sin verificar",
+    "unverifiedHint": "El titular no es la razón social de la agencia: la plataforma la verifica",
+    "formTitle": "Cuenta de cobro",
+    "formHint": "Donde la plataforma transfiere lo que le debe a la agencia. Un titular que es la razón social de la agencia se verifica al instante.",
+    "saved": "Cuenta de cobro guardada; la plataforma la verificará",
+    "savedVerified": "Cuenta de cobro guardada y verificada"
+  },
+  "settlements": {
+    "title": "Liquidaciones",
+    "createdAt": "Fecha",
+    "amount": "Importe",
+    "status": "Estado",
+    "until": "Hasta",
+    "dueAt": "Vence",
+    "paidAt": "Pagada",
+    "reference": "Transferencia",
+    "actions": "Acciones",
+    "pay": "Pagar",
+    "payAmount": "Pagar {{amount}}",
+    "payTitle": "Pagar la liquidación",
+    "paid": "Liquidación pagada"
+  },
+  "settlementStatus": {
+    "PayoutPending": "Por pagar a la agencia",
+    "ChargePending": "Por pagar por la agencia",
+    "Paid": "Pagada",
+    "Closed": "Cerrada"
+  },
+  "ledger": {
+    "title": "Movimientos",
+    "createdAt": "Fecha",
+    "type": "Tipo",
+    "amount": "Importe",
+    "commission": "Comisión",
+    "net": "Neto",
+    "settled": "Liquidado",
+    "settledYes": "Liquidado",
+    "settledNo": "Sin liquidar"
+  },
+  "ledgerType": {
+    "OnlineSale": "Venta en línea",
+    "CounterSale": "Venta en mostrador",
+    "Refund": "Reembolso"
+  },
+  "check": {
+    "title": "Comprobar billete",
+    "hint": "Lee el código QR del billete con la cámara o pega su código.",
+    "scan": "Escanear QR",
+    "stopScan": "Detener la cámara",
+    "cameraError": "La cámara no está disponible: pega el código del billete",
+    "token": "Código del billete",
+    "tokenRequired": "Pega el código del billete",
+    "tokenPlaceholder": "El texto del código QR",
+    "check": "Comprobar",
+    "valid": "Válido",
+    "invalid": "No válido",
+    "status": "Reserva",
+    "startsAt": "El viaje empieza",
+    "people": "Personas",
+    "checkedInAt": "Registrado",
+    "notYet": "Todavía no",
+    "checkIn": "Registrar entrada",
+    "checkedIn": "Entrada registrada"
+  },
+  "rates": {
+    "title": "Comisiones",
+    "hint": "Lo que la plataforma se queda de cada venta: en línea (las cobra ella) y en mostrador (las cobra la agencia), la de mostrador más baja. Se aplican a las ventas desde ahora.",
+    "onlineLabel": "en línea",
+    "counterLabel": "en mostrador",
+    "online": "Ventas en línea",
+    "counter": "Ventas en mostrador",
+    "required": "Escribe el porcentaje",
+    "counterLower": "La comisión de mostrador es más baja que la de en línea",
+    "save": "Guardar comisiones",
+    "saved": "Comisiones guardadas"
+  },
+  "settlementsApp": {
+    "title": "Liquidaciones",
+    "agency": "Agencia",
+    "markPaid": "Marcar pagada",
+    "markPaidOf": "Marcar pagado el pago de {{amount}}",
+    "markPaidTitle": "Pago de {{amount}} a {{name}}",
+    "noAccount": "La agencia no tiene cuenta de cobro",
+    "reference": "Referencia de la transferencia",
+    "referenceRequired": "Escribe la referencia",
+    "marked": "Pago registrado"
+  },
+  "agencies": {
+    "settle": "Liquidar ahora",
+    "settleAgency": "Liquidar {{name}} ahora",
+    "settleConfirm": "¿Liquidar el balance de {{name}} ahora?",
+    "settled_one": "{{name}}: {{count}} liquidación hecha",
+    "settled_other": "{{name}}: {{count}} liquidaciones hechas",
+    "nothingToSettle": "{{name}} no tiene nada que liquidar",
+    "verify": "Verificar cuenta de cobro",
+    "verifyAgency": "Verificar la cuenta de cobro de {{name}}",
+    "verifyConfirm": "¿Aceptar la cuenta de cobro de {{name}}?",
+    "verified": "Cuenta de cobro de {{name}} verificada"
+  }
+}

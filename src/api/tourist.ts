@@ -2,6 +2,7 @@ import { QueryOptions } from "odata-query";
 import { HttpMethods } from "../types/api";
 import { UserIdentityForm } from "../types/auth";
 import { TouristProfile, TouristProfileForm, Traveler } from "../types/tourist";
+import { SavedPaymentMethod } from "../types/payments";
 import { apiOdataWithToken, apiSingleOdataWithToken, apiWithToken } from "./fetch";
 
 // the data of the logged tourist
@@ -26,3 +27,13 @@ export const traveler = () => {
     remove: (id: string) => apiWithToken(`${controller}/${id}`, {}, HttpMethods.DELETE),
   };
 };
+
+// the payment methods the tourist saved in Stripe (only their labels), the
+// default one first
+export const paymentMethods = () => ({
+  get: () => apiWithToken<unknown, SavedPaymentMethod[]>("tourist/me/payment-methods", {}),
+  remove: (id: string) =>
+    apiWithToken(`tourist/me/payment-methods/${id}`, {}, HttpMethods.DELETE),
+  setDefault: (id: string) =>
+    apiWithToken(`tourist/me/payment-methods/${id}/default`, {}, HttpMethods.POST),
+});

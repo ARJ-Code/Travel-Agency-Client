@@ -1,6 +1,13 @@
 import { useContext, useRef, useState } from "react";
 import { Button, message, Popconfirm, Segmented, Space, Tooltip, Typography } from "antd";
-import { CheckOutlined, CloseOutlined, EditOutlined, EyeOutlined } from "@ant-design/icons";
+import {
+  CheckOutlined,
+  CloseOutlined,
+  DollarOutlined,
+  EditOutlined,
+  EyeOutlined,
+  SafetyCertificateOutlined,
+} from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
 import { adminAgency } from "../../../api/admin";
@@ -27,6 +34,7 @@ type StatusTab = AgencyStatus | "All";
 const AgenciesApp = () => {
   const { t } = useTranslation("app");
   const { t: tc } = useTranslation();
+  const { t: tp } = useTranslation("payments");
   const { user } = useContext(UserContext);
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<StatusTab>("Pending");
@@ -43,6 +51,29 @@ const AgenciesApp = () => {
       message.success(t("agencies.approved", { name: agency.name }));
       tableRef.current.reload();
     } else message.error(response.message);
+  };
+
+  // settles the agency now: its unsettled movements become settlements
+  const settle = async (agency: AdminAgency) => {
+    const response = await adminAgency().settle(agency.id);
+    if (!response.ok) {
+      message.error(response.message);
+      return;
+    }
+    const count = response.value?.length ?? 0;
+    message.success(
+      count > 0
+        ? tp("agencies.settled", { name: agency.name, count })
+        : tp("agencies.nothingToSettle", { name: agency.name })
+    );
+  };
+
+  // the admin of the app accepts a payout account whose holder is not the
+  // legal name of the agency
+  const verify = async (agency: AdminAgency) => {
+    const response = await adminAgency().verifyPayoutAccount(agency.id);
+    if (response.ok) message.success(tp("agencies.verified", { name: agency.name }));
+    else message.error(response.message);
   };
 
   const load = async (
@@ -182,6 +213,36 @@ const AgenciesApp = () => {
                       onClick={() => setReviewing(v)}
                     />
                   </Tooltip>
+                  {v.status === "Approved" && (
+                    <Popconfirm
+                      title={tp("agencies.settleConfirm", { name: v.name })}
+                      okText={tp("agencies.settle")}
+                      onConfirm={() => settle(v)}
+                    >
+                      <Tooltip title={tp("agencies.settle")}>
+                        <Button
+                          type="text"
+                          icon={<DollarOutlined />}
+                          aria-label={tp("agencies.settleAgency", { name: v.name })}
+                        />
+                      </Tooltip>
+                    </Popconfirm>
+                  )}
+                  {isAdmin && v.status === "Approved" && (
+                    <Popconfirm
+                      title={tp("agencies.verifyConfirm", { name: v.name })}
+                      okText={tp("agencies.verify")}
+                      onConfirm={() => verify(v)}
+                    >
+                      <Tooltip title={tp("agencies.verify")}>
+                        <Button
+                          type="text"
+                          icon={<SafetyCertificateOutlined />}
+                          aria-label={tp("agencies.verifyAgency", { name: v.name })}
+                        />
+                      </Tooltip>
+                    </Popconfirm>
+                  )}
                   {isAdmin && (
                     <Tooltip title={t("accounts.edit")}>
                       <Button
