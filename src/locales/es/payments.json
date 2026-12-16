@@ -3,7 +3,10 @@
     "pay": "Pagar {{amount}}",
     "failed": "El pago falló",
     "notConfigured": "Los pagos en línea no están configurados",
-    "secure": "Los pagos los procesa Stripe: la tarjeta nunca llega a Jara Travel"
+    "secure": "Los pagos los procesa Stripe: la tarjeta nunca llega a Jara Travel",
+    "newCard": "Añadir una tarjeta nueva",
+    "saveCard": "Guardar esta tarjeta para próximos pagos",
+    "retryNewCard": "Tus reservas están hechas y esperan este pago: inténtalo de nuevo con una tarjeta nueva"
   },
   "hold": {
     "left": "Plazas reservadas por {{time}}",

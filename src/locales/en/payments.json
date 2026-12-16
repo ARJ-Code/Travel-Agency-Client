@@ -3,7 +3,10 @@
     "pay": "Pay {{amount}}",
     "failed": "The payment failed",
     "notConfigured": "Online payments are not configured",
-    "secure": "Payments are processed by Stripe: the card never reaches Jara Travel"
+    "secure": "Payments are processed by Stripe: the card never reaches Jara Travel",
+    "newCard": "Add a new card",
+    "saveCard": "Save this card for future payments",
+    "retryNewCard": "Your reserves are made and wait for this payment: try again with a new card"
   },
   "hold": {
     "left": "Places held for {{time}}",

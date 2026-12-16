@@ -22,6 +22,15 @@ export interface PaymentOptions {
   savePaymentMethod: boolean;
 }
 
+// what a flow answers when the payment modal starts a payment: paid (a saved
+// method charged at once), or the clientSecret to confirm with Stripe.js
+export interface PaymentStart {
+  ok: boolean;
+  message: string;
+  clientSecret?: string | null;
+  paid?: boolean;
+}
+
 // POST Agency/me/fee/payment and Agency/me/settlements/{id}/payment: paid when
 // a saved method was charged at once; otherwise the clientSecret to confirm
 // with Stripe.js (a new card, or the 3D Secure of a saved one)
