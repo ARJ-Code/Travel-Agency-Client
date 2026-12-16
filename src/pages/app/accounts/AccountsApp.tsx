@@ -1,9 +1,10 @@
-import { useContext, useRef, useState } from "react";
+import { FC, useContext, useRef, useState } from "react";
 import { Button, message, Space, Tag, Tooltip, Typography } from "antd";
-import { EditOutlined, KeyOutlined } from "@ant-design/icons";
+import { EditOutlined, KeyOutlined, PlusOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
 import { adminAgency, adminUser } from "../../../api/admin";
+import { userSystem } from "../../../api/auth";
 import { AdminUser } from "../../../types/admin";
 import { ApiResponse, PageQuery } from "../../../types/api";
 import { Roles } from "../../../types/auth";
@@ -16,17 +17,25 @@ import { accountRoles, roleColor, roleLabel } from "../../../common/accounts";
 import { isAppRole } from "../../../common/roles";
 import AccountForm from "./AccountForm";
 import PasswordForm from "./PasswordForm";
+import UserForm from "../users/UsersForm";
+
+export interface AccountsAppProps {
+  // only the employees of the app, which its admin also registers here
+  employees?: boolean;
+}
 
 // Every user of the platform (tourists, agency users, users of the app), for
 // the users of the app: who they are, switching them on and off, editing them
 // and setting their passwords. Only the admin of the app touches the users of
-// the app, and nobody switches themselves.
-const AccountsApp = () => {
+// the app, and nobody switches themselves. With employees, the same list of
+// the employees of the app only, where its admin registers new ones.
+const AccountsApp: FC<AccountsAppProps> = ({ employees = false }) => {
   const { t } = useTranslation("app");
   const { user } = useContext(UserContext);
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState<AdminUser>();
   const [settingPassword, setSettingPassword] = useState<AdminUser>();
+  const [creating, setCreating] = useState(false);
   const tableRef = useRef<TableEntitiesRef>({ reload: () => {}, reset: () => {} });
 
   const load = async (
@@ -38,7 +47,8 @@ const AccountsApp = () => {
     const conditions: Filter[] = [];
     if (search)
       conditions.push({ or: [{ name: { contains: search } }, { email: { contains: search } }] });
-    if (filters.role) conditions.push({ role: { eq: filters.role } });
+    if (employees) conditions.push({ role: { eq: Roles.EmployeeApp } });
+    else if (filters.role) conditions.push({ role: { eq: filters.role } });
     if (filters.isActive) conditions.push({ isActive: { eq: filters.isActive === "true" } });
     if (filters.agencyId)
       conditions.push({ agencyId: { eq: { type: "guid", value: filters.agencyId } } });
@@ -70,56 +80,75 @@ const AccountsApp = () => {
     return response;
   };
 
+  const title = employees ? t("users.employeesTitle") : t("accounts.title");
+
+  const stateFilter = {
+    name: t("accounts.state"),
+    key: "isActive",
+    options: [
+      { label: t("accounts.active"), value: "true" },
+      { label: t("accounts.inactive"), value: "false" },
+    ],
+    styles: { width: 140 },
+  };
+
   return (
     <div className="m-5">
       <div className="app-header">
-        <Typography.Title>{t("accounts.title")}</Typography.Title>
+        <Typography.Title>{title}</Typography.Title>
+        {employees && user?.role === Roles.AdminApp && (
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>
+            {t("usersForm.new")}
+          </Button>
+        )}
       </div>
       <div className="m-10">
         <TableEntities<AdminUser>
           ref={tableRef}
-          title={t("accounts.title")}
+          title={title}
           loading={loading}
           load={load}
-          filters={[
-            {
-              name: t("accounts.role"),
-              key: "role",
-              options: accountRoles.map((role) => ({ label: roleLabel(role), value: role })),
-              styles: { width: 170 },
-            },
-            {
-              name: t("accounts.agency"),
-              key: "agencyId",
-              fetchOptions: odataOptions(adminAgency().get, {
-                label: (a) => a.name,
-                select: ["id", "name"],
-              }),
-              styles: { width: 200 },
-            },
-            {
-              name: t("accounts.state"),
-              key: "isActive",
-              options: [
-                { label: t("accounts.active"), value: "true" },
-                { label: t("accounts.inactive"), value: "false" },
-              ],
-              styles: { width: 140 },
-            },
-          ]}
+          filters={
+            employees
+              ? [stateFilter]
+              : [
+                  {
+                    name: t("accounts.role"),
+                    key: "role",
+                    options: accountRoles.map((role) => ({ label: roleLabel(role), value: role })),
+                    styles: { width: 170 },
+                  },
+                  {
+                    name: t("accounts.agency"),
+                    key: "agencyId",
+                    fetchOptions: odataOptions(adminAgency().get, {
+                      label: (a) => a.name,
+                      select: ["id", "name"],
+                    }),
+                    styles: { width: 200 },
+                  },
+                  stateFilter,
+                ]
+          }
           columns={[
             { title: t("shared.name"), key: "name", render: (v: AdminUser) => v.name },
             { title: t("accounts.email"), key: "email", render: (v: AdminUser) => v.email },
-            {
-              title: t("accounts.role"),
-              key: "role",
-              render: (v: AdminUser) => <Tag color={roleColor[v.role]}>{roleLabel(v.role)}</Tag>,
-            },
-            {
-              title: t("accounts.agency"),
-              key: "agencyName",
-              render: (v: AdminUser) => v.agencyName ?? "—",
-            },
+            ...(employees
+              ? []
+              : [
+                  {
+                    title: t("accounts.role"),
+                    key: "role",
+                    render: (v: AdminUser) => (
+                      <Tag color={roleColor[v.role]}>{roleLabel(v.role)}</Tag>
+                    ),
+                  },
+                  {
+                    title: t("accounts.agency"),
+                    key: "agencyName",
+                    render: (v: AdminUser) => v.agencyName ?? "—",
+                  },
+                ]),
             {
               title: t("accounts.registered"),
               key: "createdAt",
@@ -168,6 +197,15 @@ const AccountsApp = () => {
         />
       </div>
 
+      {employees && (
+        <UserForm
+          open={creating}
+          onCancel={() => setCreating(false)}
+          onOk={async (form) =>
+            save(await userSystem().create(form), t("accounts.created"), () => setCreating(false))
+          }
+        />
+      )}
       <AccountForm
         account={editing}
         onCancel={() => setEditing(undefined)}

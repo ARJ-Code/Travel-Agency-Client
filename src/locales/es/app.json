@@ -133,15 +133,11 @@
     "descriptionPlaceholder": "Qué hace que valga la pena visitarlo"
   },
   "users": {
-    "title": "Usuarios",
-    "entity": "Usuario",
-    "email": "Correo",
-    "role": "Rol",
-    "employee": "Empleado"
+    "employeesTitle": "Empleados"
   },
   "usersForm": {
-    "new": "Nuevo usuario",
-    "create": "Crear usuario",
+    "new": "Nuevo empleado",
+    "create": "Crear empleado",
     "email": "Correo",
     "introduceEmail": "Escribe el correo",
     "password": "Contraseña",
@@ -172,7 +168,8 @@
     "passwordSet": "Contraseña cambiada",
     "passwordEndsSessions": "Las sesiones del usuario se cierran",
     "confirmPassword": "Confirma la contraseña",
-    "passwordsDiffer": "Las contraseñas no coinciden"
+    "passwordsDiffer": "Las contraseñas no coinciden",
+    "created": "Empleado creado"
   },
   "agencies": {
     "title": "Agencias",

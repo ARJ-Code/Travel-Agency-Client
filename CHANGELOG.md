@@ -175,6 +175,11 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and the commissions are pages of their own, and "Settings" is gone. The
   routes changed (`/app/services/hotels`, `/app/finance/fee`...); the old
   ones redirect.
+- The employees of the app (Accounts > Employees) are listed like the users:
+  search by name or email, filter by state, the date they registered,
+  switching them on and off, editing them and setting their password; the
+  admin of the app still registers new ones there ("New employee"). They are
+  not deleted any more, but switched off.
 - The account of tourists is split in three pages under one nav: their data
   (`/profile`, with the account and the identity in separate cards), their
   saved travelers (`/profile/travelers`) and their payment methods

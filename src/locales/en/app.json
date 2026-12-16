@@ -133,15 +133,11 @@
     "descriptionPlaceholder": "What makes the place worth a visit"
   },
   "users": {
-    "title": "Users",
-    "entity": "User",
-    "email": "Email",
-    "role": "Role",
-    "employee": "Employee"
+    "employeesTitle": "Employees"
   },
   "usersForm": {
-    "new": "New user",
-    "create": "Create user",
+    "new": "New employee",
+    "create": "Create employee",
     "email": "Email",
     "introduceEmail": "Introduce the email",
     "password": "Password",
@@ -172,7 +168,8 @@
     "passwordSet": "Password set",
     "passwordEndsSessions": "The sessions of the user end",
     "confirmPassword": "Confirm the password",
-    "passwordsDiffer": "The passwords are different"
+    "passwordsDiffer": "The passwords are different",
+    "created": "Employee created"
   },
   "agencies": {
     "title": "Agencies",

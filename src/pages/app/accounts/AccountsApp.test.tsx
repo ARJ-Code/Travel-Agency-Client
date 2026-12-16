@@ -137,3 +137,50 @@ describe("the users of the platform in the admin panel", () => {
     expect(screen.getByRole("button", { name: "Edit Luis" })).toBeInTheDocument();
   });
 });
+
+describe("the employees of the app in the admin panel", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const admin = { id: "admin", name: "Admin", token: "jwt", role: Roles.AdminApp };
+  const renderEmployees = (api: ReturnType<typeof fakeApi>) => {
+    vi.stubGlobal("fetch", api);
+    return render(
+      <UserContext.Provider value={{ user: admin, login: () => {}, logout: () => {} }}>
+        <AccountsApp employees />
+      </UserContext.Provider>
+    );
+  };
+
+  it("lists only them, with the switch, edit and password of the users", async () => {
+    const api = fakeApi({ AdminUser: { body: [account("u3", "Eva", Roles.EmployeeApp)], total: 1 } });
+    renderEmployees(api);
+
+    expect(await screen.findByText("Eva")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Employees" })).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Active: Eva" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Edit Eva" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Set the password of Eva" })).toBeInTheDocument();
+    expect(decodeURIComponent(api.mock.calls[0][0].toString())).toContain("role eq 'EmployeeApp'");
+  });
+
+  it("registers a new employee", async () => {
+    const api = fakeApi({
+      AdminUser: { body: [], total: 0 },
+      "POST userApp": { status: 201, body: { id: "u9" } },
+    });
+    renderEmployees(api);
+
+    fireEvent.click(await screen.findByRole("button", { name: /New employee/ }));
+    fireEvent.change(await screen.findByLabelText("Name"), { target: { value: "Leo" } });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "leo@mail.com" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "password1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create employee" }));
+
+    await vi.waitFor(() =>
+      expect(api).toHaveBeenCalledWith(
+        expect.stringMatching(/\/userApp$/i),
+        expect.objectContaining({ method: "POST" })
+      )
+    );
+  });
+});

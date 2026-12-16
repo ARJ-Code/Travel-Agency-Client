@@ -1,7 +1,6 @@
 import { useContext } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import { useTranslation } from "react-i18next";
-import UsersApp from "../pages/app/users/UsersApp";
 import PlaceApp from "../pages/app/place/PlaceApp";
 import ActivityApp from "../pages/app/activity/ActivityApp";
 import FlightApp from "../pages/app/flight/FlightApp";
@@ -70,11 +69,15 @@ const AppRoute = () => {
 
       <Route path="accounts" element={layout("accounts")}>
         <Route index element={<Navigate to="users" replace />} />
-        <Route path="users" element={<AccountsApp />} />
+        <Route path="users" element={<AccountsApp key="users" />} />
         <Route path="agencies" element={<AgenciesApp />} />
         <Route
           path="employees"
-          element={<PrivateRoutes component={UsersApp} requiredRoles={[Roles.AdminApp]} />}
+          element={
+            <PrivateRoutes requiredRoles={[Roles.AdminApp]}>
+              <AccountsApp key="employees" employees />
+            </PrivateRoutes>
+          }
         />
         <Route path="audit" element={<AuditLog />} />
       </Route>
