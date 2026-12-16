@@ -20,6 +20,7 @@ import {
   TicketCheckForm,
 } from "../types/payments";
 import { HttpMethods } from "../types/api";
+import { CheckoutForm, CheckoutResult } from "../types/cart";
 
 // what both kinds of reserves share: their receipt and ticket (PDF, confirmed
 // or cancelled reserves), and the cancellation with a refund
@@ -80,6 +81,11 @@ export const reserveOnline = () => {
 
   return { get, getById, create, confirm, payment, cancellation, ...documents(controller) };
 };
+
+// the cart of a tourist reserved at once and paid with one payment: confirm it
+// (POST /ReserveTourist/{id}/confirm) with any of its reserves
+export const checkout = (form: CheckoutForm) =>
+  apiWithToken<CheckoutForm, CheckoutResult>("checkout", form, HttpMethods.POST);
 
 // the users of an agency check the QR of a ticket of one of its reserves and,
 // with checkIn, mark it used (400 a forged token, 404 another agency's)
