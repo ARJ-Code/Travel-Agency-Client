@@ -89,7 +89,7 @@
   "methods": {
     "title": "Métodos de pago",
     "hint": "Las tarjetas que guardaste al pagar una reserva. La predeterminada se ofrece primero.",
-    "empty": "No tienes métodos de pago guardados. Marca \"Guardar para próximos pagos\" al pagar una reserva.",
+    "empty": "No tienes métodos de pago guardados. Marca \"Guardar esta tarjeta para próximos pagos\" al pagar una reserva.",
     "default": "Predeterminado",
     "savedAt": "Guardado el {{date}}",
     "setDefault": "Hacer predeterminado",
@@ -98,7 +98,9 @@
     "delete": "Eliminar",
     "deleteOf": "Eliminar {{label}}",
     "deleteConfirm": "¿Eliminar {{label}}?",
-    "deleted": "Método de pago eliminado"
+    "deleted": "Método de pago eliminado",
+    "agencyHint": "Las tarjetas que la agencia guardó al pagar su cuota de registro o una liquidación. La predeterminada se ofrece primero.",
+    "agencyEmpty": "No hay métodos de pago guardados. Marca \"Guardar esta tarjeta para próximos pagos\" cuando la agencia pague."
   },
   "fee": {
     "title": "{{name}} está aprobada: paga su cuota de registro",

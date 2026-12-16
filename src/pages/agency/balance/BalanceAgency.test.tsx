@@ -101,6 +101,42 @@ describe("the balance of an agency", () => {
     // only the admin asks for a settlement, changes the account and pays
     expect(screen.queryByRole("button", { name: "Request settlement" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Pay $40.00" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Payment methods")).not.toBeInTheDocument();
+  });
+
+  it("lets the admin manage the saved payment methods of the agency", async () => {
+    const api = routes({
+      "Agency/me/payment-methods": {
+        body: [
+          { id: "m1", type: "card", label: "Visa ···· 4242", isDefault: true, createdAt: "2026-01-01T00:00:00Z" },
+          { id: "m2", type: "card", label: "Mastercard ···· 4444", isDefault: false, createdAt: "2026-02-01T00:00:00Z" },
+        ],
+      },
+      "POST Agency/me/payment-methods/m2/default": { status: 204 },
+      "DELETE Agency/me/payment-methods/m1": { status: 204 },
+    });
+    vi.stubGlobal("fetch", api);
+    render(session(Roles.AdminAgency, <BalanceAgency />));
+
+    expect(await screen.findByText("Payment methods")).toBeInTheDocument();
+    expect(await screen.findByText("Visa ···· 4242")).toBeInTheDocument();
+    expect(screen.getByText("Default")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Make Mastercard ···· 4444 the default" }));
+    await vi.waitFor(() =>
+      expect(api).toHaveBeenCalledWith(
+        expect.stringMatching(/\/Agency\/me\/payment-methods\/m2\/default$/),
+        expect.objectContaining({ method: "POST" })
+      )
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete Visa ···· 4242" }));
+    fireEvent.click(await screen.findByRole("button", { name: "OK" }));
+    await vi.waitFor(() =>
+      expect(api).toHaveBeenCalledWith(
+        expect.stringMatching(/\/Agency\/me\/payment-methods\/m1$/),
+        expect.objectContaining({ method: "DELETE" })
+      )
+    );
   });
 
   it("lets the admin request a settlement", async () => {

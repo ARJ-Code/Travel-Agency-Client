@@ -22,6 +22,7 @@ import { formatMoney } from "../../../common/format";
 import { useAgencyApproval } from "../../../common/agency/approval";
 import PaymentModal from "../../../common/payments/PaymentModal";
 import { chargeStart } from "../../../common/payments/paymentChoice";
+import PaymentMethodsCard from "../../../common/payments/PaymentMethodsCard";
 import DocumentButton from "../../../common/payments/DocumentButton";
 import SettlementsTable from "../../../common/settlements/SettlementsTable";
 import MySpin from "../../../layout/MySpin";
@@ -30,8 +31,9 @@ import PayoutAccountForm from "./PayoutAccountForm";
 
 // The money of the agency with the platform, for its admin and managers: what
 // is not settled yet by currency, the commissions, the payout account, the
-// settlements (the agency pays the ones it owes with Stripe) and every
-// movement. Its admin asks for a settlement and changes the payout account.
+// settlements (the agency pays the ones it owes with a saved method or a new
+// card) and every movement. Its admin asks for a settlement, changes the
+// payout account and manages the saved payment methods.
 const BalanceAgency = () => {
   const { t } = useTranslation("payments");
   const { user } = useContext(UserContext);
@@ -179,6 +181,18 @@ const BalanceAgency = () => {
           )}
         </Card>
       </div>
+
+      {isAdmin && (
+        <div className="m-10">
+          {/* reloaded after a payment, which may have saved a card */}
+          <PaymentMethodsCard
+            key={version}
+            controller={agencyPaymentMethods()}
+            hint={t("methods.agencyHint")}
+            empty={t("methods.agencyEmpty")}
+          />
+        </div>
+      )}
 
       <div className="m-10">
         <SettlementsTable

@@ -1,94 +1,19 @@
-import { useEffect, useEffectEvent, useState } from "react";
-import { Button, Card, Empty, Popconfirm, Space, Tag, Tooltip, Typography, message } from "antd";
-import { CreditCardOutlined, DeleteOutlined, StarOutlined } from "@ant-design/icons";
-import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
 import { paymentMethods } from "../../api/tourist";
-import { SavedPaymentMethod } from "../../types/payments";
+import PaymentMethodsCard from "../../common/payments/PaymentMethodsCard";
 
-// The payment methods the tourist saved in Stripe when paying a reserve (only
-// their labels): the default one is offered first when reserving; delete
-// removes it from Stripe too.
+// The payment methods the tourist saved in Stripe when paying its reserves
 const PaymentMethodsTourist = () => {
   const { t } = useTranslation("payments");
-  const [methods, setMethods] = useState<SavedPaymentMethod[]>();
-
-  const load = async () => {
-    const response = await paymentMethods().get();
-    if (response.ok) setMethods(response.value ?? []);
-    else {
-      setMethods([]);
-      message.error(response.message);
-    }
-  };
-
-  const onStart = useEffectEvent(load);
-  useEffect(() => {
-    onStart();
-  }, []);
-
-  const run = async (action: Promise<{ ok: boolean; message: string }>, done: string) => {
-    const response = await action;
-    if (!response.ok) {
-      message.error(response.message);
-      return;
-    }
-    message.success(done);
-    load();
-  };
 
   return (
     <div className="m-5">
-      <Card className="m-10" title={t("methods.title")} loading={!methods}>
-        <Typography.Paragraph type="secondary">{t("methods.hint")}</Typography.Paragraph>
-        {methods && methods.length === 0 ? (
-          <Empty description={t("methods.empty")} />
-        ) : (
-          <ul className="payment-methods">
-            {(methods ?? []).map((method) => (
-              <li key={method.id} className="payment-method">
-                <CreditCardOutlined className="payment-method-icon" />
-                <div className="payment-method-text">
-                  <Space wrap size={4}>
-                    <Typography.Text strong>{method.label}</Typography.Text>
-                    {method.isDefault && <Tag color="gold">{t("methods.default")}</Tag>}
-                  </Space>
-                  <Typography.Text type="secondary">
-                    {t("methods.savedAt", { date: dayjs(method.createdAt).format("YYYY-MM-DD") })}
-                  </Typography.Text>
-                </div>
-                <Space size={2}>
-                  {!method.isDefault && (
-                    <Tooltip title={t("methods.setDefault")}>
-                      <Button
-                        type="text"
-                        icon={<StarOutlined />}
-                        aria-label={t("methods.setDefaultOf", { label: method.label })}
-                        onClick={() =>
-                          run(paymentMethods().setDefault(method.id), t("methods.defaultSet"))
-                        }
-                      />
-                    </Tooltip>
-                  )}
-                  <Popconfirm
-                    title={t("methods.deleteConfirm", { label: method.label })}
-                    onConfirm={() => run(paymentMethods().remove(method.id), t("methods.deleted"))}
-                  >
-                    <Tooltip title={t("methods.delete")}>
-                      <Button
-                        type="text"
-                        danger
-                        icon={<DeleteOutlined />}
-                        aria-label={t("methods.deleteOf", { label: method.label })}
-                      />
-                    </Tooltip>
-                  </Popconfirm>
-                </Space>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+      <PaymentMethodsCard
+        className="m-10"
+        controller={paymentMethods()}
+        hint={t("methods.hint")}
+        empty={t("methods.empty")}
+      />
     </div>
   );
 };

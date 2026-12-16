@@ -89,7 +89,7 @@
   "methods": {
     "title": "Payment methods",
     "hint": "The cards you saved when paying a reserve. The default one is offered first.",
-    "empty": "No saved payment methods. Check \"Save for future payments\" when you pay a reserve.",
+    "empty": "No saved payment methods. Check \"Save this card for future payments\" when you pay a reserve.",
     "default": "Default",
     "savedAt": "Saved on {{date}}",
     "setDefault": "Make default",
@@ -98,7 +98,9 @@
     "delete": "Delete",
     "deleteOf": "Delete {{label}}",
     "deleteConfirm": "Delete {{label}}?",
-    "deleted": "Payment method deleted"
+    "deleted": "Payment method deleted",
+    "agencyHint": "The cards the agency saved when paying its registration fee or a settlement. The default one is offered first.",
+    "agencyEmpty": "No saved payment methods. Check \"Save this card for future payments\" when the agency pays."
   },
   "fee": {
     "title": "{{name}} is approved: pay its registration fee",
