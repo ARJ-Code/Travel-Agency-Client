@@ -9,6 +9,7 @@ import { formatMoney } from "../../../common/format";
 import DocumentButton from "../../../common/payments/DocumentButton";
 import SettlementsTable from "../../../common/settlements/SettlementsTable";
 import MarkPaidForm from "./MarkPaidForm";
+import SettlementRequests from "./SettlementRequests";
 
 // The settlements of every agency, for the users of the app: the payouts the
 // platform has to transfer (recorded with the reference of the transfer, to
@@ -19,6 +20,8 @@ const SettlementsApp = () => {
   // the names of the agencies of the page (Agency cannot be expanded)
   const [names, setNames] = useState<Record<string, string>>({});
   const [marking, setMarking] = useState<{ settlement: Settlement; reload: () => void }>();
+  // a new key loads the table again (after settling a request)
+  const [version, setVersion] = useState(0);
 
   const lookUp = async (settlements: Settlement[]) => {
     const missing = [...new Set(settlements.map((x) => x.agencyId))].filter((id) => !names[id]);
@@ -40,7 +43,9 @@ const SettlementsApp = () => {
         <Typography.Title>{t("settlementsApp.title")}</Typography.Title>
       </div>
       <div className="m-10">
+        <SettlementRequests onSettled={() => setVersion((v) => v + 1)} />
         <SettlementsTable
+          key={version}
           title={t("settlementsApp.title")}
           onLoaded={lookUp}
           columns={[

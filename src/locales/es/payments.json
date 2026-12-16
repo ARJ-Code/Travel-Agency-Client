@@ -238,7 +238,10 @@
     "noAccount": "La agencia no tiene cuenta de cobro",
     "reference": "Referencia de la transferencia",
     "referenceRequired": "Escribe la referencia",
-    "marked": "Pago registrado"
+    "marked": "Pago registrado",
+    "requests_one": "{{count}} agencia pidió ser liquidada",
+    "requests_other": "{{count}} agencias pidieron ser liquidadas",
+    "requestedAt": "pedido el {{date}}"
   },
   "agencies": {
     "settle": "Liquidar ahora",

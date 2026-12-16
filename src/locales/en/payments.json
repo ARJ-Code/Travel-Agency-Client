@@ -238,7 +238,10 @@
     "noAccount": "The agency has no payout account",
     "reference": "Reference of the transfer",
     "referenceRequired": "Introduce the reference",
-    "marked": "Payout recorded"
+    "marked": "Payout recorded",
+    "requests_one": "{{count}} agency asked to be settled",
+    "requests_other": "{{count}} agencies asked to be settled",
+    "requestedAt": "asked on {{date}}"
   },
   "agencies": {
     "settle": "Settle now",
