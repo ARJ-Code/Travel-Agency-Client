@@ -1,5 +1,7 @@
 {
-  "language": { "switch": "Español" },
+  "language": {
+    "switch": "Español"
+  },
   "actions": {
     "search": "Search",
     "print": "Print",
@@ -116,7 +118,10 @@
     "agencies": "Agencies",
     "audit": "Audit",
     "agencyProfile": "Agency profile",
-    "settings": "Settings"
+    "settings": "Settings",
+    "checkTicket": "Check ticket",
+    "balance": "Balance",
+    "settlements": "Settlements"
   },
   "authVisual": {
     "title": "Your next trip starts here",

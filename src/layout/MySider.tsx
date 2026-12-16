@@ -2,6 +2,9 @@ import { useLocation, useNavigate } from "react-router";
 import logo from "../assets/logo.jpg";
 import {
   ApartmentOutlined,
+  DollarOutlined,
+  QrcodeOutlined,
+  WalletOutlined,
   IdcardOutlined,
   SettingOutlined,
   AuditOutlined,
@@ -62,6 +65,7 @@ const MySider: FC<MySiderProps> = ({ collapsed, onNavigate }) => {
       // every agency role sells tickets and sees the reserves of its agency
       getItem(t("sider.sellTickets"), "/agency/ticket", <TagsOutlined />),
       getItem(t("sider.reserves"), "/agency/reserve", <CreditCardOutlined />),
+      getItem(t("sider.checkTicket"), "/agency/check-ticket", <QrcodeOutlined />),
       getItem(t("sider.agencyProfile"), "/agency/profile", <IdcardOutlined />),
       ...(manager
         ? [
@@ -75,6 +79,7 @@ const MySider: FC<MySiderProps> = ({ collapsed, onNavigate }) => {
               getItem(t("sider.flights"), "/agency/offer/flight", <SendOutlined />),
             ]),
             getItem(t("sider.packages"), "/agency/package", <GiftOutlined />),
+            getItem(t("sider.balance"), "/agency/balance", <WalletOutlined />),
             getItem(t("sider.audit"), "/agency/audit", <AuditOutlined />),
           ]
         : []),
@@ -95,6 +100,7 @@ const MySider: FC<MySiderProps> = ({ collapsed, onNavigate }) => {
     getItem(t("sider.accounts"), "/app/accounts", <UserOutlined />),
     getItem(t("sider.agencies"), "/app/agencies", <ShopOutlined />),
     getItem(t("sider.audit"), "/app/audit", <AuditOutlined />),
+    getItem(t("sider.settlements"), "/app/settlements", <DollarOutlined />),
     getItem(t("sider.settings"), "/app/settings", <SettingOutlined />),
     // the employees of the app, which only its admin registers
     ...(user?.role === Roles.AdminApp

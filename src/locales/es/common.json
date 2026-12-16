@@ -1,5 +1,7 @@
 {
-  "language": { "switch": "English" },
+  "language": {
+    "switch": "English"
+  },
   "actions": {
     "search": "Buscar",
     "print": "Imprimir",
@@ -116,7 +118,10 @@
     "agencies": "Agencias",
     "audit": "Auditoría",
     "agencyProfile": "Perfil de la agencia",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "checkTicket": "Comprobar billete",
+    "balance": "Balance",
+    "settlements": "Liquidaciones"
   },
   "authVisual": {
     "title": "Tu próximo viaje empieza aquí",

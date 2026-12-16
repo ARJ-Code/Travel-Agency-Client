@@ -10,6 +10,8 @@ import HotelOfferAgency from "../pages/agency/offers/hotel/HotelOffer";
 import ReservesAgency from "../pages/agency/reserves/ReservesAgency";
 import AuditLog from "../pages/audit/AuditLog";
 import ProfileAgency from "../pages/agency/profile/ProfileAgency";
+import BalanceAgency from "../pages/agency/balance/BalanceAgency";
+import CheckTicket from "../pages/agency/tickets/CheckTicket";
 
 const AgencyRoute = () => (
   <Routes>
@@ -51,6 +53,17 @@ const AgencyRoute = () => (
       }
     ></Route>
     <Route path="/ticket" element={<TicketAgency />}></Route>
+    {/* every agency role checks the tickets of its reserves */}
+    <Route path="/check-ticket" element={<CheckTicket />}></Route>
+    <Route
+      path="/balance"
+      element={
+        <PrivateRoutes
+          component={BalanceAgency}
+          requiredRoles={[Roles.AdminAgency, Roles.ManagerAgency]}
+        />
+      }
+    ></Route>
     {/* every agency role reads it; its admin and managers edit it */}
     <Route path="/profile" element={<ProfileAgency />}></Route>
     <Route
