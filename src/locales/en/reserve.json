@@ -24,13 +24,17 @@
     "addPerson": "Add a person",
     "travelDate": "Travel date",
     "travelDateRequired": "Select the date of the trip",
-    "creditCard": "Credit card",
-    "creditCardRequired": "Introduce the credit card",
-    "creditCardPattern": "The credit card has 12 to 19 digits, without spaces",
     "savedTravelers": "Saved travelers",
     "savedTravelersHelp": "People you saved in your profile",
     "savedTravelersPlaceholder": "Search by name",
-    "saveTravelers": "Save the new people as travelers"
+    "saveTravelers": "Save the new people as travelers",
+    "payment": "Payment",
+    "default": "default",
+    "newMethod": "A new card or method",
+    "payWithStripe": "You pay with Stripe in the next step; the places are held while you pay.",
+    "savePaymentMethod": "Save for future payments",
+    "chargedAtOnce": "The saved method is charged at once and the reserve is confirmed.",
+    "cancellationPolicy": "Cancellation policy"
   },
   "reservesTable": {
     "onePerson": "One person",

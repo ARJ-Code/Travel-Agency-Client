@@ -177,6 +177,7 @@ const HotelOffer = () => {
                   reserveBtn={
                     <ReserveOnline
                       reload={() => reload()}
+                      agencyId={value.agencyId}
                       isSingleOffer={true}
                       loading={loading}
                       setLoading={setLoading}

@@ -29,6 +29,7 @@ import ShowFlightOffer from "../../show/offers/ShowFlightOffer";
 import {
   availablePackageFilter,
   getPackageAvailability,
+  packageAgency,
   packageDates,
 } from "../../../common/packages/functions";
 import OfferFooterImage from "../../../common/OfferFooterImage";
@@ -116,6 +117,7 @@ const PackageOffer = () => {
               "type",
               "availability",
               "reserved",
+              "agencyId",
             ],
             expand: {
               image: { select: ["id", "name", "url"] },
@@ -145,6 +147,7 @@ const PackageOffer = () => {
               "type",
               "availability",
               "reserved",
+              "agencyId",
             ],
             expand: {
               image: { select: ["id", "name", "url"] },
@@ -167,6 +170,7 @@ const PackageOffer = () => {
               "type",
               "availability",
               "reserved",
+              "agencyId",
             ],
             expand: {
               image: { select: ["id", "name", "url"] },
@@ -299,6 +303,7 @@ const PackageOffer = () => {
                   reserveBtn={
                     <ReserveOnline
                       reload={() => reload()}
+                      agencyId={packageAgency(value)}
                       isSingleOffer={false}
                       loading={loading}
                       setLoading={setLoading}
