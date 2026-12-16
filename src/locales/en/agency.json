@@ -186,7 +186,8 @@
     "save": "Save changes",
     "documents": "Documents for the approval",
     "addDocuments": "Upload more documents for the review: each one is added to the agency as soon as it is uploaded.",
-    "documentsAdded": "Documents added to the agency"
+    "documentsAdded": "Documents added to the agency",
+    "policyAfterApproval": "The cancellation policy is set once the agency is approved."
   },
   "approval": {
     "pendingTitle": "{{name}} is pending approval",

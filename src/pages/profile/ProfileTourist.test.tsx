@@ -17,10 +17,6 @@ describe("the profile of a tourist", () => {
       "Tourist/me": {
         body: { id: "t1", name: "Ana", email: "ana@mail.com", userIdentity: identity, token: "new-jwt" },
       },
-      Traveler: {
-        body: [{ id: "r1", name: "Luis Gómez", identityDocument: "B456", nationality: "Cuban" }],
-        total: 1,
-      },
     });
     vi.stubGlobal("fetch", api);
     login.mockReset();
@@ -34,12 +30,16 @@ describe("the profile of a tourist", () => {
       </UserContext.Provider>
     );
 
-  it("shows the data of the tourist and their saved travelers", async () => {
+  it("shows the data of the tourist, without their travelers nor cards", async () => {
     renderPage();
 
     expect(await screen.findByDisplayValue("ana@mail.com")).toBeInTheDocument();
     expect(screen.getByDisplayValue("A123")).toBeInTheDocument();
-    expect(await screen.findByText("Luis Gómez")).toBeInTheDocument();
+    expect(api).not.toHaveBeenCalledWith(expect.stringMatching(/Traveler/), expect.anything());
+    expect(api).not.toHaveBeenCalledWith(
+      expect.stringMatching(/payment-methods/),
+      expect.anything()
+    );
   });
 
   it("asks for the password for a new email and keeps the session with the new token", async () => {

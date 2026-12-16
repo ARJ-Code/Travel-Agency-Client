@@ -11,8 +11,8 @@ export const isAppRole = (role?: Roles) =>
 
 // the panel of a role and its first page; tourists have none
 export const panelOf = (role?: Roles) => {
-  if (isAgencyRole(role)) return { name: i18n.t("panel.agency"), home: "/agency/ticket" };
-  if (isAppRole(role)) return { name: i18n.t("panel.admin"), home: "/app/hotel" };
+  if (isAgencyRole(role)) return { name: i18n.t("panel.agency"), home: "/agency/sales/tickets" };
+  if (isAppRole(role)) return { name: i18n.t("panel.admin"), home: "/app/services/hotels" };
   return undefined;
 };
 

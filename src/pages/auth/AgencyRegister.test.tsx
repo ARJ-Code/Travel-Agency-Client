@@ -14,7 +14,7 @@ const renderRegister = () =>
       <UserProvider>
         <Routes>
           <Route path="/auth/register/agency" element={<AgencyRegister />} />
-          <Route path="/agency/profile" element={<p>The agency panel</p>} />
+          <Route path="/agency/settings/profile" element={<p>The agency panel</p>} />
         </Routes>
       </UserProvider>
     </MemoryRouter>

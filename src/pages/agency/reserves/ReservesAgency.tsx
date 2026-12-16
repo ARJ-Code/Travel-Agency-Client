@@ -1,4 +1,4 @@
-import { ReactNode, useContext, useState } from "react";
+import { FC, ReactNode, useContext, useState } from "react";
 import { Button, Tooltip, Typography, message } from "antd";
 import { FileTextOutlined, QrcodeOutlined, RollbackOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
@@ -24,10 +24,15 @@ interface Refunding extends RefundTarget {
   reload: () => void;
 }
 
-// The reserves of the agency: tickets sold at the agency and online reserves,
-// with their state and payment, their receipts and tickets, and (its admin and
-// managers) cancelling one with a refund.
-const ReservesAgency = () => {
+export interface ReservesAgencyProps {
+  // the tickets sold at the counter of the agency, or the reserves online
+  kind: "counter" | "online";
+}
+
+// The reserves of the agency, one kind per page: tickets sold at the agency or
+// online reserves, with their state and payment, their receipts and tickets,
+// and (its admin and managers) cancelling one with a refund.
+const ReservesAgency: FC<ReservesAgencyProps> = ({ kind }) => {
   const { t } = useTranslation("agency");
   const { t: tp } = useTranslation("payments");
   const { user } = useContext(UserContext);
@@ -79,55 +84,58 @@ const ReservesAgency = () => {
   return (
     <div className="m-5">
       <div className="app-header">
-        <Typography.Title>{t("reserves.title")}</Typography.Title>
+        <Typography.Title>
+          {t(kind === "counter" ? "reserves.ticketsSold" : "reserves.online")}
+        </Typography.Title>
       </div>
       <div className="m-10">
-        <ReservesTable<ReserveTicket>
-          title={t("reserves.ticketsSold")}
-          get={reserveTicket().get}
-          expand={{
-            user: { select: ["name", "email"] },
-            userIdentities: people,
-            payment: {
-              select: paymentFields,
-              expand: { userIdentity: { select: ["name"] } },
-            },
-            package: packageInfo,
-          }}
-          actions={actions(reserveTicket(), false)}
-          columns={[
-            {
-              title: t("reserves.tourist"),
-              key: "tourist",
-              render: (v: ReserveTicket) => v.payment.userIdentity.name,
-            },
-            {
-              title: t("reserves.soldBy"),
-              key: "seller",
-              render: (v: ReserveTicket) => `${v.user.name} (${v.user.email})`,
-            },
-          ]}
-        />
-      </div>
-      <div className="m-10">
-        <ReservesTable<ReserveOnline>
-          title={t("reserves.online")}
-          get={reserveOnline().get}
-          expand={{
-            user: { select: ["name", "email"] },
-            userIdentities: people,
-            payment: { select: paymentFields },
-            package: packageInfo,
-          }}
-          actions={actions(reserveOnline(), true)}
-          columns={[
-            {
-              title: t("reserves.tourist"),
-              key: "tourist",
-              render: (v: ReserveOnline) => `${v.user.name} (${v.user.email})`,
-            },
-          ]}
-        />
+        {kind === "counter" ? (
+          <ReservesTable<ReserveTicket>
+            title={t("reserves.ticketsSold")}
+            get={reserveTicket().get}
+            expand={{
+              user: { select: ["name", "email"] },
+              userIdentities: people,
+              payment: {
+                select: paymentFields,
+                expand: { userIdentity: { select: ["name"] } },
+              },
+              package: packageInfo,
+            }}
+            actions={actions(reserveTicket(), false)}
+            columns={[
+              {
+                title: t("reserves.tourist"),
+                key: "tourist",
+                render: (v: ReserveTicket) => v.payment.userIdentity.name,
+              },
+              {
+                title: t("reserves.soldBy"),
+                key: "seller",
+                render: (v: ReserveTicket) => `${v.user.name} (${v.user.email})`,
+              },
+            ]}
+          />
+        ) : (
+          <ReservesTable<ReserveOnline>
+            title={t("reserves.online")}
+            get={reserveOnline().get}
+            expand={{
+              user: { select: ["name", "email"] },
+              userIdentities: people,
+              payment: { select: paymentFields },
+              package: packageInfo,
+            }}
+            actions={actions(reserveOnline(), true)}
+            columns={[
+              {
+                title: t("reserves.tourist"),
+                key: "tourist",
+                render: (v: ReserveOnline) => `${v.user.name} (${v.user.email})`,
+              },
+            ]}
+          />
+        )}
       </div>
 
       <RefundReserveForm

@@ -5,7 +5,9 @@ import {
   CreditCardOutlined,
   GlobalOutlined,
   LogoutOutlined,
+  TeamOutlined,
   UserOutlined,
+  WalletOutlined,
 } from "@ant-design/icons";
 import { useLocation, useNavigate } from "react-router";
 import { UserContext } from "../context/UserContext";
@@ -44,6 +46,16 @@ const UserMenu: FC<{ compact?: boolean }> = ({ compact = false }) => {
             key: "/profile",
             icon: <UserOutlined />,
             label: t("userMenu.myProfile"),
+          },
+          {
+            key: "/profile/travelers",
+            icon: <TeamOutlined />,
+            label: t("userMenu.myTravelers"),
+          },
+          {
+            key: "/profile/payment-methods",
+            icon: <WalletOutlined />,
+            label: t("userMenu.myPaymentMethods"),
           },
         ]
       : []),

@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { Button, Card, Form, Input, Typography, message } from "antd";
+import { Avatar, Button, Card, Form, Input, Typography, message } from "antd";
 import { useTranslation } from "react-i18next";
 import { touristProfile } from "../../api/tourist";
 import { TouristProfile, TouristProfileForm } from "../../types/tourist";
@@ -8,12 +8,10 @@ import { UserContext } from "../../context/UserContext";
 import { showApiErrors } from "../../common/apiErrors";
 import IdentityFields from "../../common/IdentityFields";
 import MySpin from "../../layout/MySpin";
-import TravelersTourist from "./TravelersTourist";
-import PaymentMethodsTourist from "./PaymentMethodsTourist";
 
 // The data of the logged tourist (a new email asks for the password and ends
-// the other sessions; the answer brings the new token of this one), the
-// travelers they saved and their saved payment methods.
+// the other sessions; the answer brings the new token of this one). Their
+// travelers and payment methods are other pages of the account.
 const ProfileTourist = () => {
   const { t } = useTranslation("profile");
   const { user, login } = useContext(UserContext);
@@ -76,19 +74,25 @@ const ProfileTourist = () => {
   if (!profile) return <MySpin loading />;
 
   return (
-    <>
-      <div className="m-5">
-        <div className="app-header">
+    <div className="m-5">
+      <div className="account-hero">
+        <Avatar size={56} className="account-avatar">
+          {profile.name.charAt(0).toUpperCase()}
+        </Avatar>
+        <div className="account-hero-text">
           <Typography.Title>{t("profile.title")}</Typography.Title>
+          <Typography.Text type="secondary">{profile.email}</Typography.Text>
         </div>
-        <Card className="m-10">
-          <Form
-            layout="vertical"
-            form={form}
-            onFinish={save}
-            className="form-grid"
-            requiredMark="optional"
-          >
+      </div>
+      <Form
+        layout="vertical"
+        form={form}
+        onFinish={save}
+        requiredMark="optional"
+        className="account-form"
+      >
+        <Card title={t("profile.account")} className="m-10">
+          <div className="form-grid">
             <Form.Item
               name="name"
               label={t("profile.name")}
@@ -103,10 +107,6 @@ const ProfileTourist = () => {
             >
               <Input />
             </Form.Item>
-            <div className="span-2">
-              <Typography.Text strong>{t("profile.identity")}</Typography.Text>
-              <IdentityFields path={["userIdentity"]} />
-            </div>
             {newEmail && (
               <Form.Item
                 name="currentPassword"
@@ -117,17 +117,19 @@ const ProfileTourist = () => {
                 <Input.Password />
               </Form.Item>
             )}
-            <Form.Item className="span-2">
-              <Button type="primary" htmlType="submit" loading={saving}>
-                {t("profile.save")}
-              </Button>
-            </Form.Item>
-          </Form>
+          </div>
         </Card>
-      </div>
-      <TravelersTourist />
-      <PaymentMethodsTourist />
-    </>
+        <Card title={t("profile.identity")} className="m-10">
+          <Typography.Paragraph type="secondary">{t("profile.identityHint")}</Typography.Paragraph>
+          <IdentityFields path={["userIdentity"]} />
+        </Card>
+        <div className="account-actions m-10">
+          <Button type="primary" htmlType="submit" loading={saving}>
+            {t("profile.save")}
+          </Button>
+        </div>
+      </Form>
+    </div>
   );
 };
 

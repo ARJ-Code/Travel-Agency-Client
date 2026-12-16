@@ -17,6 +17,8 @@ export interface PaymentMethodsCardProps {
   hint: string;
   empty: string;
   className?: string;
+  // false when the page already has the title
+  showTitle?: boolean;
 }
 
 // The payment methods a payer saved in Stripe when paying (only their
@@ -27,6 +29,7 @@ const PaymentMethodsCard: FC<PaymentMethodsCardProps> = ({
   hint,
   empty,
   className,
+  showTitle = true,
 }) => {
   const { t } = useTranslation("payments");
   const [methods, setMethods] = useState<SavedPaymentMethod[]>();
@@ -56,7 +59,7 @@ const PaymentMethodsCard: FC<PaymentMethodsCardProps> = ({
   };
 
   return (
-    <Card className={className} title={t("methods.title")} loading={!methods}>
+    <Card className={className} title={showTitle ? t("methods.title") : undefined} loading={!methods}>
       <Typography.Paragraph type="secondary">{hint}</Typography.Paragraph>
       {methods && methods.length === 0 ? (
         <Empty description={empty} />

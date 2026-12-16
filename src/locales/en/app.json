@@ -239,7 +239,6 @@
     }
   },
   "settings": {
-    "title": "Settings",
     "agencyFee": "Registration fee of agencies",
     "agencyFeeHint": "What a new agency pays once it is approved; the ones already registered keep theirs.",
     "since": "since {{date}}",

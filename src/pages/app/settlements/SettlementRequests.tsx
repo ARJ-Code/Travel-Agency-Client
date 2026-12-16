@@ -1,21 +1,16 @@
 import { useEffect, useEffectEvent, useState } from "react";
-import { Alert, Button, List, Popconfirm, Space, Tag, Typography, message } from "antd";
+import { Button, Card, Empty, List, Popconfirm, Space, Tag, Typography, message } from "antd";
 import { DollarOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
 import { adminAgency } from "../../../api/admin";
 import { AdminAgency } from "../../../types/admin";
 
-export interface SettlementRequestsProps {
-  // after settling an agency: the settlements table loads again
-  onSettled: () => void;
-}
-
 // The agencies that asked to be settled before the end of the month, oldest
-// first, to settle them from here; nothing while there is none
-const SettlementRequests = ({ onSettled }: SettlementRequestsProps) => {
+// first, to settle them from here (the settlements made are in Settlements)
+const SettlementRequests = () => {
   const { t } = useTranslation("payments");
-  const [requests, setRequests] = useState<AdminAgency[]>([]);
+  const [requests, setRequests] = useState<AdminAgency[]>();
   const [settling, setSettling] = useState<string>();
 
   const load = async () => {
@@ -51,58 +46,63 @@ const SettlementRequests = ({ onSettled }: SettlementRequestsProps) => {
         : t("agencies.nothingToSettle", { name: agency.name })
     );
     await load();
-    onSettled();
   };
 
-  if (requests.length === 0) return null;
-
   return (
-    <Alert
-      className="mb-5"
-      type="info"
-      showIcon
-      title={t("settlementsApp.requests", { count: requests.length })}
-      description={
-        <List
-          size="small"
-          dataSource={requests}
-          renderItem={(agency) => (
-            <List.Item
-              actions={[
-                <Popconfirm
-                  key="settle"
-                  title={t("agencies.settleConfirm", { name: agency.name })}
-                  okText={t("agencies.settle")}
-                  onConfirm={() => settle(agency)}
+    <div className="m-5">
+      <div className="app-header">
+        <Typography.Title>{t("settlementsApp.requestsTitle")}</Typography.Title>
+      </div>
+      <Card className="m-10" loading={!requests}>
+        {requests && requests.length === 0 ? (
+          <Empty description={t("settlementsApp.noRequests")} />
+        ) : (
+          <>
+            <Typography.Paragraph type="secondary">
+              {t("settlementsApp.requests", { count: requests?.length ?? 0 })}
+            </Typography.Paragraph>
+            <List
+              size="small"
+              dataSource={requests}
+              renderItem={(agency) => (
+                <List.Item
+                  actions={[
+                    <Popconfirm
+                      key="settle"
+                      title={t("agencies.settleConfirm", { name: agency.name })}
+                      okText={t("agencies.settle")}
+                      onConfirm={() => settle(agency)}
+                    >
+                      <Button
+                        size="small"
+                        type="primary"
+                        icon={<DollarOutlined />}
+                        loading={settling === agency.id}
+                        aria-label={t("agencies.settleAgency", { name: agency.name })}
+                      >
+                        {t("agencies.settle")}
+                      </Button>
+                    </Popconfirm>,
+                  ]}
                 >
-                  <Button
-                    size="small"
-                    type="primary"
-                    icon={<DollarOutlined />}
-                    loading={settling === agency.id}
-                    aria-label={t("agencies.settleAgency", { name: agency.name })}
-                  >
-                    {t("agencies.settle")}
-                  </Button>
-                </Popconfirm>,
-              ]}
-            >
-              <Space wrap>
-                <Typography.Text strong>{agency.name}</Typography.Text>
-                <Typography.Text type="secondary">
-                  {t("settlementsApp.requestedAt", {
-                    date: dayjs(agency.settlementRequestedAt).format("DD MMM YYYY, HH:mm"),
-                  })}
-                </Typography.Text>
-                <Tag color={agency.payoutAccount === "Verified" ? "green" : "orange"}>
-                  {t(`agencies.payoutStatus.${agency.payoutAccount}`)}
-                </Tag>
-              </Space>
-            </List.Item>
-          )}
-        />
-      }
-    />
+                  <Space wrap>
+                    <Typography.Text strong>{agency.name}</Typography.Text>
+                    <Typography.Text type="secondary">
+                      {t("settlementsApp.requestedAt", {
+                        date: dayjs(agency.settlementRequestedAt).format("DD MMM YYYY, HH:mm"),
+                      })}
+                    </Typography.Text>
+                    <Tag color={agency.payoutAccount === "Verified" ? "green" : "orange"}>
+                      {t(`agencies.payoutStatus.${agency.payoutAccount}`)}
+                    </Tag>
+                  </Space>
+                </List.Item>
+              )}
+            />
+          </>
+        )}
+      </Card>
+    </div>
   );
 };
 

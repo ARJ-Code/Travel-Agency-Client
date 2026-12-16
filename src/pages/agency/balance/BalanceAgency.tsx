@@ -1,6 +1,5 @@
 import { useContext, useEffect, useEffectEvent, useState } from "react";
 import {
-  Alert,
   Button,
   Card,
   Descriptions,
@@ -11,29 +10,22 @@ import {
   Typography,
   message,
 } from "antd";
-import { CreditCardOutlined, FileTextOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
-import { agencyBalance, agencyPaymentMethods, settlement } from "../../../api/agency";
-import { Balance, Settlement } from "../../../types/settlements";
+import { agencyBalance } from "../../../api/agency";
+import { Balance } from "../../../types/settlements";
 import { Roles } from "../../../types/auth";
 import { UserContext } from "../../../context/UserContext";
 import { formatMoney } from "../../../common/format";
 import { useAgencyApproval } from "../../../common/agency/approval";
-import PaymentModal from "../../../common/payments/PaymentModal";
-import { chargeStart } from "../../../common/payments/paymentChoice";
-import PaymentMethodsCard from "../../../common/payments/PaymentMethodsCard";
-import DocumentButton from "../../../common/payments/DocumentButton";
-import SettlementsTable from "../../../common/settlements/SettlementsTable";
 import MySpin from "../../../layout/MySpin";
-import LedgerTable from "./LedgerTable";
 import PayoutAccountForm from "./PayoutAccountForm";
 
 // The money of the agency with the platform, for its admin and managers: what
-// is not settled yet by currency, the commissions, the payout account, the
-// settlements (the agency pays the ones it owes with a saved method or a new
-// card) and every movement. Its admin asks for a settlement, changes the
-// payout account and manages the saved payment methods.
+// is not settled yet by currency, the commissions and the payout account. Its
+// admin asks for a settlement and changes the payout account. The settlements,
+// the movements and the payment methods are other pages of Finance (an overdue
+// settlement is told by the banner of the panel).
 const BalanceAgency = () => {
   const { t } = useTranslation("payments");
   const { user } = useContext(UserContext);
@@ -41,10 +33,6 @@ const BalanceAgency = () => {
   const [balance, setBalance] = useState<Balance>();
   const [editingAccount, setEditingAccount] = useState(false);
   const [requesting, setRequesting] = useState(false);
-  // the settlement the agency owes, paid in the modal
-  const [paying, setPaying] = useState<Settlement>();
-  // reloads the tables after a payment
-  const [version, setVersion] = useState(0);
 
   const isAdmin = user?.role === Roles.AdminAgency;
 
@@ -84,16 +72,6 @@ const BalanceAgency = () => {
       <div className="app-header">
         <Typography.Title>{t("balance.title")}</Typography.Title>
       </div>
-
-      {balance.overdue && (
-        <Alert
-          className="m-10"
-          type="error"
-          showIcon
-          title={t("overdue.title")}
-          description={t(isAdmin ? "overdue.text" : "overdue.textMember")}
-        />
-      )}
 
       <div className="balance-grid m-10">
         <Card
@@ -182,50 +160,6 @@ const BalanceAgency = () => {
         </Card>
       </div>
 
-      {isAdmin && (
-        <div className="m-10">
-          {/* reloaded after a payment, which may have saved a card */}
-          <PaymentMethodsCard
-            key={version}
-            controller={agencyPaymentMethods()}
-            hint={t("methods.agencyHint")}
-            empty={t("methods.agencyEmpty")}
-          />
-        </div>
-      )}
-
-      <div className="m-10">
-        <SettlementsTable
-          title={t("settlements.title")}
-          version={version}
-          actions={(v) => (
-            <>
-              {isAdmin && v.status === "ChargePending" && (
-                <Tooltip title={t("settlements.pay")}>
-                  <Button
-                    type="text"
-                    className="reserve-pay"
-                    icon={<CreditCardOutlined />}
-                    aria-label={t("settlements.payAmount", {
-                      amount: formatMoney(-v.amount, v.currency),
-                    })}
-                    onClick={() => setPaying(v)}
-                  />
-                </Tooltip>
-              )}
-              <DocumentButton
-                label={t("actions.receipt")}
-                icon={<FileTextOutlined />}
-                download={() => settlement().receipt(v.id)}
-              />
-            </>
-          )}
-        />
-      </div>
-      <div className="m-10">
-        <LedgerTable version={version} />
-      </div>
-
       <PayoutAccountForm
         open={editingAccount}
         account={account}
@@ -241,25 +175,6 @@ const BalanceAgency = () => {
           }
           return response;
         }}
-      />
-      <PaymentModal
-        open={!!paying}
-        title={t("settlements.payTitle")}
-        amount={paying ? -paying.amount : 0}
-        currency={paying?.currency ?? "USD"}
-        methods={() => agencyPaymentMethods().get()}
-        // each payment cancels the previous pending one in the API
-        create={async (options) =>
-          chargeStart(await agencyBalance().paySettlement(paying!.id, options))
-        }
-        onPaid={() => agencyBalance().confirmSettlement(paying!.id)}
-        onSuccess={() => {
-          setPaying(undefined);
-          message.success(t("settlements.paid"));
-          setVersion((x) => x + 1);
-          load();
-        }}
-        onCancel={() => setPaying(undefined)}
       />
     </div>
   );

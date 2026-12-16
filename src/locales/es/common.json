@@ -90,6 +90,8 @@
     "myReserves": "Mis reservas",
     "goToSite": "Ir al sitio",
     "logout": "Cerrar sesión",
+    "myTravelers": "Mis viajeros",
+    "myPaymentMethods": "Mis métodos de pago",
     "myProfile": "Mi perfil"
   },
   "theme": {
@@ -99,7 +101,6 @@
   "sider": {
     "sellTickets": "Vender boletos",
     "reserves": "Reservas",
-    "offers": "Ofertas",
     "hotels": "Hoteles",
     "excursions": "Excursiones",
     "flights": "Vuelos",
@@ -113,11 +114,28 @@
     "accounts": "Usuarios",
     "agencies": "Agencias",
     "audit": "Auditoría",
-    "agencyProfile": "Perfil de la agencia",
-    "settings": "Ajustes",
     "checkTicket": "Comprobar billete",
     "balance": "Balance",
-    "settlements": "Liquidaciones"
+    "settlements": "Liquidaciones",
+    "groups": {
+      "sales": "Ventas",
+      "reserves": "Reservas",
+      "catalog": "Catálogo",
+      "finance": "Finanzas",
+      "agency": "Agencia",
+      "services": "Servicios",
+      "accounts": "Cuentas"
+    },
+    "counterReserves": "En mostrador",
+    "onlineReserves": "En línea",
+    "ledger": "Movimientos",
+    "paymentMethods": "Métodos de pago",
+    "profile": "Perfil",
+    "cancellation": "Política de cancelación",
+    "documents": "Documentos",
+    "settlementRequests": "Solicitudes",
+    "registrationFee": "Cuota de registro",
+    "commissions": "Comisiones"
   },
   "authVisual": {
     "title": "Tu próximo viaje empieza aquí",

@@ -82,8 +82,11 @@ src/
   routes/
     TravelAgencyRouter.tsx      renews the token at start, then /auth/* or the layout
     WebRoute.tsx                routes inside the layout: home, offers, services, /app, /agency
-    AppRouter.tsx               /app/*: system admin (users, cities, hotels, flights...)
-    AgencyRouter.tsx            /agency/*: agency admin (offers, packages, reserves, users)
+    AppRouter.tsx               /app/*: admin of the platform in sections (services, catalog,
+                                accounts, finance), old routes redirect to the new ones
+    ProfileRoute.tsx            /profile/*: the tourist's account, one route per section
+    AgencyRouter.tsx            /agency/*: agency panel in sections (sales, reserves, catalog,
+                                finance, settings), old routes redirect to the new ones
     PrivateRoutes.tsx           role guard, redirects to /auth/login
   layout/                       MyLayout: SiteHeader (top bar) on the public site; MySider + MyHeader
                                 in the panels (/agency, /app); UserMenu; MySpin
@@ -92,12 +95,15 @@ src/
     auth/                       login, registration (tourist, agency: logs in to its panel)
     home/                       public catalog of offers, services and packages
     app/<entity>/               <Entity>App (table + CRUD) and <Entity>Form (modal)
-    agency/                     same pattern for the agency's offers, packages, users, reserves
+    agency/                     same pattern for the agency's offers, packages, users, reserves;
+                                balance/ (balance, settlements, ledger, payment methods) and
+                                profile/ (profile, cancellation policy, documents) one page each
     show/                       read-only modals of offers and services
     cart/                       the cart (/cart) and the checkout (/checkout) of tourists: the
                                 people once, who travels in each item, one payment (POST /Checkout)
     reserve/                    the counter sale form of agencies and the tourist's reserves
-    profile/                    the tourist's profile, saved travelers and payment methods
+    profile/                    the tourist's account (routes/ProfileRoute, AccountLayout nav):
+                                /profile (their data), /profile/travelers, /profile/payment-methods
                                 (`common/payments/PaymentMethodsCard`, also in the agency's balance)
   common/                       TableEntities, FilterSearch (desktop/mobile), UploadImage, cards
                                 agency/: profile fields, documents upload and list, status tag,
@@ -146,7 +152,14 @@ src/
   `ManagerAgency`, `EmployeeAgency`, `AdminApp`, `EmployeeApp`. `PrivateRoutes`
   lets a user in if it has one of `requiredRoles`; `Roles.User` means any
   logged in user. Guard both the route group and, when it is narrower, the
-  route itself.
+  route itself (`PrivateRoutes` takes `children` to guard a group's layout).
+- One table per route at most: a screen with two lists becomes two pages of
+  a section. Panel pages are grouped in sections: `common/agencySections.tsx`
+  and `common/appSections.tsx` are the one list of the sections and pages
+  per role of the agency panel and the admin panel (`PanelSection`: submenus
+  of `MySider`, with their icons, and the nav of `common/SectionLayout.tsx`
+  over the pages of each one, also used by the tourist's account). A new
+  panel page goes in its section there and in `AgencyRouter` / `AppRouter`.
 - Panel screens that list, create, edit and delete an entity are a
   `CrudPage` (`src/common/CrudPage.tsx`, model `pages/app/city/CityApp.tsx`):
   title, entity, controller, `query(search, filters)`, columns (it adds
@@ -204,8 +217,9 @@ src/
   reserves) has a top bar, `SiteHeader`; only the agency and admin panels
   (`/agency/*`, `/app/*`, `isPanelPath`) have a sider, `MySider`, with the
   options of the role. `UserMenu` links the site and the panel. `MySider` uses
-  the route as the key of each item, so the current page is highlighted; add
-  new panel pages there, and new public pages to `SiteHeader`.
+  the route as the key of each item, so the current page is highlighted, and
+  opens the submenu of the current section; add new panel pages through
+  `agencySections` / `appSections`, and new public pages to `SiteHeader`.
 - The UI text is in English.
 
 ## Branches, CI and releases

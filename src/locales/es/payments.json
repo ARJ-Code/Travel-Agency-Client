@@ -119,7 +119,7 @@
     "title": "Una liquidación con la plataforma está vencida",
     "text": "La agencia solo consulta hasta que la pague. Págala desde el balance.",
     "textMember": "La agencia solo consulta hasta que su administrador la pague.",
-    "toBalance": "Ir al balance"
+    "toBalance": "Ir a las liquidaciones"
   },
   "blocked": {
     "feePending": "La cuota de registro de la agencia está pendiente",
@@ -246,7 +246,9 @@
     "marked": "Pago registrado",
     "requests_one": "{{count}} agencia pidió ser liquidada",
     "requests_other": "{{count}} agencias pidieron ser liquidadas",
-    "requestedAt": "pedido el {{date}}"
+    "requestedAt": "pedido el {{date}}",
+    "requestsTitle": "Solicitudes de liquidación",
+    "noRequests": "Ninguna agencia pidió que la liquiden"
   },
   "agencies": {
     "settle": "Liquidar ahora",

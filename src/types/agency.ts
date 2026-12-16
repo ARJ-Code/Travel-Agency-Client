@@ -61,8 +61,9 @@ export interface AgencyRegistration {
   agencyId: string;
   name: string;
   status: AgencyStatus;
-  registrationFee: number;
-  currency: string;
+  // null when no fee was set when it registered (it owes none)
+  registrationFee: number | null;
+  currency: string | null;
 }
 
 // POST /Agency/me/documents: documents uploaded with POST /AgencyDocument
@@ -108,8 +109,9 @@ export interface AgencyProfile {
   status: AgencyStatus;
   rejectionReason: string | null;
   isActive: boolean;
-  registrationFee: number;
-  currency: string;
+  // null when no fee was set when it registered (it owes none)
+  registrationFee: number | null;
+  currency: string | null;
   // approved with its registration fee unpaid: it only reads until its admin
   // pays it
   feePending: boolean;

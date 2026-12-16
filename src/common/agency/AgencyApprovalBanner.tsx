@@ -69,8 +69,8 @@ const AgencyApprovalBanner = () => {
       }
       action={
         <Space orientation="vertical">
-          {pathname !== "/agency/profile" && (
-            <Link to="/agency/profile">
+          {pathname !== "/agency/settings/profile" && (
+            <Link to="/agency/settings/profile">
               <Button size="small">{t("approval.toProfile")}</Button>
             </Link>
           )}

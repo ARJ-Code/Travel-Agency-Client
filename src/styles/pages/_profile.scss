@@ -1,0 +1,53 @@
+// the account of the tourist: profile, travelers and payment methods (the nav
+// is the SectionLayout of _layout.scss)
+
+.account {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.account-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  h1.ant-typography {
+    margin: 0;
+    font-size: 32px;
+    color: var(--heading);
+  }
+}
+
+.account-avatar.ant-avatar {
+  flex: none;
+  background: var(--midnight);
+  color: var(--sun);
+  font-family: var(--display);
+  font-size: 24px;
+}
+
+.account-hero-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  .ant-typography-secondary {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.account-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
+  .account-hero h1.ant-typography {
+    font-size: 26px;
+  }
+
+  .account-actions .ant-btn {
+    width: 100%;
+  }
+}

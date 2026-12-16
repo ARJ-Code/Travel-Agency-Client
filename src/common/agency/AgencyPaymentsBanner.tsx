@@ -16,7 +16,7 @@ const REFRESH_MS = 30_000;
 
 // The top of the agency panel of an approved agency that owes the platform:
 // its registration fee (its admin pays it here with Stripe and the panel
-// unlocks at once; it picks a saved method or a new card in the modal) or a settlement not paid in time (paid from the balance).
+// unlocks at once; it picks a saved method or a new card in the modal) or a settlement not paid in time (paid from Finance > Settlements).
 // The admin and managers ask for the balance to know whether one is overdue.
 const AgencyPaymentsBanner = () => {
   const { t } = useTranslation("payments");
@@ -69,7 +69,11 @@ const AgencyPaymentsBanner = () => {
     const response = await agency().me();
     setStarting(false);
     if (response.ok && response.value)
-      setPaying({ amount: response.value.registrationFee, currency: response.value.currency });
+      // a pending fee always has an amount; the API takes USD without currency
+      setPaying({
+        amount: response.value.registrationFee ?? 0,
+        currency: response.value.currency ?? "USD",
+      });
     else message.error(response.message);
   };
 
@@ -147,9 +151,9 @@ const AgencyPaymentsBanner = () => {
       description={<p>{t(isAdmin ? "overdue.text" : "overdue.textMember")}</p>}
       action={
         isManager &&
-        pathname !== "/agency/balance" && (
+        pathname !== "/agency/finance/settlements" && (
           <Space orientation="vertical">
-            <Link to="/agency/balance">
+            <Link to="/agency/finance/settlements">
               <Button size="small">{t("overdue.toBalance")}</Button>
             </Link>
           </Space>

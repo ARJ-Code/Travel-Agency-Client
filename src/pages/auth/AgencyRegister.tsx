@@ -52,7 +52,7 @@ const AgencyRegister = () => {
       .then((response) => {
         if (response.ok) {
           login(response.value!);
-          navigate("/agency/profile");
+          navigate("/agency/settings/profile");
         } else showApiErrors(form, response);
       })
       .finally(() => setLoading(false));

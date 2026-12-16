@@ -12,7 +12,7 @@ const Packages = lazy(() => import("../pages/home/packages/Packages"));
 const AppRoute = lazy(() => import("./AppRouter"));
 const AgencyRoute = lazy(() => import("./AgencyRouter"));
 const ReservesTourist = lazy(() => import("../pages/reserve/ReserveTourist"));
-const ProfileTourist = lazy(() => import("../pages/profile/ProfileTourist"));
+const ProfileRoute = lazy(() => import("./ProfileRoute"));
 const CartPage = lazy(() => import("../pages/cart/CartPage"));
 const CheckoutPage = lazy(() => import("../pages/cart/CheckoutPage"));
 const AgencyPage = lazy(() => import("../pages/home/agency/AgencyPage"));
@@ -47,11 +47,11 @@ export const WebRouter = () => {
         ></Route>
 
         <Route
-          path="/profile"
+          path="/profile/*"
           element={
             <PrivateRoutes
               requiredRoles={[Roles.Tourist]}
-              component={ProfileTourist}
+              component={ProfileRoute}
             />
           }
         ></Route>

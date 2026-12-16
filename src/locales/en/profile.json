@@ -1,4 +1,10 @@
 {
+  "account": {
+    "title": "My account",
+    "profile": "Profile",
+    "travelers": "Travelers",
+    "paymentMethods": "Payment methods"
+  },
   "profile": {
     "title": "My profile",
     "name": "Name",
@@ -10,7 +16,9 @@
     "currentPasswordRequired": "Introduce your current password",
     "newEmailHelp": "A new email asks for your password and closes your other sessions",
     "save": "Save changes",
-    "saved": "Profile saved"
+    "saved": "Profile saved",
+    "account": "Account",
+    "identityHint": "These are the details we put on your reserves and tickets."
   },
   "travelers": {
     "title": "Saved travelers",

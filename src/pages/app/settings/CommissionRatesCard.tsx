@@ -38,7 +38,7 @@ const CommissionRatesCard: FC<{ isAdmin: boolean }> = ({ isAdmin }) => {
   };
 
   return (
-    <Card className="m-10" title={t("rates.title")}>
+    <Card className="m-10">
       <Typography.Paragraph type="secondary">{t("rates.hint")}</Typography.Paragraph>
       {rates && (
         <p className="settings-fee">

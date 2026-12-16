@@ -239,7 +239,6 @@
     }
   },
   "settings": {
-    "title": "Ajustes",
     "agencyFee": "Cuota de registro de las agencias",
     "agencyFeeHint": "Lo que paga una agencia nueva cuando es aprobada; las ya registradas mantienen la suya.",
     "since": "desde el {{date}}",

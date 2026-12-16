@@ -38,6 +38,22 @@ const asRole = (role: Roles, children: ReactNode) => {
 describe("the reserves of an agency", () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it("lists one kind per page", async () => {
+    const api = fakeApi({
+      reserveTicket: { body: [], total: 0 },
+      reserveTourist: { body: [onlineReserve], total: 1 },
+    });
+    vi.stubGlobal("fetch", api);
+
+    render(asRole(Roles.EmployeeAgency, <ReservesAgency kind="counter" />));
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Tickets sold" })).toBeInTheDocument();
+    await vi.waitFor(() =>
+      expect(api).toHaveBeenCalledWith(expect.stringContaining("/reserveTicket?"), expect.anything())
+    );
+    expect(api).not.toHaveBeenCalledWith(expect.stringContaining("/reserveTourist?"), expect.anything());
+  });
+
   it("shows the count of every page, the money of the page and the state of reserves and payments, without cards", async () => {
     const api = fakeApi({
       reserveTicket: { body: [], total: 0 },
@@ -56,7 +72,7 @@ describe("the reserves of an agency", () => {
     });
     vi.stubGlobal("fetch", api);
 
-    render(asRole(Roles.EmployeeAgency, <ReservesAgency />));
+    render(asRole(Roles.EmployeeAgency, <ReservesAgency kind="online" />));
 
     expect(await screen.findAllByText("Caribbean week")).toHaveLength(2);
     expect(screen.getByText("12 reserves")).toBeInTheDocument();
@@ -94,7 +110,7 @@ describe("the reserves of an agency", () => {
     });
     vi.stubGlobal("fetch", api);
 
-    render(asRole(Roles.ManagerAgency, <ReservesAgency />));
+    render(asRole(Roles.ManagerAgency, <ReservesAgency kind="online" />));
 
     fireEvent.click(
       await screen.findByRole("button", { name: "Cancel and refund the reserve of Caribbean week" })

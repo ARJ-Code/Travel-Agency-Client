@@ -36,7 +36,7 @@ const Session = ({ initial, children }: { initial: User; children: ReactNode }) 
 
 const renderBanner = (user: User) =>
   render(
-    <MemoryRouter initialEntries={["/agency/offer/hotel"]}>
+    <MemoryRouter initialEntries={["/agency/catalog/hotels"]}>
       <Session initial={user}>
         <AgencyApprovalBanner />
       </Session>
@@ -58,7 +58,7 @@ describe("the banner of an agency not approved yet", () => {
     expect(screen.getByText(/cannot create offers, packages, reserves or users/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Go to the profile" })).toHaveAttribute(
       "href",
-      "/agency/profile"
+      "/agency/settings/profile"
     );
     expect(screen.queryByRole("button", { name: "Send to review again" })).not.toBeInTheDocument();
   });

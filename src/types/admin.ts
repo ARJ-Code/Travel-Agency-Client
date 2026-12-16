@@ -48,9 +48,9 @@ export interface AdminAgency {
   reviewedById: string | null;
   reviewedAt: string | null;
   rejectionReason: string | null;
-  // what it pays to register, fixed when it registered
-  registrationFee: number;
-  currency: string;
+  // what it pays to register, fixed when it registered (null: none was set)
+  registrationFee: number | null;
+  currency: string | null;
   documentCount: number;
   isActive: boolean;
   createdAt: string;

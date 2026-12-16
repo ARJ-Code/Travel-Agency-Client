@@ -26,11 +26,6 @@ const profile = {
   createdAt: "2026-12-01T10:00:00Z",
 };
 
-const uploadFile = (name: string) =>
-  fireEvent.change(document.querySelector('.agency-documents-upload input[type="file"]')!, {
-    target: { files: [new File(["%PDF"], name, { type: "application/pdf" })] },
-  });
-
 const renderAs = (role: Roles) => {
   const user: User = { id: "u", name: "Luis", token: "jwt", role };
   return render(
@@ -69,10 +64,8 @@ describe("the profile of the agency in its panel", () => {
     expect(await screen.findByDisplayValue("Sol Travel S.A.")).toBeDisabled();
     expect(screen.getByDisplayValue("TX-123")).toBeDisabled();
     expect(screen.getByText(/contact the platform to change them/)).toBeInTheDocument();
-    expect(await screen.findByRole("link", { name: "tax.pdf" })).toHaveAttribute(
-      "href",
-      "https://files/tax.pdf"
-    );
+    // the documents are another page
+    expect(screen.queryByRole("link", { name: "tax.pdf" })).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Phone"), { target: { value: "+53 7 999 0000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
@@ -104,44 +97,13 @@ describe("the profile of the agency in its panel", () => {
     ).toBeInTheDocument();
   });
 
-  it("adds documents to an agency pending approval", async () => {
-    api = fakeApi({
-      "Agency/me": { body: { ...profile, status: "Pending" } },
-      "POST AgencyDocument": {
-        status: 201,
-        body: { id: "d2", name: "license.pdf", type: "License" },
-      },
-      "Agency/me/documents": { status: 204 },
-    });
-    vi.stubGlobal("fetch", api);
+  it("opens for an agency registered without a fee", async () => {
+    vi.stubGlobal(
+      "fetch",
+      fakeApi({ "Agency/me": { body: { ...profile, registrationFee: null, currency: null } } })
+    );
     renderAs(Roles.AdminAgency);
 
-    expect(await screen.findByText(/Upload more documents for the review/)).toBeInTheDocument();
-    uploadFile("license.pdf");
-
-    await vi.waitFor(() =>
-      expect(api).toHaveBeenCalledWith(
-        expect.stringMatching(/\/Agency\/me\/documents$/),
-        expect.objectContaining({
-          method: "POST",
-          body: JSON.stringify({ documentIds: ["d2"] }),
-        })
-      )
-    );
-    // the list is read again
-    await vi.waitFor(() =>
-      expect(
-        api.mock.calls.filter(
-          ([url, init]) => /\/AgencyDocument\?/.test(url.toString()) && !init?.method?.match(/POST/)
-        ).length
-      ).toBe(2)
-    );
-  });
-
-  it("does not add documents once the agency is approved", async () => {
-    renderAs(Roles.AdminAgency);
-
-    expect(await screen.findByRole("link", { name: "tax.pdf" })).toBeInTheDocument();
-    expect(screen.queryByText(/Upload more documents for the review/)).not.toBeInTheDocument();
+    expect(await screen.findByText("Registration fee: —")).toBeInTheDocument();
   });
 });

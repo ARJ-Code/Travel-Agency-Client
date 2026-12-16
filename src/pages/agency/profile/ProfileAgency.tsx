@@ -4,21 +4,14 @@ import { FileTextOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
 import { agency, agencyFeePayment } from "../../../api/agency";
-import {
-  AgencyProfile,
-  AgencyProfileForm,
-  UploadedAgencyDocument,
-} from "../../../types/agency";
+import { AgencyProfile, AgencyProfileForm } from "../../../types/agency";
 import { Roles } from "../../../types/auth";
 import { UserContext } from "../../../context/UserContext";
 import { showApiErrors } from "../../../common/apiErrors";
-import { formatMoney } from "../../../common/format";
+import { formatOptionalMoney } from "../../../common/format";
 import AgencyProfileFields from "../../../common/agency/AgencyProfileFields";
 import AgencyStatusTag from "../../../common/agency/AgencyStatusTag";
-import AgencyDocumentList from "../../../common/agency/AgencyDocumentList";
-import AgencyDocumentsUpload from "../../../common/agency/AgencyDocumentsUpload";
 import MySpin from "../../../layout/MySpin";
-import CancellationPolicyCard from "./CancellationPolicyCard";
 
 const toForm = (profile: AgencyProfile): AgencyProfileForm => ({
   name: profile.name,
@@ -37,8 +30,7 @@ const toForm = (profile: AgencyProfile): AgencyProfileForm => ({
 // The profile of the agency of the user. Its admin and managers edit how to
 // contact it, its description and its logo; the name, legal name, tax id and
 // country only change through the platform. Read-only for its employees.
-// Below, the documents it sent for its approval; while it is not approved,
-// its admin and managers add more.
+// Its cancellation policy and its documents are other pages of the section.
 const ProfileAgency = () => {
   const { t } = useTranslation("agency");
   const { t: tp } = useTranslation("payments");
@@ -46,8 +38,6 @@ const ProfileAgency = () => {
   const [form] = Form.useForm<AgencyProfileForm>();
   const [profile, setProfile] = useState<AgencyProfile>();
   const [saving, setSaving] = useState(false);
-  // remounts the list of documents after adding some
-  const [documentsVersion, setDocumentsVersion] = useState(0);
 
   const canEdit = user?.role === Roles.AdminAgency || user?.role === Roles.ManagerAgency;
 
@@ -86,26 +76,12 @@ const ProfileAgency = () => {
     message.success(t("profile.saved"));
   };
 
-  // each uploaded document is added to the agency right away
-  const attach = async (documents: UploadedAgencyDocument[]) => {
-    if (documents.length === 0) return;
-    const response = await agency().attachDocuments(documents.map((x) => x.id));
-    if (!response.ok) {
-      message.error(response.message);
-      return;
-    }
-    message.success(t("profile.documentsAdded"));
-    setDocumentsVersion((x) => x + 1);
-  };
-
   const feeReceipt = async () => {
     const response = await agencyFeePayment().receipt();
     if (!response.ok) message.error(response.message);
   };
 
   if (!profile) return <MySpin loading />;
-
-  const canAddDocuments = canEdit && profile.status !== "Approved";
 
   return (
     <div className="m-5">
@@ -123,7 +99,7 @@ const ProfileAgency = () => {
           <Space wrap size={4}>
             <Typography.Text type="secondary">
               {t("profile.fee", {
-                fee: formatMoney(profile.registrationFee, profile.currency),
+                fee: formatOptionalMoney(profile.registrationFee, profile.currency),
               })}
             </Typography.Text>
             {profile.feePending && <Tag color="gold">{tp("fee.pendingTag")}</Tag>}
@@ -165,22 +141,6 @@ const ProfileAgency = () => {
             </Form.Item>
           )}
         </Form>
-      </Card>
-      {profile.status === "Approved" && (
-        <CancellationPolicyCard
-          policy={profile.cancellationPolicy ?? null}
-          canEdit={canEdit}
-          onSaved={setProfile}
-        />
-      )}
-      <Card className="m-10" title={t("profile.documents")}>
-        <AgencyDocumentList key={documentsVersion} agencyId={profile.id} />
-        {canAddDocuments && (
-          <div className="agency-documents-add">
-            <Typography.Paragraph type="secondary">{t("profile.addDocuments")}</Typography.Paragraph>
-            <AgencyDocumentsUpload value={[]} onChange={attach} />
-          </div>
-        )}
       </Card>
     </div>
   );

@@ -15,7 +15,7 @@ import { adminAgency } from "../../../api/admin";
 import { DetailFacts, DetailModal, DetailSection } from "../../../common/Showcase";
 import AgencyStatusTag from "../../../common/agency/AgencyStatusTag";
 import AgencyDocumentList from "../../../common/agency/AgencyDocumentList";
-import { formatMoney } from "../../../common/format";
+import { formatOptionalMoney } from "../../../common/format";
 
 export interface AgencyReviewProps {
   agency?: AdminAgency;
@@ -94,7 +94,7 @@ const AgencyReview: FC<AgencyReviewProps> = ({ agency, onClose, onReviewed, onRe
             { label: t("accounts.registered"), value: date(agency.createdAt) },
             {
               label: t("agencies.fee"),
-              value: formatMoney(agency.registrationFee, agency.currency),
+              value: formatOptionalMoney(agency.registrationFee, agency.currency),
             },
             { label: t("agencies.reviewedAt"), value: date(agency.reviewedAt) },
           ]}

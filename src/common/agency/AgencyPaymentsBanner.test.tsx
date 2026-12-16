@@ -42,7 +42,7 @@ const Session = ({ initial, children }: { initial: User; children: ReactNode }) 
 
 const renderBanner = (user: User) =>
   render(
-    <MemoryRouter initialEntries={["/agency/ticket"]}>
+    <MemoryRouter initialEntries={["/agency/sales/tickets"]}>
       <Session initial={user}>
         <AgencyPaymentsBanner />
         <Blocked />
@@ -166,9 +166,9 @@ describe("the payments an agency owes the platform", () => {
 
     expect(await screen.findByText("A settlement with the platform is overdue")).toBeInTheDocument();
     expect(screen.getByText("A settlement of the agency is overdue")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Go to the balance" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Go to the settlements" })).toHaveAttribute(
       "href",
-      "/agency/balance"
+      "/agency/finance/settlements"
     );
   });
 

@@ -119,7 +119,7 @@
     "title": "A settlement with the platform is overdue",
     "text": "The agency only reads until it pays it. Pay it from the balance.",
     "textMember": "The agency only reads until its admin pays it.",
-    "toBalance": "Go to the balance"
+    "toBalance": "Go to the settlements"
   },
   "blocked": {
     "feePending": "The registration fee of the agency is pending",
@@ -246,7 +246,9 @@
     "marked": "Payout recorded",
     "requests_one": "{{count}} agency asked to be settled",
     "requests_other": "{{count}} agencies asked to be settled",
-    "requestedAt": "asked on {{date}}"
+    "requestedAt": "asked on {{date}}",
+    "requestsTitle": "Settlement requests",
+    "noRequests": "No agency asked to be settled"
   },
   "agencies": {
     "settle": "Settle now",

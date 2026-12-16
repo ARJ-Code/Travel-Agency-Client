@@ -16,6 +16,10 @@ const currencyFormat = (currency: string) =>
 export const formatMoney = (amount: number, currency: string) =>
   currencyFormat(currency).format(amount);
 
+// an amount the API may not have (null), as "—"
+export const formatOptionalMoney = (amount: number | null, currency: string | null) =>
+  amount != null && currency ? formatMoney(amount, currency) : "—";
+
 // the symbol of the currency and the amount without it, written apart
 export const moneyParts = (amount: number, currency: string) => {
   const parts = currencyFormat(currency).formatToParts(amount);

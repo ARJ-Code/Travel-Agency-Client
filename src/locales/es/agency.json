@@ -186,7 +186,8 @@
     "save": "Guardar cambios",
     "documents": "Documentos para la aprobación",
     "addDocuments": "Sube más documentos para la revisión: cada uno se añade a la agencia en cuanto se sube.",
-    "documentsAdded": "Documentos añadidos a la agencia"
+    "documentsAdded": "Documentos añadidos a la agencia",
+    "policyAfterApproval": "La política de cancelación se define cuando la agencia esté aprobada."
   },
   "approval": {
     "pendingTitle": "{{name}} espera la aprobación",

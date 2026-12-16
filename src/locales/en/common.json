@@ -90,6 +90,8 @@
     "myReserves": "My reserves",
     "goToSite": "Go to the site",
     "logout": "Log out",
+    "myTravelers": "My travelers",
+    "myPaymentMethods": "My payment methods",
     "myProfile": "My profile"
   },
   "theme": {
@@ -99,7 +101,6 @@
   "sider": {
     "sellTickets": "Sell tickets",
     "reserves": "Reserves",
-    "offers": "Offers",
     "hotels": "Hotels",
     "excursions": "Excursions",
     "flights": "Flights",
@@ -113,11 +114,28 @@
     "accounts": "Users",
     "agencies": "Agencies",
     "audit": "Audit",
-    "agencyProfile": "Agency profile",
-    "settings": "Settings",
     "checkTicket": "Check ticket",
     "balance": "Balance",
-    "settlements": "Settlements"
+    "settlements": "Settlements",
+    "groups": {
+      "sales": "Sales",
+      "reserves": "Reserves",
+      "catalog": "Catalog",
+      "finance": "Finance",
+      "agency": "Agency",
+      "services": "Services",
+      "accounts": "Accounts"
+    },
+    "counterReserves": "At the counter",
+    "onlineReserves": "Online",
+    "ledger": "Movements",
+    "paymentMethods": "Payment methods",
+    "profile": "Profile",
+    "cancellation": "Cancellation policy",
+    "documents": "Documents",
+    "settlementRequests": "Requests",
+    "registrationFee": "Registration fee",
+    "commissions": "Commissions"
   },
   "authVisual": {
     "title": "Your next trip starts here",

@@ -1,35 +1,16 @@
 import { useLocation, useNavigate } from "react-router";
 import logo from "../assets/logo.jpg";
-import {
-  ApartmentOutlined,
-  DollarOutlined,
-  QrcodeOutlined,
-  WalletOutlined,
-  IdcardOutlined,
-  SettingOutlined,
-  AuditOutlined,
-  BankOutlined,
-  CompassOutlined,
-  CreditCardOutlined,
-  EnvironmentOutlined,
-  GiftOutlined,
-  SendOutlined,
-  ShopOutlined,
-  TagOutlined,
-  TagsOutlined,
-  TeamOutlined,
-  ToolOutlined,
-  TrophyOutlined,
-  UserOutlined,
-} from "@ant-design/icons";
 
-import React, { FC, useContext } from "react";
+import React, { FC, useContext, useState } from "react";
 import type { MenuProps } from "antd";
 import { Menu } from "antd";
 import { UserContext } from "../context/UserContext";
-import { Roles } from "../types/auth";
 import { isAgencyRole, isAppRole, panelOf } from "../common/roles";
 import { useTranslation } from "react-i18next";
+import { agencySections } from "../common/agencySections";
+import { appSections } from "../common/appSections";
+import { PanelSection } from "../common/SectionLayout";
+import { useAgencyApproval } from "../common/agency/approval";
 
 type MenuItem = Required<MenuProps>["items"][number];
 
@@ -56,63 +37,33 @@ const MySider: FC<MySiderProps> = ({ collapsed, onNavigate }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { user } = useContext(UserContext);
+  const { approved } = useAgencyApproval();
 
-  const agencyMenu = (): MenuItem[] => {
-    const manager =
-      user?.role === Roles.AdminAgency || user?.role === Roles.ManagerAgency;
-
-    return [
-      // every agency role sells tickets and sees the reserves of its agency
-      getItem(t("sider.sellTickets"), "/agency/ticket", <TagsOutlined />),
-      getItem(t("sider.reserves"), "/agency/reserve", <CreditCardOutlined />),
-      getItem(t("sider.checkTicket"), "/agency/check-ticket", <QrcodeOutlined />),
-      getItem(t("sider.agencyProfile"), "/agency/profile", <IdcardOutlined />),
-      ...(manager
-        ? [
-            getItem(t("sider.offers"), "sub:agency-offers", <TagOutlined />, [
-              getItem(t("sider.hotels"), "/agency/offer/hotel", <ApartmentOutlined />),
-              getItem(
-                t("sider.excursions"),
-                "/agency/offer/excursion",
-                <CompassOutlined />
-              ),
-              getItem(t("sider.flights"), "/agency/offer/flight", <SendOutlined />),
-            ]),
-            getItem(t("sider.packages"), "/agency/package", <GiftOutlined />),
-            getItem(t("sider.balance"), "/agency/balance", <WalletOutlined />),
-            getItem(t("sider.audit"), "/agency/audit", <AuditOutlined />),
-          ]
-        : []),
-      ...(user?.role === Roles.AdminAgency
-        ? [getItem(t("sider.users"), "/agency/users", <TeamOutlined />)]
-        : []),
-    ];
-  };
-
-  const appMenu = (): MenuItem[] => [
-    getItem(t("sider.hotels"), "/app/hotel", <ApartmentOutlined />),
-    getItem(t("sider.excursions"), "/app/excursion", <CompassOutlined />),
-    getItem(t("sider.flights"), "/app/flight", <SendOutlined />),
-    getItem(t("sider.places"), "/app/place", <EnvironmentOutlined />),
-    getItem(t("sider.activities"), "/app/activity", <TrophyOutlined />),
-    getItem(t("sider.facilities"), "/app/facility", <ToolOutlined />),
-    getItem(t("sider.cities"), "/app/city", <BankOutlined />),
-    getItem(t("sider.accounts"), "/app/accounts", <UserOutlined />),
-    getItem(t("sider.agencies"), "/app/agencies", <ShopOutlined />),
-    getItem(t("sider.audit"), "/app/audit", <AuditOutlined />),
-    getItem(t("sider.settlements"), "/app/settlements", <DollarOutlined />),
-    getItem(t("sider.settings"), "/app/settings", <SettingOutlined />),
-    // the employees of the app, which only its admin registers
-    ...(user?.role === Roles.AdminApp
-      ? [getItem(t("sider.employees"), "/app/users", <TeamOutlined />)]
-      : []),
-  ];
-
-  const items: MenuItem[] = isAgencyRole(user?.role)
-    ? agencyMenu()
+  // the sections of the panel of the role, as submenus that fold
+  const sections: PanelSection[] = isAgencyRole(user?.role)
+    ? agencySections(t, user?.role, approved)
     : isAppRole(user?.role)
-    ? appMenu()
-    : [];
+      ? appSections(t, user?.role)
+      : [];
+  const items: MenuItem[] = sections.map((section) =>
+    getItem(
+      section.title,
+      `sub:${section.key}`,
+      section.icon,
+      section.links.map((link) => getItem(link.label, link.to, link.icon))
+    )
+  );
+
+  // the section of the current page opens (also when reached by a link
+  // elsewhere); the others stay as the user left them
+  const current = sections.find((x) => x.links.some((l) => pathname.startsWith(l.to)));
+  const currentKey = current && `sub:${current.key}`;
+  const [openKeys, setOpenKeys] = useState<string[]>(currentKey ? [currentKey] : []);
+  const [openedFor, setOpenedFor] = useState(currentKey);
+  if (currentKey !== openedFor) {
+    setOpenedFor(currentKey);
+    if (currentKey && !openKeys.includes(currentKey)) setOpenKeys([...openKeys, currentKey]);
+  }
 
   const panel = panelOf(user?.role);
 
@@ -137,8 +88,8 @@ const MySider: FC<MySiderProps> = ({ collapsed, onNavigate }) => {
         theme="dark"
         mode="inline"
         items={items}
-        defaultOpenKeys={["sub:agency-offers"]}
         selectedKeys={[pathname]}
+        {...(collapsed ? {} : { openKeys, onOpenChange: setOpenKeys })}
         onClick={({ key }) => {
           navigate(key);
           onNavigate?.();

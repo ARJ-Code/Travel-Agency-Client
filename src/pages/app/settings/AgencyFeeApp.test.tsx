@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import SettingsApp from "./SettingsApp";
+import AgencyFeeApp from "./AgencyFeeApp";
 import { fakeApi } from "../../../test/api";
 import { UserContext } from "../../../context/UserContext";
 import { Roles, User } from "../../../types/auth";
@@ -9,12 +9,12 @@ const renderAs = (role: Roles) => {
   const user: User = { id: "u", name: "Eva", token: "jwt", role };
   return render(
     <UserContext.Provider value={{ user, login: () => {}, logout: () => {} }}>
-      <SettingsApp />
+      <AgencyFeeApp />
     </UserContext.Provider>
   );
 };
 
-describe("the settings of the platform", () => {
+describe("the registration fee of agencies", () => {
   let api: ReturnType<typeof fakeApi>;
 
   beforeEach(() => {

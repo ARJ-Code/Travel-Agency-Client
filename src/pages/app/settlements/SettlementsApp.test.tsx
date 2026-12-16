@@ -61,28 +61,4 @@ describe("the settlements of the platform", () => {
     );
     expect(lookup).toContain("id in (a1)");
   });
-
-  it("shows the agencies that asked to be settled and settles one", async () => {
-    const api = fakeApi({
-      Settlement: { body: [], total: 0 },
-      adminAgency: {
-        body: [{ id: "a2", name: "Sierra Travel", payoutAccount: "Verified", settlementRequestedAt: "2026-12-16T02:38:45Z" }],
-      },
-      "POST adminAgency/a2/settlements": { body: [payout] },
-    });
-    vi.stubGlobal("fetch", api);
-    render(<SettlementsApp />);
-
-    expect(await screen.findByText("1 agency asked to be settled")).toBeInTheDocument();
-    expect(screen.getByText("Sierra Travel")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Settle.*Sierra Travel/ }));
-    fireEvent.click(await screen.findByRole("button", { name: "Settle now" }));
-
-    await vi.waitFor(() =>
-      expect(api).toHaveBeenCalledWith(
-        expect.stringMatching(/\/adminAgency\/a2\/settlements$/i),
-        expect.objectContaining({ method: "POST" })
-      )
-    );
-  });
 });

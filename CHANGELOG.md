@@ -156,6 +156,29 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The agency panel is organized in sections, each a submenu of the sider
+  with its icon that folds (the section of the current page opens): Sales
+  (sell tickets, check ticket), Reserves, Catalog (hotel, excursion and
+  flight offers, packages), Finance and Agency (profile, cancellation policy,
+  documents, users, audit). Every page has at most one table, and a nav over
+  the pages of its section: the reserves at the counter and online are two
+  pages, the balance is split in balance, settlements, movements and payment
+  methods, and the profile in profile, cancellation policy and documents.
+  The routes changed (`/agency/sales/tickets`, `/agency/finance/settlements`...);
+  the old ones redirect. The overdue settlement banner links to the
+  settlements.
+- The admin panel of the platform is organized the same way, in sections
+  that fold with their icons: Services (hotels, excursions, flights), Catalog
+  (places, cities, activities, facilities), Accounts (users, agencies,
+  employees, audit) and Finance (settlements, settlement requests,
+  registration fee with its history, commissions). The settlement requests
+  and the commissions are pages of their own, and "Settings" is gone. The
+  routes changed (`/app/services/hotels`, `/app/finance/fee`...); the old
+  ones redirect.
+- The account of tourists is split in three pages under one nav: their data
+  (`/profile`, with the account and the identity in separate cards), their
+  saved travelers (`/profile/travelers`) and their payment methods
+  (`/profile/payment-methods`), each one also in the user menu.
 - **Breaking: requires the API with payments with Stripe.** The reserve form
   has no credit card field any more and the client never sends nor shows
   card numbers (the card column of the agency reserves is gone): online
@@ -191,6 +214,11 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   of offers are sent, read and filtered as ISO 8601 instants instead of Unix
   milliseconds. The links of the catalog keep the dates as ISO (`?start=`,
   `?end=`); links with milliseconds still work.
+
+### Fixed
+
+- The profile of an agency registered without a registration fee (and its
+  review in the admin panel) no longer breaks: the fee shows as "—".
 
 ## [2.0.0] - 2026-12-14
 
