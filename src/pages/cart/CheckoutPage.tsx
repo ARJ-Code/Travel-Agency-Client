@@ -7,9 +7,9 @@ import { useTranslation } from "react-i18next";
 import { UserContext } from "../../context/UserContext";
 import { cartKey, useCart } from "../../context/CartContext";
 import { UserIdentityForm, UserTouristContext } from "../../types/auth";
-import { CheckoutResult } from "../../types/cart";
+import { CheckoutForm, CheckoutResult } from "../../types/cart";
 import { ApiResponse } from "../../types/api";
-import { SavedPaymentMethod } from "../../types/payments";
+import { PaymentOptions, PaymentStart } from "../../types/payments";
 import { checkout, reserveOnline } from "../../api/reserves";
 import { paymentMethods, traveler } from "../../api/tourist";
 import { PolicyOf, policiesOf } from "../../common/payments/policy";
@@ -19,7 +19,6 @@ import { cartCurrencies } from "../../common/cart";
 import PaymentModal from "../../common/payments/PaymentModal";
 import CheckoutPeople, { SavedTraveler } from "./CheckoutPeople";
 import CheckoutItem from "./CheckoutItem";
-import CheckoutPayment, { NEW_PAYMENT_METHOD } from "./CheckoutPayment";
 import {
   MAX_CHECKOUT_PEOPLE,
   TripPerson,
@@ -38,9 +37,10 @@ const identityOf = (v: Partial<UserIdentityForm> = {}): UserIdentityForm => ({
 
 // The checkout of the cart, a page of its own: the people of the trip once,
 // who of them travels in each item (with its date and cancellation policy),
-// and one payment for everything. A saved method confirms the reserves at
-// once; otherwise the tourist pays in Stripe and the first reserve confirms
-// the whole cart.
+// and one payment for everything. Pay checks the page and opens the payment
+// modal, where the tourist picks a saved method (the reserves are confirmed at
+// once) or a new card in Stripe; POST /Checkout is sent from there, once, and
+// the first reserve confirms the whole cart.
 const CheckoutPage = () => {
   const { t } = useTranslation("cart");
   const navigate = useNavigate();
@@ -61,31 +61,28 @@ const CheckoutPage = () => {
   const [travelDates, setTravelDates] = useState<Record<string, dayjs.Dayjs | undefined>>({});
 
   const [loaded, setLoaded] = useState(false);
-  const [methods, setMethods] = useState<SavedPaymentMethod[]>([]);
-  const [methodId, setMethodId] = useState(NEW_PAYMENT_METHOD);
-  const [saveMethod, setSaveMethod] = useState(false);
   const [policies, setPolicies] = useState<Record<string, PolicyOf | undefined>>({});
 
   const [showErrors, setShowErrors] = useState(false);
   const [apiErrors, setApiErrors] = useState<string[]>([]);
-  const [submitting, setSubmitting] = useState(false);
-  // the checkout waiting for its payment in Stripe
-  const [paying, setPaying] = useState<CheckoutResult>();
+  // the checkout checked on the page, paid in the modal
+  const [order, setOrder] = useState<{
+    form: CheckoutForm;
+    sent: TripPerson[];
+    newPeople?: NewPeople;
+  }>();
+  // the checkout made (its reserves wait for the payment): never made twice
+  const [made, setMade] = useState<CheckoutResult>();
+  const madeRef = useRef<CheckoutResult>(undefined);
 
-  // the saved payment methods (the default one chosen) and the policies of the
-  // agencies of the cart, once
+  // the policies of the agencies of the cart, once
   useEffect(() => {
     let active = true;
-    Promise.all([paymentMethods().get(), policiesOf(items.map((x) => x.agencyId))]).then(
-      ([saved, agencyPolicies]) => {
-        if (!active) return;
-        const list = saved.ok ? (saved.value ?? []) : [];
-        setMethods(list);
-        setMethodId((list.find((x) => x.isDefault) ?? list[0])?.id ?? NEW_PAYMENT_METHOD);
-        setPolicies(agencyPolicies);
-        setLoaded(true);
-      }
-    );
+    policiesOf(items.map((x) => x.agencyId)).then((agencyPolicies) => {
+      if (!active) return;
+      setPolicies(agencyPolicies);
+      setLoaded(true);
+    });
     return () => {
       active = false;
     };
@@ -121,6 +118,8 @@ const CheckoutPage = () => {
   const countOf = (key: string) => travelersOf(people, excluded[key]).length;
   const currencies = cartCurrencies(items);
   const total = formatTotals(items.map((x) => ({ price: x.price * countOf(cartKey(x)), currency: x.currency })));
+  // the amount of the payment (one currency), added up in cents
+  const amount = items.reduce((sum, x) => sum + Math.round(x.price * countOf(cartKey(x)) * 100), 0) / 100;
 
   const finish = () => {
     clear();
@@ -128,10 +127,9 @@ const CheckoutPage = () => {
     navigate("/reserve");
   };
 
-  // the message of the API, the errors of the new people on their fields and
-  // the rest under the total
+  // the errors of the new people on their fields and the rest under the
+  // total (the message stays in the payment modal)
   const onError = (response: ApiResponse<unknown>, sent: TripPerson[]) => {
-    message.error(response.message);
     const fields: { name: (string | number)[]; errors: string[] }[] = [];
     const others: string[] = [];
     for (const [key, errors] of Object.entries(response.errors ?? {})) {
@@ -167,27 +165,33 @@ const CheckoutPage = () => {
     });
     if (invalid) return message.error(t("checkout.fixErrors"));
 
-    const saved = methodId !== NEW_PAYMENT_METHOD ? methodId : undefined;
     const { form: body, sent } = buildCheckout(items, all, excluded, travelDates, {
-      paymentMethodId: saved,
-      savePaymentMethod: !saved && saveMethod,
+      savePaymentMethod: false,
     });
+    setOrder({ form: body, sent, newPeople: values.newPeople });
+  };
 
-    setSubmitting(true);
-    const response = await checkout(body);
+  // from the payment modal: the reserves of the cart with how they are paid
+  const create = async (options: PaymentOptions): Promise<PaymentStart> => {
+    const response = await checkout({ ...order!.form, ...options });
     if (!response.ok || !response.value) {
-      setSubmitting(false);
-      onError(response, sent);
-      return;
+      onError(response, order!.sent);
+      return { ok: false, message: response.message };
     }
 
+    madeRef.current = response.value;
+    setMade(response.value);
     // the ones already saved answer 409: nothing to do
     if (saveTravelers)
-      await Promise.all(newKeys.map((key) => traveler().create(identityOf(values.newPeople?.[key]))));
-    setSubmitting(false);
-
-    if (response.value.status === "Confirmed") finish();
-    else setPaying(response.value);
+      await Promise.all(
+        newKeys.map((key) => traveler().create(identityOf(order!.newPeople?.[key])))
+      );
+    return {
+      ok: true,
+      message: response.message,
+      clientSecret: response.value.clientSecret,
+      paid: response.value.status === "Confirmed",
+    };
   };
 
   if (items.length === 0)
@@ -254,13 +258,6 @@ const CheckoutPage = () => {
             })}
           </Card>
 
-          <CheckoutPayment
-            methods={methods}
-            methodId={methodId}
-            onMethod={setMethodId}
-            saveMethod={saveMethod}
-            onSaveMethod={setSaveMethod}
-          />
         </div>
 
         <aside className="cart-summary">
@@ -303,7 +300,6 @@ const CheckoutPage = () => {
             type="primary"
             size="large"
             block
-            loading={submitting}
             disabled={!loaded || currencies.length > 1}
             onClick={pay}
           >
@@ -313,20 +309,24 @@ const CheckoutPage = () => {
       </div>
 
       <PaymentModal
-        clientSecret={paying?.clientSecret}
+        open={!!order}
         title={t("checkout.payTitle")}
-        amount={paying?.amount ?? 0}
-        currency={paying?.currency ?? "USD"}
-        expiresAt={paying?.expiresAt}
+        amount={made?.amount ?? amount}
+        currency={made?.currency ?? currencies[0] ?? "USD"}
+        expiresAt={made?.expiresAt}
         description={t("checkout.payDescription")}
-        onPaid={() => reserveOnline().confirm(paying!.reserveIds[0])}
+        methods={() => paymentMethods().get()}
+        create={create}
+        createOnce
+        onPaid={() => reserveOnline().confirm(madeRef.current!.reserveIds[0])}
         onSuccess={() => {
-          setPaying(undefined);
+          setOrder(undefined);
           finish();
         }}
         onCancel={() => {
+          setOrder(undefined);
+          if (!madeRef.current) return;
           // the reserves are made: they wait for their payment in My reserves
-          setPaying(undefined);
           clear();
           message.info(t("checkout.payLater"));
           navigate("/reserve");

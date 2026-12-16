@@ -14,14 +14,15 @@ import {
 import { CreditCardOutlined, FileTextOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
-import { agencyBalance, settlement } from "../../../api/agency";
+import { agencyBalance, agencyPaymentMethods, settlement } from "../../../api/agency";
 import { Balance, Settlement } from "../../../types/settlements";
-import { PaymentIntent } from "../../../types/payments";
 import { Roles } from "../../../types/auth";
 import { UserContext } from "../../../context/UserContext";
 import { formatMoney } from "../../../common/format";
 import { useAgencyApproval } from "../../../common/agency/approval";
 import PaymentModal from "../../../common/payments/PaymentModal";
+import { chargeStart } from "../../../common/payments/paymentChoice";
+import PaymentMethodsCard from "../../../common/payments/PaymentMethodsCard";
 import DocumentButton from "../../../common/payments/DocumentButton";
 import SettlementsTable from "../../../common/settlements/SettlementsTable";
 import MySpin from "../../../layout/MySpin";
@@ -30,8 +31,9 @@ import PayoutAccountForm from "./PayoutAccountForm";
 
 // The money of the agency with the platform, for its admin and managers: what
 // is not settled yet by currency, the commissions, the payout account, the
-// settlements (the agency pays the ones it owes with Stripe) and every
-// movement. Its admin asks for a settlement and changes the payout account.
+// settlements (the agency pays the ones it owes with a saved method or a new
+// card) and every movement. Its admin asks for a settlement, changes the
+// payout account and manages the saved payment methods.
 const BalanceAgency = () => {
   const { t } = useTranslation("payments");
   const { user } = useContext(UserContext);
@@ -39,7 +41,8 @@ const BalanceAgency = () => {
   const [balance, setBalance] = useState<Balance>();
   const [editingAccount, setEditingAccount] = useState(false);
   const [requesting, setRequesting] = useState(false);
-  const [paying, setPaying] = useState<{ settlement: Settlement; intent: PaymentIntent }>();
+  // the settlement the agency owes, paid in the modal
+  const [paying, setPaying] = useState<Settlement>();
   // reloads the tables after a payment
   const [version, setVersion] = useState(0);
 
@@ -70,12 +73,6 @@ const BalanceAgency = () => {
     }
     message.success(t("balance.requested"));
     load();
-  };
-
-  const pay = async (item: Settlement) => {
-    const response = await agencyBalance().paySettlement(item.id);
-    if (response.ok && response.value) setPaying({ settlement: item, intent: response.value });
-    else message.error(response.message);
   };
 
   if (!balance) return <MySpin loading />;
@@ -185,6 +182,18 @@ const BalanceAgency = () => {
         </Card>
       </div>
 
+      {isAdmin && (
+        <div className="m-10">
+          {/* reloaded after a payment, which may have saved a card */}
+          <PaymentMethodsCard
+            key={version}
+            controller={agencyPaymentMethods()}
+            hint={t("methods.agencyHint")}
+            empty={t("methods.agencyEmpty")}
+          />
+        </div>
+      )}
+
       <div className="m-10">
         <SettlementsTable
           title={t("settlements.title")}
@@ -200,7 +209,7 @@ const BalanceAgency = () => {
                     aria-label={t("settlements.payAmount", {
                       amount: formatMoney(-v.amount, v.currency),
                     })}
-                    onClick={() => pay(v)}
+                    onClick={() => setPaying(v)}
                   />
                 </Tooltip>
               )}
@@ -234,11 +243,16 @@ const BalanceAgency = () => {
         }}
       />
       <PaymentModal
-        clientSecret={paying?.intent.clientSecret}
+        open={!!paying}
         title={t("settlements.payTitle")}
-        amount={paying?.intent.amount ?? 0}
-        currency={paying?.intent.currency ?? "USD"}
-        onPaid={() => agencyBalance().confirmSettlement(paying!.settlement.id)}
+        amount={paying ? -paying.amount : 0}
+        currency={paying?.currency ?? "USD"}
+        methods={() => agencyPaymentMethods().get()}
+        // each payment cancels the previous pending one in the API
+        create={async (options) =>
+          chargeStart(await agencyBalance().paySettlement(paying!.id, options))
+        }
+        onPaid={() => agencyBalance().confirmSettlement(paying!.id)}
         onSuccess={() => {
           setPaying(undefined);
           message.success(t("settlements.paid"));

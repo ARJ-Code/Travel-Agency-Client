@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { ReactNode, useState } from "react";
 import AgencyPaymentsBanner from "./AgencyPaymentsBanner";
 import { fakeApi } from "../../test/api";
-import { stripeMock } from "../../test/stripe";
+import { elementsMock, resetStripe, stripeMock } from "../../test/stripe";
 import { UserContext } from "../../context/UserContext";
 import { Roles, User, UserAgencyContext } from "../../types/auth";
 import { useAgencyApproval } from "./approval";
@@ -56,15 +56,23 @@ const balance = (overdue: boolean) => ({
   },
 });
 
+const bodyOf = (api: ReturnType<typeof fakeApi>, path: RegExp) =>
+  JSON.parse(
+    api.mock.calls.find(([u, init]) => path.test(u.toString()) && init?.method === "POST")![1]!
+      .body as string
+  );
+
 describe("the payments an agency owes the platform", () => {
-  beforeEach(() => stripeMock.confirmPayment.mockReset().mockResolvedValue({}));
+  beforeEach(resetStripe);
   afterEach(() => vi.unstubAllGlobals());
 
-  it("lets the admin pay the registration fee and unlocks the panel at once", async () => {
+  it("lets the admin pay the registration fee with a new card and unlocks the panel at once", async () => {
     const api = fakeApi({
       ...balance(false),
       "payments/config": { body: { publishableKey: "pk_test_1" } },
-      "POST Agency/me/fee/payment": { body: { clientSecret: "pi_fee", amount: 150, currency: "USD" } },
+      "POST Agency/me/fee/payment": {
+        body: { clientSecret: "pi_fee", amount: 150, currency: "USD", paid: false },
+      },
       "POST Agency/me/fee/confirm": { body: { id: "a1", status: "Approved", feePending: false } },
     });
     vi.stubGlobal("fetch", api);
@@ -77,14 +85,71 @@ describe("the payments an agency owes the platform", () => {
     expect(screen.getByText("The registration fee of the agency is pending")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Pay registration fee/ }));
+    // without saved methods, the new card at once; the payment is made on pay
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Save this card for future payments" }));
+    expect(api.mock.calls.some(([u]) => /fee\/payment$/.test(u.toString()))).toBe(false);
     fireEvent.click(await screen.findByRole("button", { name: /Pay \$150\.00/ }));
 
     expect(await screen.findByText("Unlocked")).toBeInTheDocument();
+    expect(elementsMock.submit).toHaveBeenCalled();
+    expect(stripeMock.confirmPayment).toHaveBeenCalledWith(
+      expect.objectContaining({ clientSecret: "pi_fee" })
+    );
+    expect(bodyOf(api, /\/Agency\/me\/fee\/payment$/)).toEqual({ savePaymentMethod: true });
     expect(screen.queryByText("Sol Travel is approved: pay its registration fee")).not.toBeInTheDocument();
     expect(api).toHaveBeenCalledWith(
       expect.stringMatching(/\/Agency\/me\/fee\/confirm$/),
       expect.objectContaining({ method: "POST" })
     );
+  });
+
+  it("pays the fee with a saved method of the agency, charged at once", async () => {
+    const api = fakeApi({
+      ...balance(false),
+      "payments/config": { body: { publishableKey: "pk_test_1" } },
+      "Agency/me/payment-methods": {
+        body: [{ id: "m1", type: "card", label: "Visa ···· 4242", isDefault: true, createdAt: "2026-01-01" }],
+      },
+      "POST Agency/me/fee/payment": {
+        body: { clientSecret: null, amount: 150, currency: "USD", paid: true },
+      },
+    });
+    vi.stubGlobal("fetch", api);
+    renderBanner(
+      agencyUser(Roles.AdminAgency, { feePending: true, registrationFee: 150, currency: "USD" })
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Pay registration fee/ }));
+    expect(await screen.findByRole("radio", { name: /Visa ···· 4242/ })).toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: /Pay \$150\.00/ }));
+
+    expect(await screen.findByText("Unlocked")).toBeInTheDocument();
+    expect(bodyOf(api, /\/Agency\/me\/fee\/payment$/)).toEqual({
+      paymentMethodId: "m1",
+      savePaymentMethod: false,
+    });
+    expect(stripeMock.confirmPayment).not.toHaveBeenCalled();
+    expect(api.mock.calls.some(([u]) => /fee\/confirm$/.test(u.toString()))).toBe(false);
+  });
+
+  it("keeps the modal open with the reason of a failed payment", async () => {
+    const api = fakeApi({
+      ...balance(false),
+      "payments/config": { body: { publishableKey: "pk_test_1" } },
+      "POST Agency/me/fee/payment": { status: 400, body: { detail: "The payment failed: card declined" } },
+    });
+    vi.stubGlobal("fetch", api);
+    renderBanner(
+      agencyUser(Roles.AdminAgency, { feePending: true, registrationFee: 150, currency: "USD" })
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Pay registration fee/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Pay \$150\.00/ }));
+
+    const dialog = screen.getByRole("dialog");
+    expect(await within(dialog).findByText("The payment failed: card declined")).toBeInTheDocument();
+    expect(screen.getByText("The registration fee of the agency is pending")).toBeInTheDocument();
+    expect(stripeMock.confirmPayment).not.toHaveBeenCalled();
   });
 
   it("leaves the fee to the admin of the agency", () => {

@@ -38,9 +38,20 @@ lint, tests and the build.
   build use `.env`.
 - `VITE_STRIPE_PUBLISHABLE_KEY` (optional) is the publishable key of Stripe
   when the API gives none (`GET /payments/config` first). Payments go through
-  `common/payments/PaymentModal` (Stripe's `Elements` + `PaymentElement`,
-  `confirmPayment` with `redirect: "if_required"`, then the confirmation of
-  the API); tests mock Stripe with `src/test/stripe.tsx`.
+  `common/payments/PaymentModal`: it loads the saved methods of the payer
+  (`methods`) and offers them or "Add a new card" (`PaymentForm`). The new
+  card is Stripe's `PaymentElement` in deferred-intent mode (`Elements` with
+  `mode: "payment"`, the amount in minor units, `toMinorUnits`, and
+  `setupFutureUsage` exactly when "save this card" is checked, as the API
+  makes the PaymentIntent): on Pay, `elements.submit()`, then the flow's
+  `create({ paymentMethodId?, savePaymentMethod })` gives `paid` or a
+  `clientSecret`, then `confirmPayment` (new card) or `handleNextAction`
+  (3D Secure of a saved method), then `onPaid` (the confirmation of the
+  API). Errors stay in the modal. `createOnce` (the checkout): once create
+  made the reserves, retries confirm that same payment with a new card. With
+  `clientSecret` instead it pays an existing payment ("Pay" in My reserves).
+  Tests mock Stripe with `src/test/stripe.tsx` (`resetStripe`,
+  `elementsMock.submit`, `stripeMock.handleNextAction`, `elementsOptions`).
 - `server.js` serves `build/` and answers every other path with
   `index.html`, so that `BrowserRouter` routes work on reload. It uses
   Express 5, whose catch-all route is `/{*splat}` (a bare `*` throws).
@@ -86,7 +97,8 @@ src/
     cart/                       the cart (/cart) and the checkout (/checkout) of tourists: the
                                 people once, who travels in each item, one payment (POST /Checkout)
     reserve/                    the counter sale form of agencies and the tourist's reserves
-    profile/                    the tourist's profile and saved travelers
+    profile/                    the tourist's profile, saved travelers and payment methods
+                                (`common/payments/PaymentMethodsCard`, also in the agency's balance)
   common/                       TableEntities, FilterSearch (desktop/mobile), UploadImage, cards
                                 agency/: profile fields, documents upload and list, status tag,
                                 useAgencyApproval (agency not approved: read-only panel) and its banner
@@ -147,8 +159,8 @@ src/
   Name the fields as the API names them so its `errors` land on them.
 - Tourists book through the cart: `AddToCart` (with `offerCartItem` /
   `packageCartItem` of `common/cart.ts`) on the catalog, then `/checkout`
-  sends `POST /Checkout` with the people once and, per item, their positions
-  in that list; a payment pending in Stripe is confirmed with
+  opens the payment modal, which sends `POST /Checkout` with the people once
+  and, per item, their positions in that list, plus the method chosen; a payment pending in Stripe is confirmed with
   `POST /ReserveTourist/{reserveIds[0]}/confirm`. Pages of the cart are tested
   with `renderWithCart` (`src/test/cart.tsx`).
 - Public catalog pages use `useCatalog` (`src/common/catalog.ts`, model

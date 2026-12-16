@@ -7,12 +7,38 @@ export interface PaymentConfig {
   publishableKey: string | null;
 }
 
-// what the client pays with Stripe.js: the registration fee, a settlement
+// what the client pays with Stripe.js
 export interface PaymentIntent {
   clientSecret: string;
   amount: number;
   // ISO 4217
   currency: string;
+}
+
+// how a payment is made: a saved method (charged at once), or a new one in
+// Stripe.js, saved for the next payments when savePaymentMethod
+export interface PaymentOptions {
+  paymentMethodId?: string;
+  savePaymentMethod: boolean;
+}
+
+// what a flow answers when the payment modal starts a payment: paid (a saved
+// method charged at once), or the clientSecret to confirm with Stripe.js
+export interface PaymentStart {
+  ok: boolean;
+  message: string;
+  clientSecret?: string | null;
+  paid?: boolean;
+}
+
+// POST Agency/me/fee/payment and Agency/me/settlements/{id}/payment: paid when
+// a saved method was charged at once; otherwise the clientSecret to confirm
+// with Stripe.js (a new card, or the 3D Secure of a saved one)
+export interface AgencyCharge {
+  clientSecret: string | null;
+  amount: number;
+  currency: string;
+  paid: boolean;
 }
 
 export type ReserveStatus = "PendingPayment" | "Confirmed" | "Cancelled" | "Expired";
@@ -49,7 +75,7 @@ export interface ReserveResult {
   paymentStatus: PaymentStatus;
 }
 
-// GET /Tourist/me/payment-methods: only their labels ("Visa ···· 4242")
+// GET /Tourist/me/payment-methods and /Agency/me/payment-methods: only their labels ("Visa ···· 4242")
 export interface SavedPaymentMethod {
   id: string;
   type: string;
