@@ -20,7 +20,8 @@ import {
   offerAvailability,
   onSaleFilter,
 } from "../../../common/offers/functions";
-import ReserveOnline from "../../../common/ReserveOnline";
+import AddToCart from "../../../common/AddToCart";
+import { offerCartItem } from "../../../common/cart";
 import OfferFooterImage from "../../../common/OfferFooterImage";
 import {
   agencyParamFilter,
@@ -62,7 +63,7 @@ const FlightOffer = () => {
   const [selectedFlight, setSelectedFlight] = useState<Flight>();
 
   // the offers that have not started and still have places
-  const { data, setData, loading, setLoading, reload, pagination } =
+  const { data, setData, loading, pagination } =
     useCatalog<FlightOfferType>((params, page) =>
       get({
         ...page,
@@ -193,16 +194,7 @@ const FlightOffer = () => {
               footerImage: (
                 <OfferFooterImage
                   reserveBtn={
-                    <ReserveOnline
-                      reload={() => reload()}
-                      agencyId={value.agencyId}
-                      isSingleOffer={true}
-                      loading={loading}
-                      setLoading={setLoading}
-                      id={value.id}
-                      availability={offerAvailability(value)}
-                      dates={value}
-                    />
+                    <AddToCart item={offerCartItem(value)} />
                   }
                   price={value.price}
                   currency={value.currency}

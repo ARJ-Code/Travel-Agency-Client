@@ -29,11 +29,11 @@ import ShowFlightOffer from "../../show/offers/ShowFlightOffer";
 import {
   availablePackageFilter,
   getPackageAvailability,
-  packageAgency,
   packageDates,
 } from "../../../common/packages/functions";
 import OfferFooterImage from "../../../common/OfferFooterImage";
-import ReserveOnline from "../../../common/ReserveOnline";
+import AddToCart from "../../../common/AddToCart";
+import { packageCartItem } from "../../../common/cart";
 import { dateParam, searchParamsFilters, useCatalog } from "../../../common/catalog";
 import { FetchOptions } from "../../../common/RemoteSelect";
 import { odataOptions } from "../../../common/odataOptions";
@@ -97,7 +97,7 @@ const PackageOffer = () => {
 
   // the packages of several offers whose offers have not started and that
   // still have places
-  const { data, loading, setLoading, reload, pagination } = useCatalog<Package>(
+  const { data, loading, pagination } = useCatalog<Package>(
     (params, page) => {
       const upcoming = { all: onSaleFilter() };
 
@@ -301,16 +301,7 @@ const PackageOffer = () => {
               footerImage: (
                 <OfferFooterImage
                   reserveBtn={
-                    <ReserveOnline
-                      reload={() => reload()}
-                      agencyId={packageAgency(value)}
-                      isSingleOffer={false}
-                      loading={loading}
-                      setLoading={setLoading}
-                      id={value.id}
-                      availability={getPackageAvailability(value)}
-                      dates={packageDates(value)}
-                    />
+                    <AddToCart item={packageCartItem(value)} />
                   }
                   price={value.price}
                   currency={value.currency}
