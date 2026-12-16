@@ -12,7 +12,7 @@ describe("the activation of the cities in the admin panel", () => {
     localStorage.setItem("token", "jwt");
     api = fakeApi({
       City: {
-        body: [{ id: "c1", name: "Havana", country: "Cuba", image, isActive: true }],
+        body: [{ id: "c1", name: "Havana", countryCode: "CU", image, isActive: true }],
         total: 1,
       },
       "City/c1/activation": { status: 204 },
@@ -29,7 +29,7 @@ describe("the activation of the cities in the admin panel", () => {
     await screen.findByText("Havana");
 
     expect(api).toHaveBeenCalledWith(
-      expect.stringMatching(/\$select=id,name,country,isActive/),
+      expect.stringMatching(/\$select=id,name,countryCode,isActive/),
       expect.objectContaining({ headers: expect.objectContaining({ Authorization: "Bearer jwt" }) })
     );
   });

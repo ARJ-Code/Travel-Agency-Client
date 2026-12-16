@@ -16,7 +16,7 @@ const account = (id: string, name: string, role: Roles, agencyName: string | nul
   agencyName,
   identityName: role === Roles.Tourist ? `${name} Pérez` : null,
   identityDocument: role === Roles.Tourist ? "A123" : null,
-  identityNationality: role === Roles.Tourist ? "Cuban" : null,
+  identityNationalityCode: role === Roles.Tourist ? "CU" : null,
 });
 
 const renderAs = (user: User) =>
@@ -104,7 +104,7 @@ describe("the users of the platform in the admin panel", () => {
           body: JSON.stringify({
             name: "Ana María",
             email: "u1@mail.com",
-            userIdentity: { name: "Ana Pérez", identityDocument: "A123", nationality: "Cuban" },
+            userIdentity: { name: "Ana Pérez", identityDocument: "A123", nationalityCode: "CU" },
           }),
         })
       )

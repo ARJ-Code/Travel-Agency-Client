@@ -8,7 +8,7 @@
     "identityDocumentPlaceholder": "Passport or ID number",
     "nationality": "Nationality",
     "nationalityRequired": "Introduce the nationality",
-    "nationalityPlaceholder": "Cuban"
+    "nationalityPlaceholder": "Country of the document"
   },
   "reserveForm": {
     "title": "New reserve",

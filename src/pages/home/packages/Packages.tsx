@@ -125,10 +125,10 @@ const PackageOffer = () => {
                 select: ["company", "duration"],
                 expand: {
                   origin: {
-                    select: ["name", "country"],
+                    select: ["name", "countryCode"],
                   },
                   destination: {
-                    select: ["name", "country"],
+                    select: ["name", "countryCode"],
                   },
                 },
               },

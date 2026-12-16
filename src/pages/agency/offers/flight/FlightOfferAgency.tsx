@@ -46,8 +46,8 @@ const FlightOfferAgency = () => {
           flight: {
             select: ["company"],
             expand: {
-              origin: { select: ["id", "name", "country"] },
-              destination: { select: ["id", "name", "country"] },
+              origin: { select: ["id", "name", "countryCode"] },
+              destination: { select: ["id", "name", "countryCode"] },
             },
           },
           facilities: { select: ["id", "name"] },

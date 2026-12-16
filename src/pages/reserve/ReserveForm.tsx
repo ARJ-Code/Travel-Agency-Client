@@ -13,7 +13,7 @@ export interface ReserveData {
   userIdentities: UserIdentityForm[];
   name: string;
   identityDocument: string;
-  nationality: string;
+  nationalityCode: string;
   // only for an offer or package without fixed dates
   travelDate?: dayjs.Dayjs;
 }
@@ -21,7 +21,7 @@ export interface ReserveData {
 // the fields of the form: the reserver nested as the API names it
 type ReserveFormValues = Omit<
   ReserveData,
-  "name" | "identityDocument" | "nationality"
+  "name" | "identityDocument" | "nationalityCode"
 > & { userIdentity: UserIdentityForm };
 
 export interface ReserveFormProps {
@@ -39,7 +39,7 @@ function isUnique(list: UserIdentityForm[]): boolean {
   const map = new Map<string, boolean>();
 
   for (const item of list) {
-    const key = `${item.identityDocument}-${item.name}-${item.nationality}`;
+    const key = `${item.identityDocument}-${item.name}-${item.nationalityCode}`;
 
     if (map.has(key)) {
       return false;
@@ -90,7 +90,7 @@ const ReserveForm: FC<ReserveFormProps> = ({
       // the reserver is named as in the API (userIdentity), so the API errors
       // land on its fields
       form.setFieldsValue({
-        userIdentity: { name: "", identityDocument: "", nationality: "" },
+        userIdentity: { name: "", identityDocument: "", nationalityCode: undefined },
         userIdentities: [],
       });
       setIncludeReserver(true);

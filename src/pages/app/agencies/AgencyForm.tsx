@@ -24,7 +24,7 @@ const AgencyForm: FC<{
       name: agency.name,
       legalName: agency.legalName,
       taxId: agency.taxId,
-      country: agency.country,
+      countryCode: agency.countryCode ?? undefined,
       address: agency.address,
       phone: agency.phone,
       contactEmail: agency.contactEmail,

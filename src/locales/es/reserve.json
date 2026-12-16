@@ -8,7 +8,7 @@
     "identityDocumentPlaceholder": "Número de pasaporte o carné",
     "nationality": "Nacionalidad",
     "nationalityRequired": "Escribe la nacionalidad",
-    "nationalityPlaceholder": "Cubana"
+    "nationalityPlaceholder": "País del documento"
   },
   "reserveForm": {
     "title": "Nueva reserva",

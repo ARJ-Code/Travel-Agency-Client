@@ -39,7 +39,8 @@
     "uploadImage": "Upload an image of the city",
     "namePlaceholder": "Havana",
     "country": "Country",
-    "introduceCountry": "Introduce the country"
+    "introduceCountry": "Choose the country",
+    "countryPlaceholder": "Choose a country"
   },
   "excursion": {
     "title": "Excursions",

@@ -21,6 +21,7 @@ import { MiniEntity, MiniEntityList } from "../../../common/Showcase";
 import { availableOfferFilter, onSaleFilter } from "../../../common/offers/functions";
 import { formatMoney } from "../../../common/format";
 import MySpin from "../../../layout/MySpin";
+import { countryName } from "../../../common/countries";
 
 // how many offers of each kind the page shows; the rest are in the catalog
 const shown = 6;
@@ -145,7 +146,7 @@ const AgencyPage = () => {
   if (!data) return <MySpin loading />;
 
   const contact = [
-    { icon: <EnvironmentOutlined />, value: `${data.address}, ${data.country}` },
+    { icon: <EnvironmentOutlined />, value: [data.address, countryName(data.countryCode)].filter(Boolean).join(", ") },
     { icon: <PhoneOutlined />, value: <a href={`tel:${data.phone}`}>{data.phone}</a> },
     {
       icon: <MailOutlined />,

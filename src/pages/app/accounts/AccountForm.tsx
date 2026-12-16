@@ -38,7 +38,7 @@ const AccountForm: FC<AccountFormProps> = ({ account, onCancel, onOk }) => {
         ? {
             name: account.identityName ?? "",
             identityDocument: account.identityDocument ?? "",
-            nationality: account.identityNationality ?? "",
+            nationalityCode: account.identityNationalityCode ?? undefined,
           }
         : undefined,
     });

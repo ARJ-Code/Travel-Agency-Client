@@ -23,6 +23,7 @@ import AgencyStatusTag from "../../../common/agency/AgencyStatusTag";
 import AgencyReview from "./AgencyReview";
 import AgencyForm from "./AgencyForm";
 import RejectAgencyForm from "./RejectAgencyForm";
+import { countryName } from "../../../common/countries";
 
 type StatusTab = AgencyStatus | "All";
 
@@ -168,7 +169,7 @@ const AgenciesApp = () => {
               key: "legalName",
               render: (v: AdminAgency) => v.legalName,
             },
-            { title: t("agencies.country"), key: "country", render: (v: AdminAgency) => v.country },
+            { title: t("agencies.country"), key: "countryCode", render: (v: AdminAgency) => countryName(v.countryCode) },
             {
               title: t("agencies.status"),
               key: "status",

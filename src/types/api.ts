@@ -31,3 +31,12 @@ export enum HttpMethods {
   PATCH = "PATCH",
   DELETE = "DELETE",
 }
+
+// a country of ISO 3166-1 (GET /Country); show its name with countryName
+export interface Country {
+  code: string;
+  code3: string;
+  nameEn: string;
+  nameEs: string;
+  currency: string | null;
+}

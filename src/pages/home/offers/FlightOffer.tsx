@@ -86,11 +86,11 @@ const FlightOffer = () => {
             select: ["id", "company", "duration"],
             expand: {
               origin: {
-                select: ["name", "country"],
+                select: ["name", "countryCode"],
                 expand: { image: { select: ["id", "name", "url"] } },
               },
               destination: {
-                select: ["name", "country"],
+                select: ["name", "countryCode"],
                 expand: { image: { select: ["id", "name", "url"] } },
               },
             },

@@ -16,6 +16,7 @@ import { DetailFacts, DetailModal, DetailSection } from "../../../common/Showcas
 import AgencyStatusTag from "../../../common/agency/AgencyStatusTag";
 import AgencyDocumentList from "../../../common/agency/AgencyDocumentList";
 import { formatOptionalMoney } from "../../../common/format";
+import { countryName } from "../../../common/countries";
 
 export interface AgencyReviewProps {
   agency?: AdminAgency;
@@ -61,7 +62,7 @@ const AgencyReview: FC<AgencyReviewProps> = ({ agency, onClose, onReviewed, onRe
           facts={[
             { label: t("agencies.legalName"), value: agency.legalName },
             { label: t("agencies.taxId"), value: agency.taxId },
-            { label: t("agencies.country"), value: agency.country },
+            { label: t("agencies.country"), value: countryName(agency.countryCode) },
           ]}
         />
       </DetailSection>

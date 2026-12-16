@@ -23,7 +23,7 @@ const HotelApp = () => {
             select: ["id", "name", "address"],
             expand: {
               image: { select: ["id", "name", "url"] },
-              city: { select: ["id", "name", "country"] },
+              city: { select: ["id", "name", "countryCode"] },
             },
           },
           image: { select: ["id", "url", "name"] },

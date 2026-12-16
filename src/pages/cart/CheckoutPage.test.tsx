@@ -4,6 +4,7 @@ import CheckoutPage from "./CheckoutPage";
 import { fakeApi } from "../../test/api";
 import { elementsMock, elementsOptions, resetStripe, stripeMock } from "../../test/stripe";
 import { cartItem, renderWithCart, savedCart } from "../../test/cart";
+import { chooseCountry } from "../../test/countries";
 
 vi.mock("@stripe/stripe-js", async () => (await import("../../test/stripe")).stripeJs);
 vi.mock("@stripe/react-stripe-js", async () => (await import("../../test/stripe")).reactStripe);
@@ -100,7 +101,7 @@ describe("the checkout of the cart", () => {
     fireEvent.click(screen.getByRole("button", { name: /Add a person/ }));
     fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Marta Ruiz" } });
     fireEvent.change(screen.getByLabelText("Identity document"), { target: { value: "C789" } });
-    fireEvent.change(screen.getByLabelText("Nationality"), { target: { value: "Spanish" } });
+    await chooseCountry("Nationality", "Spain");
     fireEvent.click(screen.getByRole("checkbox", { name: "Save the new people as travelers" }));
 
     // everyone travels in every item by default; the tourist does not go to the Caribbean
@@ -129,9 +130,9 @@ describe("the checkout of the cart", () => {
     await waitFor(() => expect(screen.getByText("Went to the route")).toBeInTheDocument());
     const body = bodyOf(api, /\/checkout$/i);
     expect(body.people).toEqual([
-      { identity: { name: "Ana Pérez", identityDocument: "A123", nationality: "Cuban" } },
+      { identity: { name: "Ana Pérez", identityDocument: "A123", nationalityCode: "CU" } },
       { travelerId: "tr1" },
-      { identity: { name: "Marta Ruiz", identityDocument: "C789", nationality: "Spanish" } },
+      { identity: { name: "Marta Ruiz", identityDocument: "C789", nationalityCode: "ES" } },
     ]);
     expect(body.items).toEqual([
       { id: "o1", isSingleOffer: true, people: [0, 1, 2] },
@@ -140,7 +141,7 @@ describe("the checkout of the cart", () => {
     expect(body.savePaymentMethod).toBe(false);
     expect(body).not.toHaveProperty("paymentMethodId");
     // the new person saved as a traveler (already saved: 409, ignored)
-    expect(bodyOf(api, /\/traveler$/i)).toEqual({ name: "Marta Ruiz", identityDocument: "C789", nationality: "Spanish" });
+    expect(bodyOf(api, /\/traveler$/i)).toEqual({ name: "Marta Ruiz", identityDocument: "C789", nationalityCode: "ES" });
     expect(savedCart()).toEqual([]);
   });
 

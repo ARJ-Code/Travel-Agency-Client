@@ -88,7 +88,8 @@ export interface AgencyProfileForm extends AgencyContactForm {
   name: string;
   legalName: string;
   taxId: string;
-  country: string;
+  // empty only for an agency registered before the country was asked
+  countryCode: string | undefined;
 }
 
 // GET /Agency/me: the agency of the user
@@ -97,7 +98,8 @@ export interface AgencyProfile {
   name: string;
   legalName: string;
   taxId: string;
-  country: string;
+  // null: registered before the country was asked
+  countryCode: string | null;
   address: string;
   phone: string;
   contactEmail: string;
@@ -128,7 +130,7 @@ export interface PublicAgency {
   description: string | null;
   logoUrl: string | null;
   address: string;
-  country: string;
+  countryCode: string | null;
   phone: string;
   contactEmail: string;
   website: string | null;

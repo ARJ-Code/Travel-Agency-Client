@@ -24,7 +24,7 @@ export const hasRepeated = (people: TripPerson[]) => {
     const key =
       "travelerId" in person
         ? `traveler:${person.travelerId}`
-        : `${person.identity.name.trim()}|${person.identity.identityDocument.trim()}|${person.identity.nationality.trim()}`;
+        : `${person.identity.name.trim()}|${person.identity.identityDocument.trim()}|${person.identity.nationalityCode}`;
     if (seen.has(key)) return true;
     seen.add(key);
   }

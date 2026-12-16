@@ -16,7 +16,7 @@ export interface AdminUser {
   // the identity of a tourist, null for the others
   identityName: string | null;
   identityDocument: string | null;
-  identityNationality: string | null;
+  identityNationalityCode: string | null;
 }
 
 // PUT /AdminUser/{id}: the role only for the managers and employees of an
@@ -34,7 +34,7 @@ export interface AdminAgency {
   name: string;
   legalName: string;
   taxId: string;
-  country: string;
+  countryCode: string | null;
   address: string;
   phone: string;
   contactEmail: string;

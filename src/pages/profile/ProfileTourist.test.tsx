@@ -5,7 +5,7 @@ import { fakeApi } from "../../test/api";
 import { UserContext } from "../../context/UserContext";
 import { Roles } from "../../types/auth";
 
-const identity = { id: "i1", name: "Ana Pérez", identityDocument: "A123", nationality: "Cuban" };
+const identity = { id: "i1", name: "Ana Pérez", identityDocument: "A123", nationalityCode: "CU" };
 const tourist = { id: "t1", name: "Ana", token: "jwt", role: Roles.Tourist, userIdentity: identity };
 
 describe("the profile of a tourist", () => {
@@ -59,7 +59,7 @@ describe("the profile of a tourist", () => {
           body: JSON.stringify({
             name: "Ana",
             email: "ana@new.com",
-            userIdentity: { name: "Ana Pérez", identityDocument: "A123", nationality: "Cuban" },
+            userIdentity: { name: "Ana Pérez", identityDocument: "A123", nationalityCode: "CU" },
             currentPassword: "password",
           }),
         })

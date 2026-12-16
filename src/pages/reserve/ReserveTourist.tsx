@@ -109,7 +109,7 @@ const ReservesTourist = () => {
           expand={{
             payment: { select: ["price", "currency", "status", "refundedAmount", "provider"] },
             userIdentities: {
-              select: ["id", "identityDocument", "name", "nationality"],
+              select: ["id", "identityDocument", "name", "nationalityCode"],
             },
             package: {
               select: ["name", "isSingleOffer"],

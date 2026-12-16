@@ -12,7 +12,7 @@ export const cartTourist: UserTouristContext = {
   name: "Ana",
   token: "jwt",
   role: Roles.Tourist,
-  userIdentity: { id: "i1", name: "Ana Pérez", identityDocument: "A123", nationality: "Cuban" },
+  userIdentity: { id: "i1", name: "Ana Pérez", identityDocument: "A123", nationalityCode: "CU" },
 };
 
 export const cartItem = (item: Partial<CartItem> = {}): CartItem => ({

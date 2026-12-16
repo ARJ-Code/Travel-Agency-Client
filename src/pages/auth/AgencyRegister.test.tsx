@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import AgencyRegister from "./AgencyRegister";
 import { UserProvider } from "../../context/UserProvider";
 import { fakeApi } from "../../test/api";
+import { chooseCountry } from "../../test/countries";
 
 const type = (label: string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -24,7 +25,6 @@ const fillProfile = () => {
   type("Name of the agency", "Sol Travel");
   type("Legal name", "Sol Travel S.A.");
   type("Tax id", "TX-123");
-  type("Country", "Cuba");
   type("Address", "23 and L, Havana");
   type("Phone", "+53 7 832 7000");
   type("Contact email", "info@sol.com");
@@ -83,6 +83,7 @@ describe("the registration of an agency", () => {
     renderRegister();
 
     fillProfile();
+    await chooseCountry("Country", "Cuba");
     uploadFile("license.pdf");
     expect(await screen.findByText("license.pdf")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Register the agency" }));
@@ -103,7 +104,7 @@ describe("the registration of an agency", () => {
       nameAgency: "Sol Travel",
       legalName: "Sol Travel S.A.",
       taxId: "TX-123",
-      country: "Cuba",
+      countryCode: "CU",
       address: "23 and L, Havana",
       phone: "+53 7 832 7000",
       contactEmail: "info@sol.com",
@@ -129,6 +130,7 @@ describe("the registration of an agency", () => {
     renderRegister();
 
     fillProfile();
+    await chooseCountry("Country", "Cuba");
     type("Phone", "call me");
     type("Website", "sol.com");
     fireEvent.click(screen.getByRole("button", { name: "Register the agency" }));

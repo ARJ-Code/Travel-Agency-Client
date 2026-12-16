@@ -17,12 +17,13 @@ import { formatTotals, formatMoney } from "../../common/format";
 import { reserveStatuses } from "../../types/payments";
 import ReserveStatusTag from "../../common/payments/ReserveStatusTag";
 import PaymentStatusTag from "../../common/payments/PaymentStatusTag";
+import { countryName } from "../../common/countries";
 
 type ReserveWithPayment = Reserve & { payment: Payment };
 
 const cityOptions = odataOptions(city().get, {
-  select: ["id", "name", "country"],
-  label: (x) => `${x.name}, ${x.country}`,
+  select: ["id", "name", "countryCode"],
+  label: (x) => `${x.name}, ${countryName(x.countryCode)}`,
 });
 
 // a reserve of one person or of a group, and the reserves of a package with
