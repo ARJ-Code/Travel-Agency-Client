@@ -7,6 +7,10 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Agencies (app panel): the state of the payout account (none, not verified,
+  verified) and the date a settlement was requested, as columns and filters;
+  "Verify payout account" only on agencies with an unverified one.
+
 - Online payments with Stripe: one payment modal (Stripe's PaymentElement,
   the amount and a pay button) for reserves, the registration fee and
   settlements. The publishable key comes from the API (`GET

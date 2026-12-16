@@ -250,6 +250,14 @@
     "verify": "Verify payout account",
     "verifyAgency": "Verify the payout account of {{name}}",
     "verifyConfirm": "Accept the payout account of {{name}}?",
-    "verified": "Payout account of {{name}} verified"
+    "verified": "Payout account of {{name}} verified",
+    "payoutAccount": "Payout account",
+    "payoutStatus": {
+      "None": "None",
+      "Unverified": "Not verified",
+      "Verified": "Verified"
+    },
+    "settlementRequested": "Settlement requested",
+    "requestedOnly": "Requested"
   }
 }

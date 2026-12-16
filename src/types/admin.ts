@@ -56,7 +56,14 @@ export interface AdminAgency {
   createdAt: string;
   userCount: number;
   offerCount: number;
+  // where the platform pays it: none, set but not verified, or verified
+  payoutAccount: PayoutAccountStatus;
+  // when it asked to be settled, until the app settles it
+  settlementRequestedAt: string | null;
 }
+
+export type PayoutAccountStatus = "None" | "Unverified" | "Verified";
+export const payoutAccountStatuses: PayoutAccountStatus[] = ["None", "Unverified", "Verified"];
 
 // an administrative action of the audit log (/AdminAudit)
 export interface AuditEntry {

@@ -32,6 +32,8 @@ const agency = (fields: Partial<AdminAgency>): AdminAgency => ({
   createdAt: "2026-12-01T10:00:00Z",
   userCount: 1,
   offerCount: 0,
+  payoutAccount: "None",
+  settlementRequestedAt: null,
   ...fields,
 });
 
@@ -251,5 +253,26 @@ describe("the agencies in the admin panel", () => {
         })
       )
     );
+  });
+
+  it("shows the payout account and the settlement request, and verifies only an unverified account", async () => {
+    api = fakeApi({
+      AdminAgency: {
+        body: [
+          agency({ id: "a1", status: "Approved", payoutAccount: "Unverified", settlementRequestedAt: "2026-12-10T10:00:00Z" }),
+          agency({ id: "a2", name: "Mar Tours", status: "Approved", payoutAccount: "Verified" }),
+        ],
+        total: 2,
+      },
+      "AdminAgency/a1/payout-account/verify": { body: { verified: true } },
+    });
+    vi.stubGlobal("fetch", api);
+    renderAs(Roles.AdminApp);
+
+    expect(await screen.findByText("Not verified")).toBeInTheDocument();
+    expect(screen.getByText("Verified")).toBeInTheDocument();
+    expect(screen.getByText("2026-12-10")).toBeInTheDocument();
+    expect(screen.getByLabelText(/Verify.*Sol Travel/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Verify.*Mar Tours/i)).not.toBeInTheDocument();
   });
 });
