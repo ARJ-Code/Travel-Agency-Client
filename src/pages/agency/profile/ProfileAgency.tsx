@@ -1,7 +1,9 @@
 import { useContext, useEffect, useState } from "react";
-import { Button, Card, Form, Typography, message } from "antd";
+import { Button, Card, Form, Space, Tag, Typography, message } from "antd";
+import { FileTextOutlined } from "@ant-design/icons";
+import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
-import { agency } from "../../../api/agency";
+import { agency, agencyFeePayment } from "../../../api/agency";
 import {
   AgencyProfile,
   AgencyProfileForm,
@@ -16,6 +18,7 @@ import AgencyStatusTag from "../../../common/agency/AgencyStatusTag";
 import AgencyDocumentList from "../../../common/agency/AgencyDocumentList";
 import AgencyDocumentsUpload from "../../../common/agency/AgencyDocumentsUpload";
 import MySpin from "../../../layout/MySpin";
+import CancellationPolicyCard from "./CancellationPolicyCard";
 
 const toForm = (profile: AgencyProfile): AgencyProfileForm => ({
   name: profile.name,
@@ -38,6 +41,7 @@ const toForm = (profile: AgencyProfile): AgencyProfileForm => ({
 // its admin and managers add more.
 const ProfileAgency = () => {
   const { t } = useTranslation("agency");
+  const { t: tp } = useTranslation("payments");
   const { user } = useContext(UserContext);
   const [form] = Form.useForm<AgencyProfileForm>();
   const [profile, setProfile] = useState<AgencyProfile>();
@@ -94,6 +98,11 @@ const ProfileAgency = () => {
     setDocumentsVersion((x) => x + 1);
   };
 
+  const feeReceipt = async () => {
+    const response = await agencyFeePayment().receipt();
+    if (!response.ok) message.error(response.message);
+  };
+
   if (!profile) return <MySpin loading />;
 
   const canAddDocuments = canEdit && profile.status !== "Approved";
@@ -111,11 +120,26 @@ const ProfileAgency = () => {
           </span>
         }
         extra={
-          <Typography.Text type="secondary">
-            {t("profile.fee", {
-              fee: formatMoney(profile.registrationFee, profile.currency),
-            })}
-          </Typography.Text>
+          <Space wrap size={4}>
+            <Typography.Text type="secondary">
+              {t("profile.fee", {
+                fee: formatMoney(profile.registrationFee, profile.currency),
+              })}
+            </Typography.Text>
+            {profile.feePending && <Tag color="gold">{tp("fee.pendingTag")}</Tag>}
+            {profile.feePaidAt && (
+              <>
+                <Tag color="green">
+                  {tp("fee.paidAt", { date: dayjs(profile.feePaidAt).format("YYYY-MM-DD") })}
+                </Tag>
+                {canEdit && (
+                  <Button size="small" icon={<FileTextOutlined />} onClick={feeReceipt}>
+                    {tp("fee.receipt")}
+                  </Button>
+                )}
+              </>
+            )}
+          </Space>
         }
       >
         {!canEdit && (
@@ -142,6 +166,13 @@ const ProfileAgency = () => {
           )}
         </Form>
       </Card>
+      {profile.status === "Approved" && (
+        <CancellationPolicyCard
+          policy={profile.cancellationPolicy ?? null}
+          canEdit={canEdit}
+          onSaved={setProfile}
+        />
+      )}
       <Card className="m-10" title={t("profile.documents")}>
         <AgencyDocumentList key={documentsVersion} agencyId={profile.id} />
         {canAddDocuments && (
