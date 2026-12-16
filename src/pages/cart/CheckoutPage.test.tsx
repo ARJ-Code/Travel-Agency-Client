@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import CheckoutPage from "./CheckoutPage";
 import { fakeApi } from "../../test/api";
-import { stripeMock } from "../../test/stripe";
+import { elementsMock, elementsOptions, resetStripe, stripeMock } from "../../test/stripe";
 import { cartItem, renderWithCart, savedCart } from "../../test/cart";
 
 vi.mock("@stripe/stripe-js", async () => (await import("../../test/stripe")).stripeJs);
@@ -53,6 +53,19 @@ const bodyOf = (api: ReturnType<typeof fakeApi>, path: RegExp) =>
   );
 
 const payButton = () => screen.getByRole("button", { name: /^Pay / });
+// the pay button of the payment modal
+const modalPay = async () => within(await screen.findByRole("dialog")).findByRole("button", { name: /Pay \$/ });
+const postsTo = (api: ReturnType<typeof fakeApi>, path: RegExp) =>
+  api.mock.calls.filter(([u, init]) => path.test(u.toString()) && init?.method === "POST").length;
+
+const savedMethods = {
+  "tourist/me/payment-methods": {
+    body: [
+      { id: "m1", type: "card", label: "Visa ···· 4242", isDefault: false, createdAt: "2026-01-01" },
+      { id: "m2", type: "card", label: "Mastercard ···· 4444", isDefault: true, createdAt: "2026-02-01" },
+    ],
+  },
+};
 
 // the date of the trip of an item without dates, typed in its picker
 const chooseDate = (item: HTMLElement, date: string) => {
@@ -63,7 +76,7 @@ const chooseDate = (item: HTMLElement, date: string) => {
 };
 
 describe("the checkout of the cart", () => {
-  beforeEach(() => stripeMock.confirmPayment.mockReset().mockResolvedValue({}));
+  beforeEach(resetStripe);
   afterEach(() => {
     vi.unstubAllGlobals();
     localStorage.clear();
@@ -104,6 +117,14 @@ describe("the checkout of the cart", () => {
 
     chooseDate(caribbeanItem, "20/01/2099");
     fireEvent.click(payButton());
+    // the modal: without saved methods, the new card at once
+    expect(await screen.findByText("Pay your cart")).toBeInTheDocument();
+    expect(api.mock.calls.some(([u]) => /\/checkout$/i.test(u.toString()))).toBe(false);
+    expect(await screen.findByText("Card details")).toBeInTheDocument();
+    expect(elementsOptions).toHaveBeenLastCalledWith(
+      expect.objectContaining({ mode: "payment", amount: 80000, currency: "usd", setupFutureUsage: null })
+    );
+    fireEvent.click(await modalPay());
 
     await waitFor(() => expect(screen.getByText("Went to the route")).toBeInTheDocument());
     const body = bodyOf(api, /\/checkout$/i);
@@ -123,23 +144,22 @@ describe("the checkout of the cart", () => {
     expect(savedCart()).toEqual([]);
   });
 
-  it("charges the default saved method at once and clears the cart", async () => {
+  it("pays with the default saved method from the modal, without Stripe", async () => {
     const api = routes({
-      "tourist/me/payment-methods": {
-        body: [
-          { id: "m1", type: "card", label: "Visa ···· 4242", isDefault: false, createdAt: "2026-01-01" },
-          { id: "m2", type: "card", label: "Mastercard ···· 4444", isDefault: true, createdAt: "2026-02-01" },
-        ],
-      },
+      ...savedMethods,
       "POST Checkout": { status: 201, body: { ...pending, status: "Confirmed", clientSecret: null } },
     });
     vi.stubGlobal("fetch", api);
     renderCheckout([ritz]);
 
-    expect(await screen.findByRole("radio", { name: /Mastercard/ })).toBeChecked();
-    expect(screen.getByText(/charged at once/)).toBeInTheDocument();
     await waitFor(() => expect(payButton()).toBeEnabled());
     fireEvent.click(payButton());
+
+    expect(await screen.findByRole("radio", { name: /Mastercard/ })).toBeChecked();
+    expect(screen.getByRole("radio", { name: /Visa/ })).not.toBeChecked();
+    expect(screen.getByRole("radio", { name: "Add a new card" })).toBeInTheDocument();
+    expect(screen.queryByText("Card details")).not.toBeInTheDocument();
+    fireEvent.click(await modalPay());
 
     await waitFor(() => expect(screen.getByText("Went to the route")).toBeInTheDocument());
     expect(bodyOf(api, /\/checkout$/i)).toMatchObject({
@@ -148,51 +168,101 @@ describe("the checkout of the cart", () => {
       savePaymentMethod: false,
     });
     expect(savedCart()).toEqual([]);
+    expect(elementsMock.submit).not.toHaveBeenCalled();
     expect(stripeMock.confirmPayment).not.toHaveBeenCalled();
   });
 
-  it("pays in Stripe and confirms the whole cart with its first reserve", async () => {
-    const api = routes();
+  it("completes the 3D Secure of a saved method with Stripe.js", async () => {
+    const api = routes(savedMethods);
     vi.stubGlobal("fetch", api);
     renderCheckout([ritz]);
 
     await waitFor(() => expect(payButton()).toBeEnabled());
-    fireEvent.click(screen.getByRole("checkbox", { name: "Save for future payments" }));
     fireEvent.click(payButton());
-
-    expect(await screen.findByText("Pay your cart")).toBeInTheDocument();
-    expect(bodyOf(api, /\/checkout$/i)).toMatchObject({ savePaymentMethod: true });
-    fireEvent.click(await screen.findByRole("button", { name: /Pay \$450\.00/ }));
+    await screen.findByRole("radio", { name: /Mastercard/ });
+    fireEvent.click(await modalPay());
 
     await waitFor(() => expect(screen.getByText("Went to the route")).toBeInTheDocument());
-    expect(api).toHaveBeenCalledWith(
-      expect.stringMatching(/\/ReserveTourist\/r1\/confirm$/i),
-      expect.objectContaining({ method: "POST" })
-    );
-    expect(stripeMock.confirmPayment).toHaveBeenCalled();
-    expect(savedCart()).toEqual([]);
+    expect(stripeMock.handleNextAction).toHaveBeenCalledWith({ clientSecret: "pi_1_secret_2" });
+    expect(postsTo(api, /\/ReserveTourist\/r1\/confirm$/i)).toBe(1);
   });
 
-  it("shows the reason of the API and keeps the cart", async () => {
-    vi.stubGlobal(
-      "fetch",
-      routes({
-        "POST Checkout": {
-          status: 400,
-          body: {
-            detail: "Summer at the Ritz has no places for so many people",
-            errors: { "people[0].identity.name": ["The name is too long"] },
-          },
-        },
-      })
-    );
+  it("pays a new card: submit, the checkout saving it, Stripe and the confirmation", async () => {
+    const api = routes(savedMethods);
+    vi.stubGlobal("fetch", api);
     renderCheckout([ritz]);
 
     await waitFor(() => expect(payButton()).toBeEnabled());
     fireEvent.click(payButton());
+    fireEvent.click(await screen.findByRole("radio", { name: "Add a new card" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Save this card for future payments" }));
+    // the Elements say what the PaymentIntent will say
+    expect(elementsOptions).toHaveBeenLastCalledWith(
+      expect.objectContaining({ amount: 10000, setupFutureUsage: "on_session" })
+    );
+    fireEvent.click(await modalPay());
 
-    expect(await screen.findByText("Summer at the Ritz has no places for so many people")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText("Went to the route")).toBeInTheDocument());
+    expect(elementsMock.submit).toHaveBeenCalled();
+    expect(bodyOf(api, /\/checkout$/i)).toMatchObject({ savePaymentMethod: true });
+    expect(bodyOf(api, /\/checkout$/i)).not.toHaveProperty("paymentMethodId");
+    expect(stripeMock.confirmPayment).toHaveBeenCalledWith(
+      expect.objectContaining({ clientSecret: "pi_1_secret_2", redirect: "if_required" })
+    );
+    expect(postsTo(api, /\/ReserveTourist\/r1\/confirm$/i)).toBe(1);
+    expect(savedCart()).toEqual([]);
+  });
+
+  it("retries a failed card on the same checkout, never making a second one", async () => {
+    const api = routes();
+    vi.stubGlobal("fetch", api);
+    stripeMock.confirmPayment.mockResolvedValueOnce({ error: { message: "Your card was declined" } });
+    renderCheckout([ritz]);
+
+    await waitFor(() => expect(payButton()).toBeEnabled());
+    fireEvent.click(payButton());
+    fireEvent.click(await modalPay());
+
+    expect(await screen.findByText("Your card was declined")).toBeInTheDocument();
+    expect(screen.getByText(/Your reserves are made/)).toBeInTheDocument();
+    // the hold of the reserves made
+    expect(screen.getByText(/Places held for/)).toBeInTheDocument();
+    fireEvent.click(await modalPay());
+
+    await waitFor(() => expect(screen.getByText("Went to the route")).toBeInTheDocument());
+    expect(postsTo(api, /\/checkout$/i)).toBe(1);
+    expect(stripeMock.confirmPayment).toHaveBeenCalledTimes(2);
+    expect(stripeMock.confirmPayment).toHaveBeenLastCalledWith(
+      expect.objectContaining({ clientSecret: "pi_1_secret_2" })
+    );
+  });
+
+  it("shows the reason of the API in the modal and keeps the cart", async () => {
+    const api = routes({
+      "POST Checkout": {
+        status: 400,
+        body: {
+          detail: "Summer at the Ritz has no places for so many people",
+          errors: { "people[0].identity.name": ["The name is too long"] },
+        },
+      },
+    });
+    vi.stubGlobal("fetch", api);
+    renderCheckout([ritz]);
+
+    await waitFor(() => expect(payButton()).toBeEnabled());
+    fireEvent.click(payButton());
+    fireEvent.click(await modalPay());
+
+    const dialog = screen.getByRole("dialog");
+    expect(
+      await within(dialog).findByText("Summer at the Ritz has no places for so many people")
+    ).toBeInTheDocument();
     expect(screen.getByText("The name is too long")).toBeInTheDocument();
+    expect(stripeMock.confirmPayment).not.toHaveBeenCalled();
+    // nothing was made: a retry makes the checkout again
+    fireEvent.click(await modalPay());
+    await waitFor(() => expect(postsTo(api, /\/checkout$/i)).toBe(2));
     expect(savedCart()).toHaveLength(1);
     expect(screen.queryByText("Went to the route")).not.toBeInTheDocument();
   });
