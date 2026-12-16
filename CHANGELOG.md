@@ -16,11 +16,26 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and new people, who can be saved as travelers), who of them travels in each
   item (everyone by default, never more than its places), the date of the
   trip of the items without dates, the cancellation policy of each one, and
-  one payment for everything (`POST /Checkout`): a saved method confirms the
-  reserves at once, otherwise the Stripe payment confirms the whole cart.
+  one payment for everything (`POST /Checkout`, sent from the payment
+  modal): a saved method confirms the reserves at once, otherwise the Stripe
+  payment confirms the whole cart.
   Items in different currencies are warned about, since one payment takes
   only one. The reserve modal of tourists is gone; agencies still sell at the
   counter with their form.
+- The payment modal is where the payer chooses how to pay: the saved methods
+  (the default one chosen) or "Add a new card" with Stripe's PaymentElement
+  and "Save this card for future payments" (the new card at once when there
+  are none). The PaymentElement shows before the payment exists (Stripe's
+  deferred intent): the payment is made when the payer clicks "Pay", a saved
+  method is charged at once (Stripe.js completes its 3D Secure if asked), and
+  errors stay in the modal to try again. The checkout page no longer picks
+  the method; a checkout whose payment failed is retried with a new card on
+  the same reserves, never made twice. The registration fee and the
+  settlements of agencies are paid the same way, with the methods of the
+  agency.
+- Payment methods of agencies: the balance page lists, for the admin of the
+  agency, the cards saved paying its fee or settlements, to make one the
+  default or delete it.
 - Agencies (app panel): the state of the payout account (none, not verified,
   verified) and the date a settlement was requested, as columns and filters;
   "Verify payout account" only on agencies with an unverified one.
