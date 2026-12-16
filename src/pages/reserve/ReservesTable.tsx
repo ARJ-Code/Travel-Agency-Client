@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { ReactNode, useRef, useState } from "react";
 import { Button, message, Space, Tag, Tooltip, Typography } from "antd";
 import { ColumnsType } from "antd/es/table";
 import { TeamOutlined } from "@ant-design/icons";
 import { QueryOptions } from "odata-query";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
-import TableEntities from "../../common/TableEntities";
+import TableEntities, { TableEntitiesRef } from "../../common/TableEntities";
 import { FilterItem } from "../../common/FilterSearch";
 import { odataOptions } from "../../common/odataOptions";
 import { city } from "../../api/services";
@@ -14,6 +14,9 @@ import { Filter } from "../../types/odata";
 import { Payment, Reserve } from "../../types/reserves";
 import ShowUsersInReserve from "./ShowUsersReserve";
 import { formatTotals, formatMoney } from "../../common/format";
+import { reserveStatuses } from "../../types/payments";
+import ReserveStatusTag from "../../common/payments/ReserveStatusTag";
+import PaymentStatusTag from "../../common/payments/PaymentStatusTag";
 
 type ReserveWithPayment = Reserve & { payment: Payment };
 
@@ -30,6 +33,7 @@ const buildFilter = (filter: Record<string, string>): Filter[] => {
 
   if (filter?.typeReservation === "0") f.push({ quantity: { eq: 1 } });
   if (filter?.typeReservation === "1") f.push({ quantity: { ne: 1 } });
+  if (filter?.status) f.push({ status: { eq: filter.status } });
 
   if (filter?.city) {
     const id = { type: "guid", value: filter.city };
@@ -57,6 +61,9 @@ export interface ReservesTableProps<R extends ReserveWithPayment> {
   // the columns of this kind of reserve, between the type and the people
   columns: ColumnsType<R>;
   withCityFilter?: boolean;
+  // more actions of a reserve (pay, cancel, receipt...), with the reload of
+  // the page for after them
+  actions?: (reserve: R, reload: () => void) => ReactNode;
 }
 
 // The reserves of a table: a page of them with their package, price and
@@ -69,8 +76,12 @@ function ReservesTable<R extends ReserveWithPayment>({
   expand,
   columns,
   withCityFilter = true,
+  actions,
 }: ReservesTableProps<R>) {
   const { t } = useTranslation("reserve");
+  const { t: tp } = useTranslation("payments");
+  const tableRef = useRef<TableEntitiesRef>({ reload: () => {}, reset: () => {} });
+  const reload = () => tableRef.current.reload();
   const [loading, setLoading] = useState(false);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [total, setTotal] = useState(0);
@@ -85,7 +96,16 @@ function ReservesTable<R extends ReserveWithPayment>({
     setLoading(true);
     const response = await get({
       ...page,
-      select: ["id", "quantity", "travelDate"] as QueryOptions<R>["select"],
+      select: [
+        "id",
+        "quantity",
+        "travelDate",
+        "status",
+        "expiresAt",
+        "startsAt",
+        "refundAmount",
+        "createdAt",
+      ] as QueryOptions<R>["select"],
       expand,
       filter: {
         and: [{ package: { name: { contains: search } } }, ...buildFilter(filter)],
@@ -111,6 +131,13 @@ function ReservesTable<R extends ReserveWithPayment>({
     styles: { width: "160px" },
   };
 
+  const statusFilter: FilterItem = {
+    options: reserveStatuses.map((x) => ({ key: x, value: x, label: tp(`reserveStatus.${x}`) })),
+    name: tp("reserves.status"),
+    key: "status",
+    styles: { width: "170px" },
+  };
+
   const cityFilter: FilterItem = {
     name: t("reservesTable.city"),
     fetchOptions: cityOptions,
@@ -130,17 +157,41 @@ function ReservesTable<R extends ReserveWithPayment>({
   return (
     <>
       <TableEntities
+        ref={tableRef}
         title={title}
         loading={loading}
         load={load}
         footer={footer}
-        filters={withCityFilter ? [typeFilter, cityFilter] : [typeFilter]}
+        filters={
+          withCityFilter ? [typeFilter, statusFilter, cityFilter] : [typeFilter, statusFilter]
+        }
         columns={[
           { title: t("reservesTable.package"), key: "package", render: (v: R) => v.package.name },
           {
             title: t("reservesTable.price"),
             key: "price",
             render: (v: R) => formatMoney(v.payment.price, v.payment.currency),
+          },
+          {
+            title: tp("reserves.status"),
+            key: "status",
+            render: (v: R) => <ReserveStatusTag status={v.status} />,
+          },
+          {
+            title: tp("reserves.payment"),
+            key: "paymentStatus",
+            render: (v: R) => (
+              <Space size={4} wrap>
+                <PaymentStatusTag status={v.payment.status} />
+                {v.payment.refundedAmount > 0 && (
+                  <Typography.Text type="secondary">
+                    {tp("reserves.refunded", {
+                      amount: formatMoney(v.payment.refundedAmount, v.payment.currency),
+                    })}
+                  </Typography.Text>
+                )}
+              </Space>
+            ),
           },
           {
             title: t("reservesTable.type"),
@@ -163,15 +214,19 @@ function ReservesTable<R extends ReserveWithPayment>({
           {
             title: t("reservesTable.actions"),
             key: "actions",
+            fixed: "right",
             render: (v: R) => (
-              <Tooltip title={t("reservesTable.showPeople")}>
-                <Button
-                  type="text"
-                  icon={<TeamOutlined />}
-                  aria-label={t("reservesTable.showPeople")}
-                  onClick={() => setSelected(v)}
-                />
-              </Tooltip>
+              <Space size={2}>
+                <Tooltip title={t("reservesTable.showPeople")}>
+                  <Button
+                    type="text"
+                    icon={<TeamOutlined />}
+                    aria-label={t("reservesTable.showPeople")}
+                    onClick={() => setSelected(v)}
+                  />
+                </Tooltip>
+                {actions?.(v, reload)}
+              </Space>
             ),
           },
         ]}
