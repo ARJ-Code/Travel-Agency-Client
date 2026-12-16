@@ -1,3 +1,5 @@
+import { CancellationTier } from "./payments";
+
 // the agencies: their registration, approval, profile, documents and the fee
 // of the platform for registering one
 
@@ -108,6 +110,12 @@ export interface AgencyProfile {
   isActive: boolean;
   registrationFee: number;
   currency: string;
+  // approved with its registration fee unpaid: it only reads until its admin
+  // pays it
+  feePending: boolean;
+  feePaidAt: string | null;
+  // its own cancellation policy, or null for the platform's
+  cancellationPolicy: CancellationTier[] | null;
   createdAt: string;
 }
 
@@ -122,4 +130,6 @@ export interface PublicAgency {
   phone: string;
   contactEmail: string;
   website: string | null;
+  // null: the platform's (GET /Settings/cancellation-policy)
+  cancellationPolicy?: CancellationTier[] | null;
 }

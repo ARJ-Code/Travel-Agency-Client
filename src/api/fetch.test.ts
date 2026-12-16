@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { apiNoToken, apiWithToken, SESSION_EXPIRED } from "./fetch";
+import { apiDownload, apiNoToken, apiWithToken, fileNameOf, SESSION_EXPIRED } from "./fetch";
 import { HttpMethods } from "../types/api";
 import i18n from "../i18n";
 
@@ -119,5 +119,50 @@ describe("API 2.0 responses", () => {
 
     for (const [, init] of fetch.mock.calls)
       expect((init as RequestInit).headers).toMatchObject({ "Accept-Language": "es" });
+  });
+});
+
+describe("downloads with the session", () => {
+  beforeEach(() => localStorage.setItem("token", "jwt"));
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  it("takes the name of the file from Content-Disposition", () => {
+    expect(fileNameOf('attachment; filename="receipt-1.pdf"', "x.pdf")).toBe("receipt-1.pdf");
+    expect(fileNameOf("attachment; filename*=UTF-8''recibo%201.pdf", "x.pdf")).toBe("recibo 1.pdf");
+    expect(fileNameOf(null, "x.pdf")).toBe("x.pdf");
+  });
+
+  it("fetches the file with the bearer token and saves it", async () => {
+    const api = vi.fn().mockResolvedValue(
+      new Response("%PDF", {
+        status: 200,
+        headers: { "Content-Disposition": 'attachment; filename="ticket-r1.pdf"' },
+      })
+    );
+    vi.stubGlobal("fetch", api);
+    URL.createObjectURL = vi.fn(() => "blob:ticket");
+    URL.revokeObjectURL = vi.fn();
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+    const response = await apiDownload("ReserveTourist/r1/ticket", "ticket.pdf");
+
+    expect(response.ok).toBe(true);
+    expect(api).toHaveBeenCalledWith(
+      expect.stringMatching(/\/ReserveTourist\/r1\/ticket$/),
+      expect.objectContaining({ headers: expect.objectContaining({ Authorization: "Bearer jwt" }) })
+    );
+    expect(click).toHaveBeenCalled();
+  });
+
+  it("gives the detail of an error instead of a file", async () => {
+    vi.stubGlobal("fetch", respond(400, { detail: "The reserve is not confirmed" }));
+
+    const response = await apiDownload("ReserveTourist/r1/ticket", "ticket.pdf");
+
+    expect(response).toMatchObject({ ok: false, status: 400, message: "The reserve is not confirmed" });
   });
 });

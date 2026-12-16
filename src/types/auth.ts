@@ -32,6 +32,14 @@ export interface UserAgencyContext extends User {
   // documents of the agency); the API answers 403 to the rest
   agencyStatus: AgencyStatus;
   rejectionReason: string | null;
+  // approved with its registration fee unpaid: it only reads until its admin
+  // pays it (POST /Agency/me/fee/payment)
+  feePending?: boolean;
+  registrationFee?: number | null;
+  currency?: string | null;
+  // a settlement it owes not paid in time (from GET /Agency/me/balance, not
+  // the login): it only reads until it pays it
+  settlementOverdue?: boolean;
 }
 
 export interface LoginForm {

@@ -192,3 +192,51 @@ export async function apiSingleOdataWithToken<T>(
     HttpMethods.GET
   );
 }
+
+// the name of a file in Content-Disposition (filename*=UTF-8''... or filename=...)
+export const fileNameOf = (disposition: string | null, fallback: string) => {
+  if (!disposition) return fallback;
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition);
+  if (encoded) return decodeURIComponent(encoded[1].replace(/"/g, ""));
+  const plain = /filename="?([^";]+)"?/i.exec(disposition);
+  return plain ? plain[1] : fallback;
+};
+
+// the browser saves a blob with a temporary link
+const saveBlob = (blob: Blob, fileName: string) => {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+};
+
+// Files of the API (receipts and tickets in PDF) need the bearer token, so a
+// plain link cannot open them: fetch them as a blob and save them with the name
+// the API gives (or fallback). Errors are an ApiResponse as in apiWithToken.
+export async function apiDownload(
+  endpoint: string,
+  fallback: string
+): Promise<ApiResponse<void>> {
+  try {
+    const resp = await fetchWithToken(endpoint, {}, HttpMethods.GET);
+    if (!resp.ok) {
+      if (resp.status === 401 && localStorage.getItem("token")) {
+        const problem = await resp.clone().json().catch(() => null);
+        localStorage.removeItem("token");
+        window.dispatchEvent(
+          new CustomEvent<string | undefined>(SESSION_EXPIRED, { detail: problem?.detail })
+        );
+      }
+      return await toApiResponse<void>(resp);
+    }
+
+    saveBlob(await resp.blob(), fileNameOf(resp.headers.get("Content-Disposition"), fallback));
+    return { ok: true, message: "Ok" };
+  } catch {
+    return { ok: false, message: "Connection error" };
+  }
+}
