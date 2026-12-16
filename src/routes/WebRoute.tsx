@@ -13,6 +13,8 @@ const AppRoute = lazy(() => import("./AppRouter"));
 const AgencyRoute = lazy(() => import("./AgencyRouter"));
 const ReservesTourist = lazy(() => import("../pages/reserve/ReserveTourist"));
 const ProfileTourist = lazy(() => import("../pages/profile/ProfileTourist"));
+const CartPage = lazy(() => import("../pages/cart/CartPage"));
+const CheckoutPage = lazy(() => import("../pages/cart/CheckoutPage"));
 const AgencyPage = lazy(() => import("../pages/home/agency/AgencyPage"));
 
 export const WebRouter = () => {
@@ -32,6 +34,16 @@ export const WebRouter = () => {
               component={ReservesTourist}
             />
           }
+        ></Route>
+
+        {/* the cart of the tourist and its payment */}
+        <Route
+          path="/cart"
+          element={<PrivateRoutes requiredRoles={[Roles.Tourist]} component={CartPage} />}
+        ></Route>
+        <Route
+          path="/checkout"
+          element={<PrivateRoutes requiredRoles={[Roles.Tourist]} component={CheckoutPage} />}
         ></Route>
 
         <Route

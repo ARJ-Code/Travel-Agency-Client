@@ -7,6 +7,20 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Cart and checkout for tourists: offers and packages have "Add to cart"
+  (then "In cart") instead of "Reserve", and the cart (kept in the browser,
+  one per tourist) can mix offers and packages of several agencies. A cart
+  icon with the number of items is in the top bar; `/cart` lists them with
+  their price per person and an estimated total, and `/checkout` is a page of
+  its own: the people of the trip entered once (the tourist, saved travelers
+  and new people, who can be saved as travelers), who of them travels in each
+  item (everyone by default, never more than its places), the date of the
+  trip of the items without dates, the cancellation policy of each one, and
+  one payment for everything (`POST /Checkout`): a saved method confirms the
+  reserves at once, otherwise the Stripe payment confirms the whole cart.
+  Items in different currencies are warned about, since one payment takes
+  only one. The reserve modal of tourists is gone; agencies still sell at the
+  counter with their form.
 - Agencies (app panel): the state of the payout account (none, not verified,
   verified) and the date a settlement was requested, as columns and filters;
   "Verify payout account" only on agencies with an unverified one.

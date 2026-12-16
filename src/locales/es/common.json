@@ -50,10 +50,6 @@
     "hoursAndMinutes_other": "{{hours}} y {{count}} minutos",
     "flight": "Aerolínea {{company}}, de {{origin}} a {{destination}}"
   },
-  "reserveOnline": {
-    "reserve": "Reservar",
-    "created": "Reserva creada"
-  },
   "offerStub": {
     "from": "Desde",
     "to": "Hasta",

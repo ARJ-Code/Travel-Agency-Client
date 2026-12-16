@@ -50,10 +50,6 @@
     "hoursAndMinutes_other": "{{hours}} and {{count}} minutes",
     "flight": "Company {{company}}, From {{origin}} to {{destination}}"
   },
-  "reserveOnline": {
-    "reserve": "Reserve",
-    "created": "Reserve created"
-  },
   "offerStub": {
     "from": "From",
     "to": "To",
