@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { ReactNode } from "react";
 import BalanceAgency from "./BalanceAgency";
 import { fakeApi } from "../../../test/api";
-import { stripeMock } from "../../../test/stripe";
+import { resetStripe, stripeMock } from "../../../test/stripe";
 import { UserContext } from "../../../context/UserContext";
 import { Roles, UserAgencyContext } from "../../../types/auth";
 
@@ -83,7 +83,7 @@ const routes = (extra: Parameters<typeof fakeApi>[0] = {}) =>
   });
 
 describe("the balance of an agency", () => {
-  beforeEach(() => stripeMock.confirmPayment.mockReset().mockResolvedValue({}));
+  beforeEach(resetStripe);
   afterEach(() => vi.unstubAllGlobals());
 
   it("shows what is not settled, the commissions, the payout account and the movements", async () => {
@@ -119,11 +119,15 @@ describe("the balance of an agency", () => {
     );
   });
 
-  it("lets the admin pay a settlement the agency owes with Stripe", async () => {
+  it("lets the admin pay a settlement the agency owes with a saved method", async () => {
     const api = routes({
       "payments/config": { body: { publishableKey: "pk_test_1" } },
+      "Agency/me/payment-methods": {
+        body: [{ id: "m1", type: "card", label: "Visa ···· 4242", isDefault: true, createdAt: "2026-01-01" }],
+      },
+      // 3D Secure asked for
       "POST Agency/me/settlements/s1/payment": {
-        body: { clientSecret: "pi_settlement", amount: 40, currency: "USD" },
+        body: { clientSecret: "pi_settlement", amount: 40, currency: "USD", paid: false },
       },
       "POST Agency/me/settlements/s1/confirm": { body: { ...charge, status: "Paid" } },
     });
@@ -133,6 +137,7 @@ describe("the balance of an agency", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Pay $40.00" }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("Pay the settlement")).toBeInTheDocument();
+    expect(await within(dialog).findByRole("radio", { name: /Visa ···· 4242/ })).toBeChecked();
     fireEvent.click(await within(dialog).findByRole("button", { name: /Pay \$40\.00/ }));
 
     await vi.waitFor(() =>
@@ -141,6 +146,10 @@ describe("the balance of an agency", () => {
         expect.objectContaining({ method: "POST" })
       )
     );
+    const [, init] = api.mock.calls.find(([u]) => /settlements\/s1\/payment$/.test(u.toString()))!;
+    expect(JSON.parse(init!.body as string)).toEqual({ paymentMethodId: "m1", savePaymentMethod: false });
+    expect(stripeMock.handleNextAction).toHaveBeenCalledWith({ clientSecret: "pi_settlement" });
+    expect(stripeMock.confirmPayment).not.toHaveBeenCalled();
   });
 
   it("sets the payout account with the password of the admin", async () => {

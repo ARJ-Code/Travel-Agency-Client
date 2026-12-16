@@ -3,11 +3,12 @@ import { Alert, Button, Space, message } from "antd";
 import { CreditCardOutlined } from "@ant-design/icons";
 import { Link, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
-import { agencyBalance, agencyFeePayment } from "../../api/agency";
+import { agency, agencyBalance, agencyFeePayment, agencyPaymentMethods } from "../../api/agency";
 import { Roles } from "../../types/auth";
-import { AgencyCharge } from "../../types/payments";
+import { PaymentOptions, PaymentStart } from "../../types/payments";
 import { formatMoney } from "../format";
 import PaymentModal from "../payments/PaymentModal";
+import { chargeStart } from "../payments/paymentChoice";
 import { useAgencyApproval } from "./approval";
 
 // how often the panel asks whether the fee was paid (by the admin, elsewhere)
@@ -15,14 +16,15 @@ const REFRESH_MS = 30_000;
 
 // The top of the agency panel of an approved agency that owes the platform:
 // its registration fee (its admin pays it here with Stripe and the panel
-// unlocks at once) or a settlement not paid in time (paid from the balance).
+// unlocks at once; it picks a saved method or a new card in the modal) or a settlement not paid in time (paid from the balance).
 // The admin and managers ask for the balance to know whether one is overdue.
 const AgencyPaymentsBanner = () => {
   const { t } = useTranslation("payments");
   const { pathname } = useLocation();
   const { agencyUser, approved, feePending, overdue, setFeePaid, setOverdue, refresh } =
     useAgencyApproval();
-  const [paying, setPaying] = useState<AgencyCharge>();
+  // the fee being paid in the modal
+  const [paying, setPaying] = useState<{ amount: number; currency: string }>();
   const [starting, setStarting] = useState(false);
 
   const role = agencyUser?.role;
@@ -57,16 +59,30 @@ const AgencyPaymentsBanner = () => {
 
   if (!agencyUser || !approved || (!feePending && !overdue)) return null;
 
+  // the modal with the fee of the login, or of the profile when the login has none
   const payFee = async () => {
-    setStarting(true);
-    const response = await agencyFeePayment().create();
-    setStarting(false);
-    if (response.ok && response.value) setPaying(response.value);
-    else {
-      message.error(response.message);
-      // 409: nothing to pay any more
-      if (response.status === 409) refresh();
+    if (agencyUser.registrationFee != null && agencyUser.currency) {
+      setPaying({ amount: agencyUser.registrationFee, currency: agencyUser.currency });
+      return;
     }
+    setStarting(true);
+    const response = await agency().me();
+    setStarting(false);
+    if (response.ok && response.value)
+      setPaying({ amount: response.value.registrationFee, currency: response.value.currency });
+    else message.error(response.message);
+  };
+
+  // each payment cancels the previous pending one in the API
+  const create = async (options: PaymentOptions): Promise<PaymentStart> => {
+    const response = await agencyFeePayment().create(options);
+    // 409: nothing to pay any more
+    if (response.status === 409) {
+      message.error(response.message);
+      setPaying(undefined);
+      refresh();
+    }
+    return chargeStart(response);
   };
 
   if (feePending) {
@@ -103,11 +119,13 @@ const AgencyPaymentsBanner = () => {
           }
         />
         <PaymentModal
-          clientSecret={paying?.clientSecret}
+          open={!!paying}
           title={t("fee.payTitle")}
           amount={paying?.amount ?? 0}
           currency={paying?.currency ?? "USD"}
           description={t("fee.payDescription")}
+          methods={() => agencyPaymentMethods().get()}
+          create={create}
           onPaid={() => agencyFeePayment().confirm()}
           onSuccess={() => {
             setPaying(undefined);

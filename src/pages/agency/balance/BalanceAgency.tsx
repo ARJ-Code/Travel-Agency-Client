@@ -14,14 +14,14 @@ import {
 import { CreditCardOutlined, FileTextOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
-import { agencyBalance, settlement } from "../../../api/agency";
+import { agencyBalance, agencyPaymentMethods, settlement } from "../../../api/agency";
 import { Balance, Settlement } from "../../../types/settlements";
-import { AgencyCharge } from "../../../types/payments";
 import { Roles } from "../../../types/auth";
 import { UserContext } from "../../../context/UserContext";
 import { formatMoney } from "../../../common/format";
 import { useAgencyApproval } from "../../../common/agency/approval";
 import PaymentModal from "../../../common/payments/PaymentModal";
+import { chargeStart } from "../../../common/payments/paymentChoice";
 import DocumentButton from "../../../common/payments/DocumentButton";
 import SettlementsTable from "../../../common/settlements/SettlementsTable";
 import MySpin from "../../../layout/MySpin";
@@ -39,7 +39,8 @@ const BalanceAgency = () => {
   const [balance, setBalance] = useState<Balance>();
   const [editingAccount, setEditingAccount] = useState(false);
   const [requesting, setRequesting] = useState(false);
-  const [paying, setPaying] = useState<{ settlement: Settlement; intent: AgencyCharge }>();
+  // the settlement the agency owes, paid in the modal
+  const [paying, setPaying] = useState<Settlement>();
   // reloads the tables after a payment
   const [version, setVersion] = useState(0);
 
@@ -70,12 +71,6 @@ const BalanceAgency = () => {
     }
     message.success(t("balance.requested"));
     load();
-  };
-
-  const pay = async (item: Settlement) => {
-    const response = await agencyBalance().paySettlement(item.id);
-    if (response.ok && response.value) setPaying({ settlement: item, intent: response.value });
-    else message.error(response.message);
   };
 
   if (!balance) return <MySpin loading />;
@@ -200,7 +195,7 @@ const BalanceAgency = () => {
                     aria-label={t("settlements.payAmount", {
                       amount: formatMoney(-v.amount, v.currency),
                     })}
-                    onClick={() => pay(v)}
+                    onClick={() => setPaying(v)}
                   />
                 </Tooltip>
               )}
@@ -234,11 +229,16 @@ const BalanceAgency = () => {
         }}
       />
       <PaymentModal
-        clientSecret={paying?.intent.clientSecret}
+        open={!!paying}
         title={t("settlements.payTitle")}
-        amount={paying?.intent.amount ?? 0}
-        currency={paying?.intent.currency ?? "USD"}
-        onPaid={() => agencyBalance().confirmSettlement(paying!.settlement.id)}
+        amount={paying ? -paying.amount : 0}
+        currency={paying?.currency ?? "USD"}
+        methods={() => agencyPaymentMethods().get()}
+        // each payment cancels the previous pending one in the API
+        create={async (options) =>
+          chargeStart(await agencyBalance().paySettlement(paying!.id, options))
+        }
+        onPaid={() => agencyBalance().confirmSettlement(paying!.id)}
         onSuccess={() => {
           setPaying(undefined);
           message.success(t("settlements.paid"));
