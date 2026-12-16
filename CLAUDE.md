@@ -66,6 +66,8 @@ src/
     payments.ts                 Stripe config, default cancellation policy, commission rates
   types/                        API models and form types (services, offers, packages, auth...)
   context/UserProvider.tsx      current user; login/logout keep the token in localStorage
+  context/CartProvider.tsx      the cart of the logged tourist (useCart, CartContext.ts), in
+                                localStorage under cart:<user id>; no cart for other roles
   routes/
     TravelAgencyRouter.tsx      renews the token at start, then /auth/* or the layout
     WebRoute.tsx                routes inside the layout: home, offers, services, /app, /agency
@@ -81,7 +83,9 @@ src/
     app/<entity>/               <Entity>App (table + CRUD) and <Entity>Form (modal)
     agency/                     same pattern for the agency's offers, packages, users, reserves
     show/                       read-only modals of offers and services
-    reserve/                    reservation form and the tourist's reserves
+    cart/                       the cart (/cart) and the checkout (/checkout) of tourists: the
+                                people once, who travels in each item, one payment (POST /Checkout)
+    reserve/                    the counter sale form of agencies and the tourist's reserves
     profile/                    the tourist's profile and saved travelers
   common/                       TableEntities, FilterSearch (desktop/mobile), UploadImage, cards
                                 agency/: profile fields, documents upload and list, status tag,
@@ -141,6 +145,12 @@ src/
   `onFinish` returns `onOk(...)`, so the modal stays open and marks the
   fields when the API rejects (`showApiErrors`, `src/common/apiErrors.ts`).
   Name the fields as the API names them so its `errors` land on them.
+- Tourists book through the cart: `AddToCart` (with `offerCartItem` /
+  `packageCartItem` of `common/cart.ts`) on the catalog, then `/checkout`
+  sends `POST /Checkout` with the people once and, per item, their positions
+  in that list; a payment pending in Stripe is confirmed with
+  `POST /ReserveTourist/{reserveIds[0]}/confirm`. Pages of the cart are tested
+  with `renderWithCart` (`src/test/cart.tsx`).
 - Public catalog pages use `useCatalog` (`src/common/catalog.ts`, model
   `pages/home/offers/HotelOffer.tsx`): one `fetchPage(params, page)` with the
   page's select/expand and its filters (`searchParamsFilters`,
