@@ -13,7 +13,12 @@ import {
   PublicAgency,
   UploadedAgencyDocument,
 } from "../types/agency";
-import { CancellationTier, PaymentIntent } from "../types/payments";
+import {
+  AgencyCharge,
+  CancellationTier,
+  PaymentOptions,
+  SavedPaymentMethod,
+} from "../types/payments";
 import {
   Balance,
   LedgerEntry,
@@ -79,10 +84,12 @@ export const agency = () => ({
     ),
 });
 
-// the registration fee of an approved agency, paid by its admin with Stripe.js
-// (409 if there is nothing to pay); the confirmation answers the profile
+// the registration fee of an approved agency, paid by its admin with a saved
+// method or Stripe.js (409 if there is nothing to pay; each payment cancels
+// the previous pending one); the confirmation answers the profile
 export const agencyFeePayment = () => ({
-  create: () => apiWithToken<unknown, PaymentIntent>("Agency/me/fee/payment", {}, HttpMethods.POST),
+  create: (options: PaymentOptions = { savePaymentMethod: false }) =>
+    apiWithToken<PaymentOptions, AgencyCharge>("Agency/me/fee/payment", options, HttpMethods.POST),
   confirm: () =>
     apiWithToken<unknown, AgencyProfile>("Agency/me/fee/confirm", {}, HttpMethods.POST),
   receipt: () => apiDownload("Agency/me/fee/receipt", "registration-fee.pdf"),
@@ -95,10 +102,10 @@ export const agencyBalance = () => ({
   get: () => apiWithToken<unknown, Balance>("Agency/me/balance", {}),
   requestSettlement: () =>
     apiWithToken("Agency/me/settlements/request", {}, HttpMethods.POST),
-  paySettlement: (id: string) =>
-    apiWithToken<unknown, PaymentIntent>(
+  paySettlement: (id: string, options: PaymentOptions = { savePaymentMethod: false }) =>
+    apiWithToken<PaymentOptions, AgencyCharge>(
       `Agency/me/settlements/${id}/payment`,
-      {},
+      options,
       HttpMethods.POST
     ),
   confirmSettlement: (id: string) =>
@@ -111,6 +118,15 @@ export const agencyBalance = () => ({
       form,
       HttpMethods.PUT
     ),
+});
+
+// the payment methods the agency saved in Stripe paying its fee or its
+// settlements (only their labels), for its admin
+export const agencyPaymentMethods = () => ({
+  get: () => apiWithToken<unknown, SavedPaymentMethod[]>("Agency/me/payment-methods", {}),
+  remove: (id: string) => apiWithToken(`Agency/me/payment-methods/${id}`, {}, HttpMethods.DELETE),
+  setDefault: (id: string) =>
+    apiWithToken(`Agency/me/payment-methods/${id}/default`, {}, HttpMethods.POST),
 });
 
 // the movements (/Ledger) and settlements (/Settlement) of an agency, or of

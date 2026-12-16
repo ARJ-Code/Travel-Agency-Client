@@ -16,7 +16,7 @@ import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
 import { agencyBalance, settlement } from "../../../api/agency";
 import { Balance, Settlement } from "../../../types/settlements";
-import { PaymentIntent } from "../../../types/payments";
+import { AgencyCharge } from "../../../types/payments";
 import { Roles } from "../../../types/auth";
 import { UserContext } from "../../../context/UserContext";
 import { formatMoney } from "../../../common/format";
@@ -39,7 +39,7 @@ const BalanceAgency = () => {
   const [balance, setBalance] = useState<Balance>();
   const [editingAccount, setEditingAccount] = useState(false);
   const [requesting, setRequesting] = useState(false);
-  const [paying, setPaying] = useState<{ settlement: Settlement; intent: PaymentIntent }>();
+  const [paying, setPaying] = useState<{ settlement: Settlement; intent: AgencyCharge }>();
   // reloads the tables after a payment
   const [version, setVersion] = useState(0);
 

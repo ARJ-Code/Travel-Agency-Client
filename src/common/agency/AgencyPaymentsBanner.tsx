@@ -5,7 +5,7 @@ import { Link, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { agencyBalance, agencyFeePayment } from "../../api/agency";
 import { Roles } from "../../types/auth";
-import { PaymentIntent } from "../../types/payments";
+import { AgencyCharge } from "../../types/payments";
 import { formatMoney } from "../format";
 import PaymentModal from "../payments/PaymentModal";
 import { useAgencyApproval } from "./approval";
@@ -22,7 +22,7 @@ const AgencyPaymentsBanner = () => {
   const { pathname } = useLocation();
   const { agencyUser, approved, feePending, overdue, setFeePaid, setOverdue, refresh } =
     useAgencyApproval();
-  const [paying, setPaying] = useState<PaymentIntent>();
+  const [paying, setPaying] = useState<AgencyCharge>();
   const [starting, setStarting] = useState(false);
 
   const role = agencyUser?.role;
