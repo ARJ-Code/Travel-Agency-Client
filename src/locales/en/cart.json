@@ -1,0 +1,28 @@
+{
+  "add": "Add to cart",
+  "inCart": "In cart",
+  "added": "{{name}} added to the cart",
+  "full": "The cart can hold up to {{count}} items",
+  "headerCount_one": "Cart, {{count}} item",
+  "headerCount_other": "Cart, {{count}} items",
+  "page": {
+    "title": "Cart",
+    "empty": "Your cart is empty",
+    "emptyHelp": "Add offers or packages from the catalog and pay them together.",
+    "browseOffers": "Browse offers",
+    "browsePackages": "Browse packages",
+    "offer": "Offer",
+    "package": "Package",
+    "perPerson": "{{price}} per person",
+    "remove": "Remove {{name}}",
+    "removed": "{{name}} removed from the cart",
+    "clear": "Empty the cart",
+    "clearConfirm": "Remove every item of the cart?",
+    "total": "Estimated total",
+    "totalHelp": "For one person in each item; in the checkout you choose who travels in each one.",
+    "checkout": "Checkout",
+    "mixedCurrencies": "The cart has prices in {{currencies}}: one payment takes only one currency, so pay them in separate checkouts.",
+    "left_one": "{{count}} place left",
+    "left_other": "{{count}} places left"
+  }
+}

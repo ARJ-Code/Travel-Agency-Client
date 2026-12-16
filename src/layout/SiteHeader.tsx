@@ -7,6 +7,7 @@ import { useIsMobile } from "../common/responsive";
 import UserMenu from "./UserMenu";
 import ThemeToggle from "./ThemeToggle";
 import LanguageToggle from "./LanguageToggle";
+import CartButton from "./CartButton";
 import { useTranslation } from "react-i18next";
 
 // what you can book, then the catalog of the services they are made of
@@ -54,6 +55,7 @@ const SiteHeader: FC = () => {
         <div className="site-header-end">
           <LanguageToggle />
           <ThemeToggle />
+          <CartButton />
           <UserMenu compact />
         </div>
         <Drawer
@@ -115,6 +117,7 @@ const SiteHeader: FC = () => {
       <div className="site-header-end">
         <LanguageToggle />
         <ThemeToggle />
+        <CartButton />
         <UserMenu />
       </div>
     </header>

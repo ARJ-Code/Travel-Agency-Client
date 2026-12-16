@@ -1,0 +1,28 @@
+{
+  "add": "Añadir al carrito",
+  "inCart": "En el carrito",
+  "added": "{{name}} añadido al carrito",
+  "full": "El carrito admite hasta {{count}} elementos",
+  "headerCount_one": "Carrito, {{count}} elemento",
+  "headerCount_other": "Carrito, {{count}} elementos",
+  "page": {
+    "title": "Carrito",
+    "empty": "Tu carrito está vacío",
+    "emptyHelp": "Añade ofertas o paquetes del catálogo y págalos juntos.",
+    "browseOffers": "Ver ofertas",
+    "browsePackages": "Ver paquetes",
+    "offer": "Oferta",
+    "package": "Paquete",
+    "perPerson": "{{price}} por persona",
+    "remove": "Quitar {{name}}",
+    "removed": "{{name}} quitado del carrito",
+    "clear": "Vaciar el carrito",
+    "clearConfirm": "¿Quitar todos los elementos del carrito?",
+    "total": "Total estimado",
+    "totalHelp": "Para una persona en cada elemento; en el pago eliges quién viaja en cada uno.",
+    "checkout": "Pagar",
+    "mixedCurrencies": "El carrito tiene precios en {{currencies}}: un pago admite una sola moneda, así que págalos por separado.",
+    "left_one": "Queda {{count}} plaza",
+    "left_other": "Quedan {{count}} plazas"
+  }
+}
