@@ -7,6 +7,13 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Countries and nationalities are chosen from the countries of the API
+  (`GET /Country`) in a searchable select, sorted by their name in the
+  language of the app (search without accents): the country of cities and
+  agencies and the nationality of the tourist, travelers, reserves and
+  checkout. They are sent as codes (`countryCode`, `nationalityCode`) and
+  shown by their translated name everywhere (tables, sheets, the public page
+  of an agency).
 - Cart and checkout for tourists: offers and packages have "Add to cart"
   (then "In cart") instead of "Reserve", and the cart (kept in the browser,
   one per tourist) can mix offers and packages of several agencies. A cart

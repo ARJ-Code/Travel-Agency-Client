@@ -9,13 +9,14 @@ import { odataOptions } from "../../../common/odataOptions";
 import FormModal from "../../../common/FormModal";
 import { EntityFormProps } from "../../../common/CrudPage";
 import { useTranslation } from "react-i18next";
+import { countryName } from "../../../common/countries";
 
 dayjs.extend(duration);
 
 // catalog searched in the server while typing
 const cityOptions = odataOptions(city().get, {
-  select: ["id", "name", "country"],
-  label: (x) => `${x.name}, ${x.country}`,
+  select: ["id", "name", "countryCode"],
+  label: (x) => `${x.name}, ${countryName(x.countryCode)}`,
 });
 
 export interface FlightFormData {

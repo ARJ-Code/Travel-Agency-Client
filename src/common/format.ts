@@ -3,6 +3,7 @@ import duration from "dayjs/plugin/duration";
 import { Flight, TouristPlace } from "../types/services";
 import { Package } from "../types/packages";
 import i18n, { currentLanguage } from "../i18n";
+import { countryName } from "./countries";
 
 dayjs.extend(duration);
 
@@ -58,7 +59,7 @@ export const flightLabel = (x: Flight) =>
 
 // the address may already end with the city or the country: don't repeat them
 export const placeAddress = (place: TouristPlace) => {
-  const parts = [place.address, place.city?.name, place.city?.country]
+  const parts = [place.address, place.city?.name, countryName(place.city?.countryCode)]
     .filter((x): x is string => !!x)
     .flatMap((x) => x.split(",").map((y) => y.trim()))
     .filter((x) => x.length > 0);

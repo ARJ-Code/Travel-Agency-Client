@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { GlobalOutlined } from "@ant-design/icons";
 import { City } from "../../../types/services";
 import { DetailModal, DetailSection, MiniEntity } from "../../../common/Showcase";
+import { countryName } from "../../../common/countries";
 
 export interface ShowCityProps {
   open: boolean;
@@ -22,7 +23,7 @@ export const ShowMiniCity: FC<ShowMiniCityProps> = ({ city, ribbon }) => {
     <MiniEntity
       kind={ribbon ?? t("citySheet.kind")}
       title={city.name}
-      subtitle={city.country}
+      subtitle={countryName(city.countryCode)}
       image={city.image.url}
     />
   );
@@ -40,7 +41,7 @@ const ShowCity: FC<ShowCityProps> = ({ open, onOk, city }) => {
       image={city.image.url}
     >
       <DetailSection title={t("citySheet.country")} icon={<GlobalOutlined />}>
-        {city.country}
+        {countryName(city.countryCode)}
       </DetailSection>
     </DetailModal>
   );

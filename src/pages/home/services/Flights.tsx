@@ -13,10 +13,11 @@ import { useTranslation } from "react-i18next";
 import ShowCity, { ShowMiniCity } from "../../show/services/ShowCity";
 import { idParamFilter, useCatalog } from "../../../common/catalog";
 import { odataOptions } from "../../../common/odataOptions";
+import { countryName } from "../../../common/countries";
 
 const cityOptions = odataOptions(city().get, {
-  select: ["id", "name", "country"],
-  label: (p) => `${p.name}, ${p.country}`,
+  select: ["id", "name", "countryCode"],
+  label: (p) => `${p.name}, ${countryName(p.countryCode)}`,
 });
 
 const Flights = () => {
@@ -37,11 +38,11 @@ const Flights = () => {
       select: ["id", "company", "duration"],
       expand: {
         origin: {
-          select: ["name", "country"],
+          select: ["name", "countryCode"],
           expand: { image: { select: ["id", "name", "url"] } },
         },
         destination: {
-          select: ["name", "country"],
+          select: ["name", "countryCode"],
           expand: { image: { select: ["id", "name", "url"] } },
         },
       },

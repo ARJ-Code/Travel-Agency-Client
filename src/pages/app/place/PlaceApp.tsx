@@ -4,6 +4,7 @@ import CrudPage from "../../../common/CrudPage";
 import PlaceForm from "./PlaceForm";
 import ShowPlace from "../../show/services/ShowPlace";
 import { useTranslation } from "react-i18next";
+import { countryName } from "../../../common/countries";
 
 const PlaceApp = () => {
   const { t } = useTranslation("app");
@@ -17,7 +18,7 @@ const PlaceApp = () => {
         select: ["id", "description", "name", "address"],
         expand: {
           image: { select: ["id", "url", "name"] },
-          city: { select: ["id", "name", "country"] },
+          city: { select: ["id", "name", "countryCode"] },
         },
         filter: { Name: { contains: search } },
       })}
@@ -32,7 +33,7 @@ const PlaceApp = () => {
           title: t("shared.address"),
           key: "address",
           render: (v: TouristPlace) =>
-            `${v.address}, ${v.city.name}, ${v.city.country}`,
+            `${v.address}, ${v.city.name}, ${countryName(v.city.countryCode)}`,
         },
       ]}
       Form={PlaceForm}

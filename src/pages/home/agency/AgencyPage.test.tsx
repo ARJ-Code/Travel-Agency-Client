@@ -27,7 +27,7 @@ describe("the public page of an agency", () => {
           description: "Trips around the island",
           logoUrl: null,
           address: "23 and L, Havana",
-          country: "Cuba",
+          countryCode: "CU",
           phone: "+53 7 832 7000",
           contactEmail: "info@sol.com",
           website: "https://sol.com",

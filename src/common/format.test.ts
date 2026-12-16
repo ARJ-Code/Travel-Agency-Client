@@ -15,7 +15,7 @@ describe("format", () => {
   it("writes an address without repeating the city or the country", () => {
     const place = {
       address: "Northern Arizona, United States",
-      city: { name: "Flagstaff", country: "United States" },
+      city: { name: "Flagstaff", countryCode: "US" },
     } as TouristPlace;
 
     expect(placeAddress(place)).toBe(

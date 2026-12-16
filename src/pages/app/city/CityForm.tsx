@@ -6,10 +6,11 @@ import { Image } from "../../../types/api";
 import FormModal from "../../../common/FormModal";
 import { EntityFormProps } from "../../../common/CrudPage";
 import { useTranslation } from "react-i18next";
+import CountrySelect from "../../../common/CountrySelect";
 
 export interface CityFormData {
   name: string;
-  country: string;
+  countryCode: string;
   image: Image;
 }
 
@@ -41,7 +42,7 @@ const CityForm: FC<CityFormProps> = ({ onOk, onCancel, values, open }) => {
         }
         return onOk({
           name: values.name,
-          country: values.country,
+          countryCode: values.countryCode,
           imageId: image.id,
         });
       }}
@@ -54,11 +55,11 @@ const CityForm: FC<CityFormProps> = ({ onOk, onCancel, values, open }) => {
         <Input placeholder={t("cityForm.namePlaceholder")} />
       </Form.Item>
       <Form.Item
-        name="country"
+        name="countryCode"
         label={t("cityForm.country")}
         rules={[{ required: true, message: t("cityForm.introduceCountry") }]}
       >
-        <Input placeholder="Cuba" />
+        <CountrySelect placeholder={t("cityForm.countryPlaceholder")} />
       </Form.Item>
       <Form.Item label={t("shared.image")} required className="span-2">
         <UploadImage setImage={setImage} image={image} />

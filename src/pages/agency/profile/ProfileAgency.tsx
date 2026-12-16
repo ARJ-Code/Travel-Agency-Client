@@ -17,7 +17,7 @@ const toForm = (profile: AgencyProfile): AgencyProfileForm => ({
   name: profile.name,
   legalName: profile.legalName,
   taxId: profile.taxId,
-  country: profile.country,
+  countryCode: profile.countryCode ?? undefined,
   address: profile.address,
   phone: profile.phone,
   contactEmail: profile.contactEmail,

@@ -29,7 +29,7 @@ const TravelerForm: FC<TravelerFormProps> = ({ onOk, onCancel, values, open }) =
         onOk({
           name: values.name,
           identityDocument: values.identityDocument,
-          nationality: values.nationality,
+          nationalityCode: values.nationalityCode,
         })
       }
     >

@@ -3,6 +3,7 @@ import { traveler } from "../../api/tourist";
 import { Traveler } from "../../types/tourist";
 import CrudPage from "../../common/CrudPage";
 import TravelerForm from "./TravelerForm";
+import { countryName } from "../../common/countries";
 
 // the travelers the tourist saved, to pick them when reserving
 const TravelersTourist = () => {
@@ -14,7 +15,7 @@ const TravelersTourist = () => {
       entity={t("travelers.entity")}
       controller={traveler()}
       query={(search) => ({
-        select: ["id", "name", "identityDocument", "nationality"],
+        select: ["id", "name", "identityDocument", "nationalityCode"],
         orderBy: [["name", "asc"]],
         filter: search ? { name: { contains: search } } : undefined,
       })}
@@ -27,15 +28,15 @@ const TravelersTourist = () => {
         },
         {
           title: t("travelers.nationality"),
-          key: "nationality",
-          render: (v: Traveler) => v.nationality,
+          key: "nationalityCode",
+          render: (v: Traveler) => countryName(v.nationalityCode),
         },
       ]}
       Form={TravelerForm}
       toFormValues={(v) => ({
         name: v.name,
         identityDocument: v.identityDocument,
-        nationality: v.nationality,
+        nationalityCode: v.nationalityCode,
       })}
     />
   );

@@ -39,7 +39,7 @@ const AgencyRegister = () => {
       nameAgency: values.nameAgency,
       legalName: values.legalName,
       taxId: values.taxId,
-      country: values.country,
+      countryCode: values.countryCode,
       address: values.address,
       phone: values.phone,
       contactEmail: values.contactEmail,

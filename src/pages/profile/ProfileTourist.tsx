@@ -47,7 +47,7 @@ const ProfileTourist = () => {
       userIdentity: {
         name: values.userIdentity.name,
         identityDocument: values.userIdentity.identityDocument,
-        nationality: values.userIdentity.nationality,
+        nationalityCode: values.userIdentity.nationalityCode,
       },
       currentPassword: newEmail ? values.currentPassword : undefined,
     });

@@ -11,13 +11,15 @@ export interface UserIdentity {
   id: string;
   name: string;
   identityDocument: string;
-  nationality: string;
+  // the country that issued the document (ISO 3166-1 alpha-2, CU)
+  nationalityCode: string;
 }
 
 export interface UserIdentityForm {
   name: string;
   identityDocument: string;
-  nationality: string;
+  // the country that issued the document (ISO 3166-1 alpha-2, CU)
+  nationalityCode: string;
 }
 
 export interface UserTouristContext extends User {
@@ -64,7 +66,7 @@ export interface AgencyRegisterForm {
   nameAgency: string;
   legalName: string;
   taxId: string;
-  country: string;
+  countryCode: string;
   address: string;
   phone: string;
   contactEmail: string;

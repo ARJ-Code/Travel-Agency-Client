@@ -32,7 +32,7 @@ type NewPeople = Record<string, Partial<UserIdentityForm> | undefined>;
 const identityOf = (v: Partial<UserIdentityForm> = {}): UserIdentityForm => ({
   name: v.name ?? "",
   identityDocument: v.identityDocument ?? "",
-  nationality: v.nationality ?? "",
+  nationalityCode: v.nationalityCode ?? "",
 });
 
 // The checkout of the cart, a page of its own: the people of the trip once,

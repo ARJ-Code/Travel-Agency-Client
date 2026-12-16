@@ -4,6 +4,7 @@ import { FC, useRef } from "react";
 import { useReactToPrint } from "react-to-print";
 import { useTranslation } from "react-i18next";
 import PrintDocument from "../../common/PrintDocument";
+import { countryName } from "../../common/countries";
 
 export interface ShowUsersInReserveProps {
   users: UserIdentity[];
@@ -55,8 +56,8 @@ const ShowUsersInReserve: FC<ShowUsersInReserveProps> = ({
                   },
                   {
                     title: t("showUsers.nationality"),
-                    key: "nationality",
-                    render: (v: UserIdentity) => <>{v.nationality}</>,
+                    key: "nationalityCode",
+                    render: (v: UserIdentity) => <>{countryName(v.nationalityCode)}</>,
                   },
                 ]}
               />

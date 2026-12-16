@@ -39,7 +39,8 @@
     "uploadImage": "Sube una imagen de la ciudad",
     "namePlaceholder": "La Habana",
     "country": "País",
-    "introduceCountry": "Escribe el país"
+    "introduceCountry": "Elige el país",
+    "countryPlaceholder": "Elige un país"
   },
   "excursion": {
     "title": "Excursiones",

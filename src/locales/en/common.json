@@ -181,7 +181,7 @@
     "introduceName": "Introduce the name of the agency",
     "introduceLegalName": "Introduce the legal name",
     "introduceTaxId": "Introduce the tax id",
-    "introduceCountry": "Introduce the country",
+    "introduceCountry": "Choose the country",
     "introduceAddress": "Introduce the address",
     "introducePhone": "Introduce the phone",
     "introduceContactEmail": "Introduce the contact email",

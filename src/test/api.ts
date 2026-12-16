@@ -4,6 +4,11 @@ import { vi } from "vitest";
 // case, as in ASP.NET) answers its body; "POST AgencyDocument" answers only
 // that method, before the route without one. The calls are kept to check what
 // the page asked for.
+// GET /Country unless a test answers it: the countries of the selects
+const countries: { status?: number; body?: unknown; total?: number } = {
+  body: ["CU", "ES", "MX", "US"].map((code) => ({ code })),
+};
+
 export const fakeApi = (
   routes: Record<string, { status?: number; body?: unknown; total?: number }>
 ) =>
@@ -13,7 +18,7 @@ export const fakeApi = (
     const method = (init?.method ?? "GET").toLowerCase();
     const find = (key: string) =>
       Object.entries(routes).find(([name]) => name.toLowerCase() === key)?.[1];
-    const route = find(`${method} ${path}`) ?? find(path);
+    const route = find(`${method} ${path}`) ?? find(path) ?? (path === "country" ? countries : undefined);
     if (!route) return new Response(JSON.stringify([]), { status: 200 });
 
     const headers: Record<string, string> = {};

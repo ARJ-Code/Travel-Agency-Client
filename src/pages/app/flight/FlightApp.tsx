@@ -20,11 +20,11 @@ const FlightApp = () => {
         select: ["id", "duration", "company", "originId", "destinationId"],
         expand: {
           origin: {
-            select: ["name", "country"],
+            select: ["name", "countryCode"],
             expand: { image: { select: ["id", "name", "url"] } },
           },
           destination: {
-            select: ["name", "country"],
+            select: ["name", "countryCode"],
             expand: { image: { select: ["id", "name", "url"] } },
           },
         },

@@ -5,14 +5,16 @@ export interface City {
   isActive?: boolean;
   name: string;
   id: string;
-  country: string;
+  // ISO 3166-1 alpha-2 (CU): its name with countryName
+  countryCode: string;
   imageId: string;
   image: Image;
 }
 
 export interface CityFormType {
   name: string;
-  country: string;
+  // ISO 3166-1 alpha-2 (CU): its name with countryName
+  countryCode: string;
   imageId: string;
 }
 

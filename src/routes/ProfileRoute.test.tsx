@@ -21,7 +21,7 @@ describe("the account of a tourist", () => {
       "fetch",
       fakeApi({
         Traveler: {
-          body: [{ id: "r1", name: "Luis Gómez", identityDocument: "B456", nationality: "Cuban" }],
+          body: [{ id: "r1", name: "Luis Gómez", identityDocument: "B456", nationalityCode: "CU" }],
           total: 1,
         },
       })

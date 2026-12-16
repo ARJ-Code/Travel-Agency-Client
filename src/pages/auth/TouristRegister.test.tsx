@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router";
 import TouristRegister from "./TouristRegister";
 import { UserProvider } from "../../context/UserProvider";
 import { fakeApi } from "../../test/api";
+import { chooseCountry } from "../../test/countries";
 
 const type = (label: string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -39,20 +40,20 @@ describe("the register of a tourist", () => {
     type("Password", "secret12");
     type("Repeat the password", "secret12");
     type("Identity document or passport", "x");
-    type("Nationality", "Cuban");
+    await chooseCountry("Nationality", "Cuba");
     fireEvent.click(screen.getByRole("button", { name: "Create account" }));
 
     expect(
       await screen.findByText("The document is not valid")
     ).toBeInTheDocument();
 
-    const [, init] = api.mock.calls[0] as unknown as [string, RequestInit];
+    const [, init] = api.mock.calls.find(([url]) => /register\/tourist/.test(url.toString())) as unknown as [string, RequestInit];
     expect(JSON.parse(init.body as string)).toMatchObject({
       name: "Ana García",
       userIdentity: {
         name: "Ana García",
         identityDocument: "x",
-        nationality: "Cuban",
+        nationalityCode: "CU",
       },
     });
   });

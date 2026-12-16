@@ -10,7 +10,7 @@ const profile = {
   name: "Sol Travel",
   legalName: "Sol Travel S.A.",
   taxId: "TX-123",
-  country: "Cuba",
+  countryCode: "CU",
   address: "23 and L, Havana",
   phone: "+53 7 832 7000",
   contactEmail: "info@sol.com",

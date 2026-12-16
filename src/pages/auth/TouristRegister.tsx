@@ -8,6 +8,7 @@ import { Link, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { showApiErrors } from "../../common/apiErrors";
 import { UserIdentityForm } from "../../types/auth";
+import CountrySelect from "../../common/CountrySelect";
 
 // the identity is nested as the API names it, so its errors land on the fields
 interface TouristRegisterData {
@@ -95,13 +96,13 @@ const TouristRegister = () => {
               <Input placeholder="85010112345" />
             </Form.Item>
             <Form.Item
-              name={["userIdentity", "nationality"]}
+              name={["userIdentity", "nationalityCode"]}
               label={t("touristRegister.nationality")}
               rules={[
                 { required: true, message: t("touristRegister.introduceNationality") },
               ]}
             >
-              <Input autoComplete="country-name" placeholder={t("touristRegister.nationalityPlaceholder")} />
+              <CountrySelect placeholder={t("touristRegister.nationalityPlaceholder")} />
             </Form.Item>
           </div>
         </fieldset>

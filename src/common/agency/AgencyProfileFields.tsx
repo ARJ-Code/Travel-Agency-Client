@@ -2,6 +2,7 @@ import { FC } from "react";
 import { Form, Input, InputNumber } from "antd";
 import { useTranslation } from "react-i18next";
 import LogoUpload from "./LogoUpload";
+import CountrySelect from "../CountrySelect";
 
 // the phone of an agency, as the API validates it
 export const phonePattern = /^\+?[0-9 ()-]{6,30}$/;
@@ -56,11 +57,11 @@ const AgencyProfileFields: FC<AgencyProfileFieldsProps> = ({
         <Input disabled={locked} />
       </Form.Item>
       <Form.Item
-        name="country"
+        name="countryCode"
         label={t("agencyFields.country")}
-        rules={[required(t("agencyFields.introduceCountry")), { max: 100, message: t("agencyFields.tooLong", { max: 100 }) }]}
+        rules={[required(t("agencyFields.introduceCountry"))]}
       >
-        <Input disabled={locked} autoComplete="country-name" />
+        <CountrySelect disabled={locked} />
       </Form.Item>
       {sensitive === "readonly" && !disabled && (
         <p className="span-2 agency-locked-note">{t("agencyFields.lockedNote")}</p>

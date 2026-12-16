@@ -11,7 +11,7 @@ describe("the cities of the admin panel", () => {
   beforeEach(() => {
     api = fakeApi({
       City: {
-        body: [{ id: "c1", name: "Havana", country: "Cuba", image }],
+        body: [{ id: "c1", name: "Havana", countryCode: "CU", image }],
         total: 31,
       },
       "City/c1": { status: 204 },

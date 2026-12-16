@@ -1,5 +1,6 @@
 import { FC } from "react";
 import { Col, Form, Input, Row } from "antd";
+import CountrySelect from "./CountrySelect";
 import { useTranslation } from "react-i18next";
 
 // the name, identity document and nationality of a person, side by side on
@@ -34,11 +35,11 @@ const IdentityFields: FC<{
       </Col>
       <Col xs={24} md={8}>
         <Form.Item
-          name={[...path, "nationality"]}
+          name={[...path, "nationalityCode"]}
           label={t("identity.nationality")}
           rules={[{ required: true, message: t("identity.nationalityRequired") }]}
         >
-          <Input placeholder={t("identity.nationalityPlaceholder")} disabled={disabled} />
+          <CountrySelect placeholder={t("identity.nationalityPlaceholder")} disabled={disabled} />
         </Form.Item>
       </Col>
     </Row>

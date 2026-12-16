@@ -13,7 +13,7 @@ import DocumentButton from "../../../common/payments/DocumentButton";
 import ReservesTable from "../../reserve/ReservesTable";
 import RefundReserveForm, { RefundTarget } from "./RefundReserveForm";
 
-const people = { select: ["id", "identityDocument", "name", "nationality"] };
+const people = { select: ["id", "identityDocument", "name", "nationalityCode"] };
 const packageInfo = { select: ["name", "isSingleOffer"] };
 const paymentFields = ["price", "currency", "status", "refundedAmount", "provider"];
 
