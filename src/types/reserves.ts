@@ -56,14 +56,5 @@ export interface ReserveFormType {
   travelDate?: string;
 }
 
-export interface ReserveOnlineForm extends ReserveFormType {
-  // saved travelers (/Traveler) that also travel
-  travelerIds: string[];
-  // a saved payment method (our id), charged at once; without it the tourist
-  // pays with Stripe.js
-  paymentMethodId?: string;
-  // save the method of this payment for the next reserves
-  savePaymentMethod: boolean;
-}
 
 export type ReserveTicketForm = ReserveFormType;

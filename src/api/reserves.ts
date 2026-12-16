@@ -5,12 +5,7 @@ import {
   apiSingleOdataWithToken,
   apiWithToken,
 } from "./fetch";
-import {
-  ReserveFormType,
-  ReserveOnline,
-  ReserveOnlineForm,
-  ReserveTicket,
-} from "../types/reserves";
+import { ReserveFormType, ReserveOnline, ReserveTicket } from "../types/reserves";
 import {
   CancellationPreview,
   CancellationResult,
@@ -54,8 +49,9 @@ export const reserveTicket = () => {
   return { get, getById, create, ...documents(controller) };
 };
 
-// the reserves of tourists, paid with Stripe: created PendingPayment (unless a
-// saved method pays them at once), paid with Stripe.js and confirmed
+// the reserves of tourists, made by the checkout of their cart (checkout()):
+// PendingPayment (unless a saved method paid them at once) until they are paid
+// with Stripe.js and confirmed
 export const reserveOnline = () => {
   const controller = "reserveTourist";
   const get = (odataQuery: Partial<QueryOptions<ReserveOnline>>) =>
@@ -66,9 +62,8 @@ export const reserveOnline = () => {
   ) =>
     apiSingleOdataWithToken<ReserveOnline>(`${controller}/${id}`, odataQuery);
 
-  const create = (form: ReserveOnlineForm) =>
-    apiWithToken<ReserveOnlineForm, ReserveResult>(controller, form, HttpMethods.POST);
-  // after paying with Stripe.js (400 with the reason if it is not paid)
+  // after paying with Stripe.js (400 with the reason if it is not paid); one
+  // reserve of a checkout confirms all of them
   const confirm = (id: string) =>
     apiWithToken<unknown, ReserveResult>(`${controller}/${id}/confirm`, {}, HttpMethods.POST);
   // the clientSecret of a reserve still pending payment, to resume it (409 if
@@ -79,7 +74,7 @@ export const reserveOnline = () => {
   const cancellation = (id: string) =>
     apiWithToken<unknown, CancellationPreview>(`${controller}/${id}/cancellation`, {});
 
-  return { get, getById, create, confirm, payment, cancellation, ...documents(controller) };
+  return { get, getById, confirm, payment, cancellation, ...documents(controller) };
 };
 
 // the cart of a tourist reserved at once and paid with one payment: confirm it

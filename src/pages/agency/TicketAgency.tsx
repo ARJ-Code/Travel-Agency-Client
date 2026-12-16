@@ -220,7 +220,6 @@ const TicketAgency = () => {
       )}
       {reserving && (
         <ReserveForm
-          isOnline={false}
           availability={getPackageAvailability(reserving)}
           dates={packageDates(reserving)}
           open={true}
