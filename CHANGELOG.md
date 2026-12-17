@@ -16,7 +16,11 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   checkout. They are sent as codes (`countryCode`, `nationalityCode`) and
   shown by their translated name everywhere (tables, sheets, the public page
   of an agency).
-- Search trips from the home page by destination, dates and party size. Search results support price and product filters, sorting and pagination.
+- Search trips from the hero of the home page by destination, dates and party size. The results page keeps
+  that bar on top, puts type, price per person, country and text filters in a side panel (a toggle on
+  phones), sorts by lowest price, soonest or most liked, and shows each trip as a catalog pass with its
+  agency, places left and reactions, paginated in the server. Details opens the same detail
+  as the catalog (offer or package, read by its id).
 - Cart and checkout for tourists: offers and packages have "Add to cart"
   (then "In cart") instead of "Reserve", and the cart (kept in the browser,
   one per tourist) can mix offers and packages of several agencies. A cart

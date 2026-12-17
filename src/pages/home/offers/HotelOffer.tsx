@@ -1,3 +1,4 @@
+import { hotelOfferQuery } from "../../../common/offers/queries";
 import { Col, Row } from "antd";
 import { useTranslation } from "react-i18next";
 import { useContext, useState } from "react";
@@ -50,35 +51,7 @@ const HotelOffer = () => {
     useCatalog<HotelOfferType>((params, page) =>
       get({
         ...page,
-        select: [
-          "id",
-          "availability",
-          "reserved",
-          "name",
-          "description",
-          "startDate",
-          "endDate",
-          "saleUntil",
-          "price",
-          "currency",
-          "agencyId",
-        ],
-        expand: {
-          image: { select: ["id", "name", "url"] },
-          hotel: {
-            select: ["id", "name", "category"],
-            expand: {
-              image: { select: ["id", "name", "url"] },
-
-              touristPlace: {
-                select: ["name", "description"],
-                expand: { image: { select: ["id", "name", "url"] } },
-              },
-            },
-          },
-          reactions: { select: ["reactionState", "touristId", "id"] },
-          facilities: { select: ["id", "name"] },
-        },
+        ...hotelOfferQuery,
         filter: {
           and: [
             ...idParamFilter(params, "hotel", "hotel"),

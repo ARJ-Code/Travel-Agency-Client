@@ -1,3 +1,4 @@
+import { packageQuery } from "../../../common/offers/queries";
 import { Col, Row } from "antd";
 import { useTranslation } from "react-i18next";
 import ShowEntities from "../../../common/ShowEntities";
@@ -103,88 +104,7 @@ const PackageOffer = () => {
 
       return get({
         ...page,
-        select: ["id", "description", "name", "discount", "price", "currency"],
-        expand: {
-          flightOffers: {
-            select: [
-              "name",
-              "price",
-              "currency",
-              "startDate",
-              "description",
-              "endDate",
-              "saleUntil",
-              "type",
-              "availability",
-              "reserved",
-              "agencyId",
-            ],
-            expand: {
-              image: { select: ["id", "name", "url"] },
-              flight: {
-                select: ["company", "duration"],
-                expand: {
-                  origin: {
-                    select: ["name", "countryCode"],
-                  },
-                  destination: {
-                    select: ["name", "countryCode"],
-                  },
-                },
-              },
-              facilities: { select: ["name"] },
-            },
-          },
-          hotelOffers: {
-            select: [
-              "name",
-              "price",
-              "currency",
-              "startDate",
-              "description",
-              "endDate",
-              "saleUntil",
-              "type",
-              "availability",
-              "reserved",
-              "agencyId",
-            ],
-            expand: {
-              image: { select: ["id", "name", "url"] },
-              hotel: {
-                select: ["name", "category"],
-                expand: { image: { select: ["id", "name", "url"] } },
-              },
-              facilities: { select: ["name"] },
-            },
-          },
-          excursionOffers: {
-            select: [
-              "name",
-              "price",
-              "currency",
-              "startDate",
-              "description",
-              "endDate",
-              "saleUntil",
-              "type",
-              "availability",
-              "reserved",
-              "agencyId",
-            ],
-            expand: {
-              image: { select: ["id", "name", "url"] },
-              excursion: {
-                select: ["name"],
-                expand: {
-                  hotels: { select: ["id"] },
-                  image: { select: ["id", "name", "url"] },
-                },
-              },
-              facilities: { select: ["name"] },
-            },
-          },
-        },
+        ...packageQuery,
         filter: {
           and: [
             ...containsOfferFilter(params, "excursionOffer", "excursionOffers"),

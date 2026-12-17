@@ -47,7 +47,7 @@
 .landing-hero-content {
   position: relative;
   z-index: 1;
-  max-width: 720px;
+  width: min(100%, 1040px);
   padding: 0 48px 120px;
   color: white;
 }
@@ -77,41 +77,6 @@
   font-size: 18px;
   line-height: 1.55;
   color: rgba(255, 255, 255, 0.86);
-}
-
-.landing-ctas {
-  margin-top: 28px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.ant-btn.landing-cta-primary {
-  background: var(--sun);
-  border-color: var(--sun);
-  color: var(--midnight);
-  font-weight: 600;
-
-  &:hover,
-  &:focus-visible {
-    background: #f6c461 !important;
-    border-color: #f6c461 !important;
-    color: var(--midnight) !important;
-  }
-}
-
-.ant-btn.landing-cta-secondary {
-  background: #fff;
-  border-color: #fff;
-  color: var(--midnight);
-  font-weight: 600;
-
-  &:hover,
-  &:focus-visible {
-    background: #f2f3f8 !important;
-    border-color: #f2f3f8 !important;
-    color: var(--midnight) !important;
-  }
 }
 
 // the categories overlap the bottom of the hero
@@ -281,23 +246,4 @@
 :root[data-theme="dark"] .landing-agencies {
   background: var(--surface);
   border: 1px solid var(--line);
-}
-
-.product-search, .landing > .product-filters {
-  width: min(100%, 1120px);
-  margin: 1.5rem auto;
-  padding-inline: 1rem;
-}
-.landing > .product-filters {
-  margin-top: 2.5rem;
-}
-.product-filters .ant-form-item {
-  margin-bottom: 0;
-}
-.product-results {
-  display: grid;
-  gap: 1rem;
-  margin-block: 1.5rem;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-  .ant-card-cover img { height: 10rem; object-fit: cover; }
 }

@@ -1,3 +1,4 @@
+import { excursionOfferQuery } from "../../../common/offers/queries";
 import { Col, Row } from "antd";
 import { useTranslation } from "react-i18next";
 import ShowEntities from "../../../common/ShowEntities";
@@ -52,48 +53,7 @@ const ExcursionOffer = () => {
     useCatalog<ExcursionOfferType>((params, page) =>
       get({
         ...page,
-        select: [
-          "id",
-          "availability",
-          "reserved",
-          "name",
-          "description",
-          "startDate",
-          "endDate",
-          "saleUntil",
-          "price",
-          "currency",
-          "agencyId",
-        ],
-        expand: {
-          image: { select: ["id", "name", "url"] },
-          excursion: {
-            select: ["id", "name"],
-            expand: {
-              image: { select: ["id", "name", "url"] },
-              places: {
-                select: ["id", "name"],
-                expand: {
-                  image: { select: ["id", "name", "url"] },
-                },
-              },
-              activities: {
-                select: ["id", "name"],
-                expand: {
-                  image: { select: ["id", "name", "url"] },
-                },
-              },
-              hotels: {
-                select: ["id", "name"],
-                expand: {
-                  image: { select: ["id", "name", "url"] },
-                },
-              },
-            },
-          },
-          reactions: { select: ["reactionState", "touristId", "id"] },
-          facilities: { select: ["id", "name"] },
-        },
+        ...excursionOfferQuery,
         filter: {
           and: [
             ...idParamFilter(params, "excursion", "excursion"),

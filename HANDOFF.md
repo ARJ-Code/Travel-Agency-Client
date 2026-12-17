@@ -10,5 +10,5 @@
 ## feature/phase4-product
 
 - Phase 4 adds dated offer and package republication in the agency panel and paginated public search from the landing page and navigation. The API contract lives on the matching backend branch.
-- Changes are local. Review against develop before merging the backend and then the client.
-- Combined verification passed frozen install, lint, production build and all 170 client tests.
+- Review pass (Claude, uncommitted): search split into `SearchBar`, `SearchForm` (landing hero), `searchQuery.ts` and `SearchResults` (side filters, sort, `ShowEntities` passes, page size in the URL); styles in `styles/pages/_search.scss`, old CTA styles removed. Details of a result: `SearchDetail` reads it with the catalog queries, now shared in `common/offers/queries.ts`. "Clear search" over the bar resets everything. Lint, build and all 172 tests pass.
+- Next: commit, push, PR to develop after the backend PR.

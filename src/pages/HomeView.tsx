@@ -109,21 +109,8 @@ const HomeView: React.FC = () => {
         <div className="landing-hero-content">
           <h1 className="landing-title">{t("landing.title")}</h1>
           <p className="landing-lead">{t("landing.lead")}</p>
-          <div className="landing-ctas">
-            <Button
-              size="large"
-              className="landing-cta-primary"
-              onClick={() => navigate("/offer/hotel")}
-            >
-              {t("landing.seeOffers")}
-            </Button>
-            <Button
-              size="large"
-              className="landing-cta-secondary"
-              onClick={() => navigate("/package")}
-            >
-              {t("landing.seePackages")}
-            </Button>
+          <div className="landing-search">
+            <SearchForm />
           </div>
         </div>
       </section>
@@ -141,8 +128,6 @@ const HomeView: React.FC = () => {
           </button>
         ))}
       </nav>
-
-      <SearchForm />
 
       {!user && (
         <section className="landing-agencies">
