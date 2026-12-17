@@ -35,7 +35,7 @@ export default function SearchForm({ filters, expanded = false }: {
         <Form.Item label={t("type")} name="type"><Select allowClear options={options(["hotel","flight","excursion","package"])} /></Form.Item>
         <Form.Item label={t("sort")} name="sort"><Select allowClear options={options(["price","startDate","popularity"])} /></Form.Item>
       </>}
-      <Button htmlType="submit" type="primary" icon={<SearchOutlined />}>{t("submit")}</Button>
+      <Button htmlType="submit" type="primary" icon={<SearchOutlined aria-hidden="true" />}>{t("submit")}</Button>
     </Form>
   );
 }

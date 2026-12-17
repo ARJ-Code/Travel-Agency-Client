@@ -25,7 +25,7 @@ it("searches from the landing form, pages on the server and resets the page when
   expect(lastQuery()?.get("city")).toBe("Samaná");
   expect(lastQuery()?.get("people")).toBe("3");
   expect(lastQuery()?.get("$count")).toBe("true");
-  fireEvent.click(screen.getByTitle("2"));
+  fireEvent.click(screen.getByRole("button", { name: "Page 2" }));
   await waitFor(() => expect(lastQuery()?.get("$skip")).toBe("12"));
   fireEvent.change(screen.getByLabelText("Maximum price"), { target: { value: "20" } });
   fireEvent.click(screen.getByRole("button", { name: "Search" }));
