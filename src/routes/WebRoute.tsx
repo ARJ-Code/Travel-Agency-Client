@@ -6,6 +6,7 @@ import { Roles } from "../types/auth";
 import PageLoading from "../layout/PageLoading";
 
 // every area is loaded when it is first visited; the landing comes with the app
+const SearchResults = lazy(() => import("../pages/search/SearchResults"));
 const OfferRoute = lazy(() => import("./OfferRoute"));
 const ServiceRoute = lazy(() => import("./ServiceRoute"));
 const Packages = lazy(() => import("../pages/home/packages/Packages"));
@@ -21,6 +22,7 @@ export const WebRouter = () => {
   return (
     <Suspense fallback={<PageLoading />}>
       <Routes>
+        <Route path="/search" element={<SearchResults />} />
         <Route path="/offer/*" element={<OfferRoute />}></Route>
         <Route path="/service/*" element={<ServiceRoute />}></Route>
         <Route path="/package" element={<Packages />}></Route>

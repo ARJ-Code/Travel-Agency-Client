@@ -47,7 +47,7 @@
 .landing-hero-content {
   position: relative;
   z-index: 1;
-  max-width: 720px;
+  width: min(100%, 1040px);
   padding: 0 48px 120px;
   color: white;
 }
@@ -77,27 +77,6 @@
   font-size: 18px;
   line-height: 1.55;
   color: rgba(255, 255, 255, 0.86);
-}
-
-.landing-ctas {
-  margin-top: 28px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.ant-btn.landing-cta-primary {
-  background: var(--sun);
-  border-color: var(--sun);
-  color: var(--midnight);
-  font-weight: 600;
-
-  &:hover,
-  &:focus-visible {
-    background: #f6c461 !important;
-    border-color: #f6c461 !important;
-    color: var(--midnight) !important;
-  }
 }
 
 // the categories overlap the bottom of the hero

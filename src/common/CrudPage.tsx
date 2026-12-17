@@ -56,6 +56,7 @@ export interface CrudPageProps<T extends { id: string; isActive?: boolean }, F, 
   // the values of the form to edit an element; without it there is no Edit
   toFormValues?: (value: T) => V;
   renderShow?: (value: T, open: boolean, onClose: () => void) => ReactNode;
+  rowAction?: (value: T, reload: () => void) => ReactNode;
   canCreate?: boolean;
   // why the user cannot create, edit, delete or switch now (an agency not
   // approved yet): those actions are disabled with it as their tooltip
@@ -75,6 +76,7 @@ function CrudPage<T extends { id: string; isActive?: boolean }, F, V>({
   Form,
   toFormValues,
   renderShow,
+  rowAction,
   canCreate = true,
   lockedReason,
 }: CrudPageProps<T, F, V>) {
@@ -189,6 +191,7 @@ function CrudPage<T extends { id: string; isActive?: boolean }, F, V>({
     fixed: "right",
     render: (value: T) => (
       <Space size={2}>
+        {rowAction?.(value, () => tableRef.current.reload())}
         {renderShow && (
           <Tooltip title={t("crudPage.show")}>
             <Button

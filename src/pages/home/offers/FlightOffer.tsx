@@ -1,3 +1,4 @@
+import { flightOfferQuery } from "../../../common/offers/queries";
 import { Col, Row } from "antd";
 import { useTranslation } from "react-i18next";
 import ShowEntities from "../../../common/ShowEntities";
@@ -67,37 +68,7 @@ const FlightOffer = () => {
     useCatalog<FlightOfferType>((params, page) =>
       get({
         ...page,
-        select: [
-          "id",
-          "availability",
-          "reserved",
-          "name",
-          "description",
-          "startDate",
-          "endDate",
-          "saleUntil",
-          "price",
-          "currency",
-          "agencyId",
-        ],
-        expand: {
-          image: { select: ["id", "name", "url"] },
-          flight: {
-            select: ["id", "company", "duration"],
-            expand: {
-              origin: {
-                select: ["name", "countryCode"],
-                expand: { image: { select: ["id", "name", "url"] } },
-              },
-              destination: {
-                select: ["name", "countryCode"],
-                expand: { image: { select: ["id", "name", "url"] } },
-              },
-            },
-          },
-          reactions: { select: ["reactionState", "touristId", "id"] },
-          facilities: { select: ["id", "name"] },
-        },
+        ...flightOfferQuery,
         filter: {
           and: [
             ...idParamFilter(params, "flight", "flight"),

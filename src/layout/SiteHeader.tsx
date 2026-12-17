@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 // what you can book, then the catalog of the services they are made of
 // label: the key of its text
 const offerLinks = [
+  { to: "/search", label: "search:submit" },
   { to: "/offer/hotel", label: "nav.hotels" },
   { to: "/offer/excursion", label: "nav.excursions" },
   { to: "/offer/flight", label: "nav.flights" },

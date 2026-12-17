@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { Image } from "../types/api";
 import { getRandomImage } from "../api/image";
 import { UserContext } from "../context/UserContext";
+import SearchForm from "./search/SearchForm";
 import logo from "../assets/logo.jpg";
 
 const initial: Image[] = [
@@ -108,21 +109,8 @@ const HomeView: React.FC = () => {
         <div className="landing-hero-content">
           <h1 className="landing-title">{t("landing.title")}</h1>
           <p className="landing-lead">{t("landing.lead")}</p>
-          <div className="landing-ctas">
-            <Button
-              size="large"
-              className="landing-cta-primary"
-              onClick={() => navigate("/offer/hotel")}
-            >
-              {t("landing.seeOffers")}
-            </Button>
-            <Button
-              size="large"
-              ghost
-              onClick={() => navigate("/package")}
-            >
-              {t("landing.seePackages")}
-            </Button>
+          <div className="landing-search">
+            <SearchForm />
           </div>
         </div>
       </section>
