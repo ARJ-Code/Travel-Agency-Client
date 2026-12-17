@@ -3,7 +3,9 @@ import {
   AuditOutlined,
   BankOutlined,
   CompassOutlined,
+  DashboardOutlined,
   DatabaseOutlined,
+  LineChartOutlined,
   DollarOutlined,
   EnvironmentOutlined,
   InboxOutlined,
@@ -23,13 +25,19 @@ import { TFunction } from "i18next";
 import { Roles } from "../types/auth";
 import { PanelSection } from "./SectionLayout";
 
-export type AppSectionKey = "services" | "catalog" | "accounts" | "finance";
+export type AppSectionKey = "overview" | "services" | "catalog" | "accounts" | "finance";
 export type AppSection = PanelSection<AppSectionKey>;
 
 // The sections of the admin panel of the platform and their pages, for a
 // role: the submenus of MySider and the nav over the pages of each one
 // (AppRouter). Every page is its own route and holds at most one table.
 export const appSections = (t: TFunction, role: Roles | undefined): AppSection[] => [
+  {
+    key: "overview",
+    title: t("sider.groups.overview"),
+    icon: <DashboardOutlined />,
+    links: [{ to: "/app/overview/dashboard", label: t("sider.dashboard"), icon: <LineChartOutlined /> }],
+  },
   {
     key: "services",
     title: t("sider.groups.services"),

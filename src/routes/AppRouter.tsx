@@ -18,6 +18,7 @@ import AgencyFeeApp from "../pages/app/settings/AgencyFeeApp";
 import CommissionsApp from "../pages/app/settings/CommissionsApp";
 import SettlementsApp from "../pages/app/settlements/SettlementsApp";
 import SettlementRequests from "../pages/app/settlements/SettlementRequests";
+import DashboardApp from "../pages/app/dashboard/DashboardApp";
 import SectionLayout from "../common/SectionLayout";
 import { appSections, AppSectionKey } from "../common/appSections";
 
@@ -52,6 +53,11 @@ const AppRoute = () => {
 
   return (
     <Routes>
+      <Route path="overview" element={layout("overview")}>
+        <Route index element={<Navigate to="dashboard" replace />} />
+        <Route path="dashboard" element={<DashboardApp />} />
+      </Route>
+
       <Route path="services" element={layout("services")}>
         <Route index element={<Navigate to="hotels" replace />} />
         <Route path="hotels" element={<HotelApp />} />
@@ -95,7 +101,7 @@ const AppRoute = () => {
       {moved.map(([from, to]) => (
         <Route key={from} path={from} element={<Navigate to={`/app/${to}`} replace />} />
       ))}
-      <Route path="*" element={<Navigate to="/app/services/hotels" replace />} />
+      <Route path="*" element={<Navigate to="/app/overview/dashboard" replace />} />
     </Routes>
   );
 };

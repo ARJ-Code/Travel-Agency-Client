@@ -3,6 +3,8 @@ import {
   AppstoreOutlined,
   BankOutlined,
   CalendarOutlined,
+  DashboardOutlined,
+  LineChartOutlined,
   DollarOutlined,
   SettingOutlined,
   AuditOutlined,
@@ -26,7 +28,13 @@ import { TFunction } from "i18next";
 import { Roles } from "../types/auth";
 import { PanelSection } from "./SectionLayout";
 
-export type AgencySectionKey = "sales" | "reserves" | "catalog" | "finance" | "settings";
+export type AgencySectionKey =
+  | "overview"
+  | "sales"
+  | "reserves"
+  | "catalog"
+  | "finance"
+  | "settings";
 
 export type AgencySection = PanelSection<AgencySectionKey>;
 
@@ -63,6 +71,15 @@ export const agencySections = (
       ],
     },
   ];
+
+  // the dashboard of the agency: its admin and managers (its employees only sell)
+  if (manager)
+    sections.unshift({
+      key: "overview",
+      title: t("sider.groups.overview"),
+      icon: <DashboardOutlined />,
+      links: [{ to: "/agency/overview/dashboard", label: t("sider.dashboard"), icon: <LineChartOutlined /> }],
+    });
 
   if (manager)
     sections.push(

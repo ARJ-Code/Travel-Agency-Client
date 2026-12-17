@@ -19,6 +19,7 @@ import BalanceAgency from "../pages/agency/balance/BalanceAgency";
 import SettlementsAgency from "../pages/agency/balance/SettlementsAgency";
 import LedgerAgency from "../pages/agency/balance/LedgerAgency";
 import PaymentMethodsAgency from "../pages/agency/balance/PaymentMethodsAgency";
+import DashboardAgency from "../pages/agency/dashboard/DashboardAgency";
 import CheckTicket from "../pages/agency/tickets/CheckTicket";
 import SectionLayout from "../common/SectionLayout";
 import { agencySections, AgencySectionKey } from "../common/agencySections";
@@ -58,6 +59,14 @@ const AgencyRoute = () => {
 
   return (
     <Routes>
+      <Route
+        path="overview"
+        element={<PrivateRoutes requiredRoles={managers}>{layout("overview")}</PrivateRoutes>}
+      >
+        <Route index element={<Navigate to="dashboard" replace />} />
+        <Route path="dashboard" element={<DashboardAgency />} />
+      </Route>
+
       <Route path="sales" element={layout("sales")}>
         <Route index element={<Navigate to="tickets" replace />} />
         <Route path="tickets" element={<TicketAgency />} />
