@@ -6,6 +6,16 @@ this one only talks to its REST API.
 
 ## Working with Claude Code and Codex
 
+Read [HANDOFF.md](HANDOFF.md) when starting or resuming work. Match the branch
+and checkpoint against `git status --short --branch` and the current diff.
+Before pausing mid-task or switching agents, update the entry for your branch
+with the goal, last completed step, uncommitted files, checks and results,
+blockers, and the first concrete action to take next. Keep other active branch
+entries intact. Commit the handoff on the task branch for a remote session,
+and identify any work that still exists only in the local checkout. Remove
+completed entries once their outcome is recorded in the PR. Keep credentials
+and customer data out of the handoff.
+
 Give each change an observable acceptance criterion, such as what a tourist
 sees after checkout. Start with `git status --short --branch` and inspect
 the current diff so work already in progress is preserved.
