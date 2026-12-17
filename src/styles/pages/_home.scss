@@ -268,3 +268,23 @@
   background: var(--surface);
   border: 1px solid var(--line);
 }
+
+.product-search, .landing > .product-filters {
+  width: min(100%, 1120px);
+  margin: 1.5rem auto;
+  padding-inline: 1rem;
+}
+.product-filters, .product-results {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+.product-filters {
+  align-items: end;
+  .ant-form-item { margin-bottom: 0; }
+}
+.product-results {
+  margin-block: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  .ant-card-cover img { height: 10rem; object-fit: cover; }
+}

@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { Image } from "../types/api";
 import { getRandomImage } from "../api/image";
 import { UserContext } from "../context/UserContext";
+import SearchForm from "./search/SearchForm";
 import logo from "../assets/logo.jpg";
 
 const initial: Image[] = [
@@ -126,6 +127,8 @@ const HomeView: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <SearchForm />
 
       <nav className="landing-categories" aria-label={t("landing.categoriesLabel")}>
         {categories.map((c) => (
