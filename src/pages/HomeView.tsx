@@ -119,7 +119,7 @@ const HomeView: React.FC = () => {
             </Button>
             <Button
               size="large"
-              ghost
+              className="landing-cta-secondary"
               onClick={() => navigate("/package")}
             >
               {t("landing.seePackages")}
@@ -127,8 +127,6 @@ const HomeView: React.FC = () => {
           </div>
         </div>
       </section>
-
-      <SearchForm />
 
       <nav className="landing-categories" aria-label={t("landing.categoriesLabel")}>
         {categories.map((c) => (
@@ -143,6 +141,8 @@ const HomeView: React.FC = () => {
           </button>
         ))}
       </nav>
+
+      <SearchForm />
 
       {!user && (
         <section className="landing-agencies">

@@ -100,6 +100,20 @@
   }
 }
 
+.ant-btn.landing-cta-secondary {
+  background: #fff;
+  border-color: #fff;
+  color: var(--midnight);
+  font-weight: 600;
+
+  &:hover,
+  &:focus-visible {
+    background: #f2f3f8 !important;
+    border-color: #f2f3f8 !important;
+    color: var(--midnight) !important;
+  }
+}
+
 // the categories overlap the bottom of the hero
 .landing-categories {
   position: relative;
@@ -273,6 +287,9 @@
   width: min(100%, 1120px);
   margin: 1.5rem auto;
   padding-inline: 1rem;
+}
+.landing > .product-filters {
+  margin-top: 2.5rem;
 }
 .product-filters, .product-results {
   display: grid;
