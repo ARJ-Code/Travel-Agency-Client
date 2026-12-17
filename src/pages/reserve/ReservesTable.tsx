@@ -171,7 +171,8 @@ function ReservesTable<R extends ReserveWithPayment>({
         footer={footer}
         exportFile={
           exportResource
-            ? (filters, search, format) => apiExport(exportResource, query(filters, search), format)
+            ? (filters, search, format, page) =>
+            apiExport(exportResource, { ...query(filters, search), ...page }, format)
             : undefined
         }
         filters={
@@ -247,6 +248,8 @@ function ReservesTable<R extends ReserveWithPayment>({
         <ShowUsersInReserve
           open={true}
           users={selected.userIdentities}
+          reserveId={selected.id}
+          resource={exportResource}
           onOk={() => setSelected(undefined)}
         />
       )}

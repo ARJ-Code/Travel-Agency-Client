@@ -270,11 +270,11 @@ function CrudPage<T extends { id: string; isActive?: boolean }, F, V>({
           load={load}
           exportFile={
             exportResource
-              ? (filterValues, search, format) => {
+              ? (filterValues, search, format, page) => {
                   const { [STATE_FILTER]: state, ...pageFilters } = filterValues;
                   return apiExport(
                     exportResource,
-                    withState(query(search, pageFilters), state),
+                    { ...withState(query(search, pageFilters), state), ...page },
                     format
                   );
                 }

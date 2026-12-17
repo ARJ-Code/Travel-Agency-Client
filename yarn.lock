@@ -2735,11 +2735,6 @@ react-router@^8.5.4:
     "@remix-run/route-pattern" "^0.22.1"
     cookie-es "^3.1.1"
 
-react-to-print@^3.3.0:
-  version "3.3.0"
-  resolved "https://registry.npmjs.org/react-to-print/-/react-to-print-3.3.0.tgz"
-  integrity sha512-7j9GIeNZA9glZlbv9mIbIHDOOx+WYfRMbJzh04NiSKjdaeGkxJuKjJQrtRuNKtt5AvEVVjrLCPokZ9yJX51Fvg==
-
 react@^19.3.1:
   version "19.3.1"
   resolved "https://registry.npmjs.org/react/-/react-19.3.1.tgz"

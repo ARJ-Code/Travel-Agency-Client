@@ -50,7 +50,8 @@ const LedgerTable = ({ version = 0 }: { version?: number }) => {
 
   return (
     <TableEntities<LedgerEntry>
-      exportFile={(filters, search, format) => apiExport("Ledger", query(filters, search), format)}
+      exportFile={(filters, search, format, page) =>
+            apiExport("Ledger", { ...query(filters, search), ...page }, format)}
       key={version}
       title={t("ledger.title")}
       loading={loading}

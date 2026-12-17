@@ -108,7 +108,8 @@ const AuditLog = () => {
       </div>
       <div className="m-10">
         <TableEntities<AuditEntry>
-          exportFile={(filters, search, format) => apiExport("AdminAudit", query(filters, search), format)}
+          exportFile={(filters, search, format, page) =>
+            apiExport("AdminAudit", { ...query(filters, search), ...page }, format)}
           title={t("audit.title")}
           loading={loading}
           load={load}

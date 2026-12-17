@@ -4,7 +4,6 @@
   },
   "actions": {
     "search": "Search",
-    "print": "Print",
     "resetFilters": "Reset filters",
     "close": "Close",
     "save": "Save"

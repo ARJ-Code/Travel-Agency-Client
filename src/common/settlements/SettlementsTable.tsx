@@ -67,7 +67,8 @@ const SettlementsTable = ({
 
   return (
     <TableEntities<Settlement>
-      exportFile={(filters, search, format) => apiExport("Settlement", query(filters, search), format)}
+      exportFile={(filters, search, format, page) =>
+            apiExport("Settlement", { ...query(filters, search), ...page }, format)}
       key={version}
       ref={tableRef}
       title={title}

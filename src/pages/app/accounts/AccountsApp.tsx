@@ -120,7 +120,8 @@ const AccountsApp: FC<AccountsAppProps> = ({ employees = false }) => {
       </div>
       <div className="m-10">
         <TableEntities<AdminUser>
-          exportFile={(filters, search, format) => apiExport("AdminUser", query(filters, search), format)}
+          exportFile={(filters, search, format, page) =>
+            apiExport("AdminUser", { ...query(filters, search), ...page }, format)}
           ref={tableRef}
           title={title}
           loading={loading}

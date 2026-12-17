@@ -15,6 +15,7 @@ const HotelApp = () => {
       title={t("hotel.title")}
       entity={t("hotel.entity")}
       controller={hotel()}
+      exportResource="Hotel"
       filters={[anyOfferPackage]}
       query={(search, filters) => ({
         select: ["id", "category", "name", "touristPlaceId"],

@@ -4,7 +4,6 @@
   },
   "actions": {
     "search": "Buscar",
-    "print": "Imprimir",
     "resetFilters": "Restablecer filtros",
     "close": "Cerrar",
     "save": "Guardar"

@@ -13,7 +13,7 @@ export interface ExportButtonProps {
 }
 
 // Exports the rows of a table or a dashboard as CSV or Excel, as the API
-// writes them (every row that matches the current filters and order)
+// writes them (the current query of the table: filters, order and page)
 const ExportButton = ({ onExport, disabled }: ExportButtonProps) => {
   const { t } = useTranslation();
   const isMobile = useIsMobile();

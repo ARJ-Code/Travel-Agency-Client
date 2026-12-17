@@ -14,6 +14,7 @@ const TravelersTourist = () => {
       title={t("travelers.title")}
       entity={t("travelers.entity")}
       controller={traveler()}
+      exportResource="Traveler"
       query={(search) => ({
         select: ["id", "name", "identityDocument", "nationalityCode"],
         orderBy: [["name", "asc"]],

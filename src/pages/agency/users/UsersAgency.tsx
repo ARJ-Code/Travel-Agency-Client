@@ -96,7 +96,8 @@ const UsersAgency = () => {
       </div>
       <div className="m-10">
         <TableEntities<UserAgency>
-          exportFile={(filters, search, format) => apiExport("UserAgency", query(filters, search), format)}
+          exportFile={(filters, search, format, page) =>
+            apiExport("UserAgency", { ...query(filters, search), ...page }, format)}
           ref={tableRef}
           title={t("users.title")}
           loading={loading}

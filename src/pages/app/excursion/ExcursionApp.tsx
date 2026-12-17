@@ -15,6 +15,7 @@ const ExcursionApp = () => {
       title={t("excursion.title")}
       entity={t("excursion.entity")}
       controller={excursion()}
+      exportResource="Excursion"
       filters={[anyOfferPackage]}
       query={(search, filters) => ({
         select: ["name", "id"],

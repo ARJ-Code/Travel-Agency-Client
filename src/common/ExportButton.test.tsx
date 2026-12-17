@@ -39,7 +39,7 @@ describe("the export of a table", () => {
       format
     );
 
-  it("downloads every row of the filters and order of the table, without its page", async () => {
+  it("downloads the current query of the table: its filters, order and page", async () => {
     api = vi.fn(async () => fileResponse());
     vi.stubGlobal("fetch", api);
     render(<ExportButton onExport={exportHotels} />);
@@ -54,7 +54,9 @@ describe("the export of a table", () => {
     expect(query).toMatch(/\$filter=contains\(name,'sea'\)/);
     expect(query).toMatch(/\$orderby=price desc/);
     expect(query).toMatch(/&format=csv$/);
-    expect(query).not.toMatch(/\$top|\$skip|\$count/);
+    expect(query).toMatch(/\$top=10/);
+    expect(query).toMatch(/\$skip=20/);
+    expect(query).not.toMatch(/\$count/);
     expect((init.headers as Record<string, string>).Authorization).toBe("Bearer token");
   });
 

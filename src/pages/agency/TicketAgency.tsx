@@ -16,6 +16,8 @@ import { Package } from "../../types/packages";
 import { Offer } from "../../types/offers";
 import { Filter } from "../../types/odata";
 import { PageQuery } from "../../types/api";
+import { apiExport } from "../../api/fetch";
+import { QueryOptions } from "odata-query";
 import ShowPackage from "../show/offers/ShowPackage";
 import ReserveForm, { ReserveData } from "../reserve/ReserveForm";
 import { reserveTicket } from "../../api/reserves";
@@ -65,13 +67,9 @@ const TicketAgency = () => {
     reset: () => {},
   });
 
-  const load = async (
-    _: Record<string, string>,
-    search: string,
-    page: PageQuery,
-    setDataValue: (data: Package[], total?: number) => void
-  ) => {
-    setLoading(true);
+  // the packages of the agency on sale whose name contains the search: the
+  // query of the table and of its export
+  const query = (search: string) => {
     const agencyId = (user as UserAgencyContext).agencyId;
     // every offer of the package is of this agency and has not started
     const ownUpcoming: Filter[] = offerKinds.map(({ key }) => ({
@@ -82,20 +80,23 @@ const TicketAgency = () => {
       },
     }));
 
-    const response = await get({
-      ...page,
+    return {
       select: ["id", "description", "name", "discount", "price", "currency", "isSingleOffer"],
-      expand: Object.fromEntries(
-        offerKinds.map(({ key }) => [key, offerFields])
-      ),
+      expand: Object.fromEntries(offerKinds.map(({ key }) => [key, offerFields])),
       filter: {
-        and: [
-          { Name: { contains: search } },
-          availablePackageFilter,
-          ...ownUpcoming,
-        ],
+        and: [{ Name: { contains: search } }, availablePackageFilter, ...ownUpcoming],
       },
-    });
+    } as Partial<QueryOptions<Package>>;
+  };
+
+  const load = async (
+    _: Record<string, string>,
+    search: string,
+    page: PageQuery,
+    setDataValue: (data: Package[], total?: number) => void
+  ) => {
+    setLoading(true);
+    const response = await get({ ...page, ...query(search) });
 
     if (response.ok) setDataValue(response.value || [], response.total);
     else message.error(response.message);
@@ -131,6 +132,9 @@ const TicketAgency = () => {
           title={t("ticket.table")}
           loading={loading}
           load={load}
+          exportFile={(_, search, format, page) =>
+            apiExport("Package", { ...query(search), ...page }, format)
+          }
           columns={[
             { title: t("ticket.name"), key: "name", render: (v: Package) => v.name },
             {

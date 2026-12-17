@@ -137,7 +137,8 @@ const AgenciesApp = () => {
         />
         {/* a new status starts the table again, on its first page */}
         <TableEntities<AdminAgency>
-          exportFile={(filters, search, format) => apiExport("AdminAgency", query(filters, search), format)}
+          exportFile={(filters, search, format, page) =>
+            apiExport("AdminAgency", { ...query(filters, search), ...page }, format)}
           key={status}
           ref={tableRef}
           title={t("agencies.title")}

@@ -25,6 +25,7 @@ const FacilityApp = () => {
       title={t("facility.title")}
       entity={t("facility.entity")}
       controller={facility()}
+      exportResource="Facility"
       query={(search) => ({
         select: ["id", "name", "type"],
         filter: { Name: { contains: search } },

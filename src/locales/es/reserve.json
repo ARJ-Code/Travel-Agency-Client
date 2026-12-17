@@ -49,7 +49,6 @@
   },
   "showUsers": {
     "title": "Turistas",
-    "print": "Imprimir",
     "name": "Nombre",
     "identityDocument": "Documento de identidad",
     "nationality": "Nacionalidad"
