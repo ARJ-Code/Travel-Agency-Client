@@ -240,3 +240,24 @@ export async function apiDownload(
     return { ok: false, message: "Connection error" };
   }
 }
+
+export type ExportFormat = "csv" | "xlsx";
+
+// "?$filter=...&$orderby=..." + the format of the file
+export const exportEndpoint = (endpoint: string, query: string, format: ExportFormat) =>
+  `${endpoint}/export${query ? `${query}&` : "?"}format=${format}`;
+
+// Every row of a list that matches the query of its table, as CSV or Excel
+// (GET <resource>/export): the API ignores $top and $skip, so the page is not
+// passed. Errors (e.g. 400 over the row limit) come as an ApiResponse.
+export async function apiExport<T>(
+  endpoint: string,
+  odataQuery: Partial<QueryOptions<T>>,
+  format: ExportFormat
+): Promise<ApiResponse<void>> {
+  const query = { ...odataQuery };
+  delete query.top;
+  delete query.skip;
+  delete query.count;
+  return apiDownload(exportEndpoint(endpoint, buildQuery(query), format), `${endpoint}.${format}`);
+}

@@ -1,3 +1,5 @@
+import { QueryOptions } from "odata-query";
+import { apiExport } from "../../../api/fetch";
 import { useContext, useRef, useState } from "react";
 import { Button, message, Popconfirm, Segmented, Space, Tag, Tooltip, Typography } from "antd";
 import {
@@ -86,12 +88,8 @@ const AgenciesApp = () => {
     } else message.error(response.message);
   };
 
-  const load = async (
-    filters: Record<string, string>,
-    search: string,
-    page: PageQuery,
-    setDataValue: (data: AdminAgency[], total?: number) => void
-  ) => {
+  // the query of the table, for its pages and its export
+  const query = (filters: Record<string, string>, search: string): Partial<QueryOptions<AdminAgency>> => {
     const conditions: Filter[] = [];
     if (status !== "All") conditions.push({ status: { eq: status } });
     if (search)
@@ -102,12 +100,20 @@ const AgenciesApp = () => {
     if (filters.payoutAccount) conditions.push({ payoutAccount: { eq: filters.payoutAccount } });
     if (filters.settlementRequested === "true") conditions.push({ settlementRequestedAt: { ne: null } });
 
-    setLoading(true);
-    const response = await adminAgency().get({
-      ...page,
+    return {
       orderBy: [["createdAt", "desc"]],
       filter: { and: conditions },
-    });
+    };
+  };
+
+  const load = async (
+    filters: Record<string, string>,
+    search: string,
+    page: PageQuery,
+    setDataValue: (data: AdminAgency[], total?: number) => void
+  ) => {
+    setLoading(true);
+    const response = await adminAgency().get({ ...page, ...query(filters, search) });
 
     if (response.ok) setDataValue(response.value ?? [], response.total);
     else message.error(response.message);
@@ -131,6 +137,7 @@ const AgenciesApp = () => {
         />
         {/* a new status starts the table again, on its first page */}
         <TableEntities<AdminAgency>
+          exportFile={(filters, search, format) => apiExport("AdminAgency", query(filters, search), format)}
           key={status}
           ref={tableRef}
           title={t("agencies.title")}

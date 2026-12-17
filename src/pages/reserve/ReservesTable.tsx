@@ -1,3 +1,4 @@
+import { apiExport } from "../../api/fetch";
 import { ReactNode, useRef, useState } from "react";
 import { Button, message, Space, Tag, Tooltip, Typography } from "antd";
 import { ColumnsType } from "antd/es/table";
@@ -65,6 +66,8 @@ export interface ReservesTableProps<R extends ReserveWithPayment> {
   // more actions of a reserve (pay, cancel, receipt...), with the reload of
   // the page for after them
   actions?: (reserve: R, reload: () => void) => ReactNode;
+  // ReserveTicket or ReserveTourist: with it, the table exports its rows
+  exportResource?: string;
 }
 
 // The reserves of a table: a page of them with their package, price and
@@ -78,6 +81,7 @@ function ReservesTable<R extends ReserveWithPayment>({
   columns,
   withCityFilter = true,
   actions,
+  exportResource,
 }: ReservesTableProps<R>) {
   const { t } = useTranslation("reserve");
   const { t: tp } = useTranslation("payments");
@@ -88,15 +92,8 @@ function ReservesTable<R extends ReserveWithPayment>({
   const [total, setTotal] = useState(0);
   const [selected, setSelected] = useState<R>();
 
-  const load = async (
-    filter: Record<string, string>,
-    search: string,
-    page: PageQuery,
-    setDataValue: (data: R[], total?: number) => void
-  ) => {
-    setLoading(true);
-    const response = await get({
-      ...page,
+  // the query of the table, for its pages and its export
+  const query = (filter: Record<string, string>, search: string): Partial<QueryOptions<R>> => ({
       select: [
         "id",
         "quantity",
@@ -111,7 +108,16 @@ function ReservesTable<R extends ReserveWithPayment>({
       filter: {
         and: [{ package: { name: { contains: search } } }, ...buildFilter(filter)],
       },
-    });
+  });
+
+  const load = async (
+    filter: Record<string, string>,
+    search: string,
+    page: PageQuery,
+    setDataValue: (data: R[], total?: number) => void
+  ) => {
+    setLoading(true);
+    const response = await get({ ...page, ...query(filter, search) });
 
     if (response.ok) {
       const reserves = response.value ?? [];
@@ -163,6 +169,11 @@ function ReservesTable<R extends ReserveWithPayment>({
         loading={loading}
         load={load}
         footer={footer}
+        exportFile={
+          exportResource
+            ? (filters, search, format) => apiExport(exportResource, query(filters, search), format)
+            : undefined
+        }
         filters={
           withCityFilter ? [typeFilter, statusFilter, cityFilter] : [typeFilter, statusFilter]
         }

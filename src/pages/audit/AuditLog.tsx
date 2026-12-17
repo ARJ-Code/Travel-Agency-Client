@@ -1,3 +1,5 @@
+import { QueryOptions } from "odata-query";
+import { apiExport } from "../../api/fetch";
 import { useState } from "react";
 import { message, Tag, Typography } from "antd";
 import { useTranslation } from "react-i18next";
@@ -65,12 +67,8 @@ const AuditLog = () => {
     return entry.action;
   };
 
-  const load = async (
-    filters: Record<string, string>,
-    search: string,
-    page: PageQuery,
-    setDataValue: (data: AuditEntry[], total?: number) => void
-  ) => {
+  // the query of the table, for its pages and its export
+  const query = (filters: Record<string, string>, search: string): Partial<QueryOptions<AuditEntry>> => {
     const conditions: Filter[] = [];
     const text = search.trim();
     if (guid.test(text))
@@ -83,12 +81,20 @@ const AuditLog = () => {
     else if (text) conditions.push({ action: { contains: text } });
     if (filters.targetType) conditions.push({ targetType: { eq: filters.targetType } });
 
-    setLoading(true);
-    const response = await adminAudit().get({
-      ...page,
+    return {
       orderBy: [["createdAt", "desc"]],
       filter: { and: conditions },
-    });
+    };
+  };
+
+  const load = async (
+    filters: Record<string, string>,
+    search: string,
+    page: PageQuery,
+    setDataValue: (data: AuditEntry[], total?: number) => void
+  ) => {
+    setLoading(true);
+    const response = await adminAudit().get({ ...page, ...query(filters, search) });
 
     if (response.ok) setDataValue(response.value ?? [], response.total);
     else message.error(response.message);
@@ -102,6 +108,7 @@ const AuditLog = () => {
       </div>
       <div className="m-10">
         <TableEntities<AuditEntry>
+          exportFile={(filters, search, format) => apiExport("AdminAudit", query(filters, search), format)}
           title={t("audit.title")}
           loading={loading}
           load={load}

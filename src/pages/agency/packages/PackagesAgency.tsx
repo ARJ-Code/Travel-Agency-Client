@@ -39,6 +39,7 @@ const PackagesAgency = () => {
   return (
     <CrudPage
       lockedReason={blockedReason}
+      exportResource="Package"
       title={t("packages.title")}
       entity={t("packages.entity")}
       controller={packageOffer()}

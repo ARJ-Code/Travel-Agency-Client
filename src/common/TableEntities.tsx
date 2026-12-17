@@ -10,7 +10,9 @@ import PrintDocument from "./PrintDocument";
 import { useIsMobile } from "./responsive";
 import { PAGE_SIZE_OPTIONS, usePagination } from "./pagination";
 import RemoteSelect from "./RemoteSelect";
-import { PageQuery } from "../types/api";
+import { ApiResponse, PageQuery } from "../types/api";
+import { ExportFormat } from "../api/fetch";
+import ExportButton from "./ExportButton";
 import { useTranslation } from "react-i18next";
 
 export interface TableEntitiesRef {
@@ -32,6 +34,13 @@ export interface TableEntitiesProps<T> {
   columns: ColumnsType<T>;
   filters?: FilterItem[];
   footer?: () => React.ReactNode;
+  // downloads every row of the current filters and search as CSV or Excel;
+  // without it there is no Export button
+  exportFile?: (
+    filters: Record<string, any>,
+    search: string,
+    format: ExportFormat
+  ) => Promise<ApiResponse<void>>;
 }
 
 const TableEntities = <T extends object>(
@@ -42,6 +51,7 @@ const TableEntities = <T extends object>(
     loading,
     footer,
     filters = [],
+    exportFile,
   }: TableEntitiesProps<T>,
   ref?: React.Ref<TableEntitiesRef>
 ) => {
@@ -160,6 +170,14 @@ const TableEntities = <T extends object>(
                   />
                 </Form.Item>
               </Col>
+              {exportFile && (
+                <Col>
+                  <ExportButton
+                    disabled={loading}
+                    onExport={(format) => exportFile(filterValues, search, format)}
+                  />
+                </Col>
+              )}
               <Col>
                 <Button
                   type="primary"

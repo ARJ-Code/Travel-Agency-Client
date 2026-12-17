@@ -1,3 +1,5 @@
+import { QueryOptions } from "odata-query";
+import { apiExport } from "../../../api/fetch";
 import { useState } from "react";
 import { Tag, message } from "antd";
 import dayjs from "dayjs";
@@ -23,24 +25,24 @@ const LedgerTable = ({ version = 0 }: { version?: number }) => {
   const { t } = useTranslation("payments");
   const [loading, setLoading] = useState(false);
 
+  // the query of the table, for its pages and its export
+  const query = (filters: Record<string, string>, search: string): Partial<QueryOptions<LedgerEntry>> => {
+    const conditions: Filter[] = [];
+    if (filters.type) conditions.push({ type: { eq: filters.type } });
+    if (filters.settled === "true") conditions.push({ settlementId: { ne: null } });
+    if (filters.settled === "false") conditions.push({ settlementId: { eq: null } });
+    if (search) conditions.push({ currency: { contains: search.toUpperCase() } });
+    return { orderBy: [["createdAt", "desc"]], filter: { and: conditions } };
+  };
+
   const load = async (
     filters: Record<string, string>,
     search: string,
     page: PageQuery,
     setDataValue: (data: LedgerEntry[], total?: number) => void
   ) => {
-    const conditions: Filter[] = [];
-    if (filters.type) conditions.push({ type: { eq: filters.type } });
-    if (filters.settled === "true") conditions.push({ settlementId: { ne: null } });
-    if (filters.settled === "false") conditions.push({ settlementId: { eq: null } });
-    if (search) conditions.push({ currency: { contains: search.toUpperCase() } });
-
     setLoading(true);
-    const response = await ledger().get({
-      ...page,
-      orderBy: [["createdAt", "desc"]],
-      filter: { and: conditions },
-    });
+    const response = await ledger().get({ ...page, ...query(filters, search) });
     if (response.ok) setDataValue(response.value ?? [], response.total);
     else message.error(response.message);
     setLoading(false);
@@ -48,6 +50,7 @@ const LedgerTable = ({ version = 0 }: { version?: number }) => {
 
   return (
     <TableEntities<LedgerEntry>
+      exportFile={(filters, search, format) => apiExport("Ledger", query(filters, search), format)}
       key={version}
       title={t("ledger.title")}
       loading={loading}

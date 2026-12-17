@@ -24,6 +24,7 @@ const ExcursionOffer = () => {
   return (
     <CrudPage
       lockedReason={blockedReason}
+      exportResource="ExcursionOffer"
       title={t("excursionOffer.title")}
       entity={t("excursionOffer.entity")}
       controller={excursionOffer()}

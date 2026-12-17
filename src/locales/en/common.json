@@ -124,7 +124,8 @@
       "finance": "Finance",
       "agency": "Agency",
       "services": "Services",
-      "accounts": "Accounts"
+      "accounts": "Accounts",
+      "overview": "Overview"
     },
     "counterReserves": "At the counter",
     "onlineReserves": "Online",
@@ -135,7 +136,8 @@
     "documents": "Documents",
     "settlementRequests": "Requests",
     "registrationFee": "Registration fee",
-    "commissions": "Commissions"
+    "commissions": "Commissions",
+    "dashboard": "Dashboard"
   },
   "authVisual": {
     "title": "Your next trip starts here",
@@ -206,5 +208,10 @@
     "tooLarge": "The file can have up to 10 MB",
     "remove": "Remove {{name}}",
     "none": "No documents"
+  },
+  "export": {
+    "title": "Export",
+    "csv": "CSV",
+    "xlsx": "Excel"
   }
 }

@@ -124,7 +124,8 @@
       "finance": "Finanzas",
       "agency": "Agencia",
       "services": "Servicios",
-      "accounts": "Cuentas"
+      "accounts": "Cuentas",
+      "overview": "Resumen"
     },
     "counterReserves": "En mostrador",
     "onlineReserves": "En línea",
@@ -135,7 +136,8 @@
     "documents": "Documentos",
     "settlementRequests": "Solicitudes",
     "registrationFee": "Cuota de registro",
-    "commissions": "Comisiones"
+    "commissions": "Comisiones",
+    "dashboard": "Panel"
   },
   "authVisual": {
     "title": "Tu próximo viaje empieza aquí",
@@ -206,5 +208,10 @@
     "tooLarge": "El archivo puede tener hasta 10 MB",
     "remove": "Quitar {{name}}",
     "none": "Sin documentos"
+  },
+  "export": {
+    "title": "Exportar",
+    "csv": "CSV",
+    "xlsx": "Excel"
   }
 }
