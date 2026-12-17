@@ -291,16 +291,12 @@
 .landing > .product-filters {
   margin-top: 2.5rem;
 }
-.product-filters, .product-results {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-}
-.product-filters {
-  align-items: end;
-  .ant-form-item { margin-bottom: 0; }
+.product-filters .ant-form-item {
+  margin-bottom: 0;
 }
 .product-results {
+  display: grid;
+  gap: 1rem;
   margin-block: 1.5rem;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
   .ant-card-cover img { height: 10rem; object-fit: cover; }
