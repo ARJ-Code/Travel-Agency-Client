@@ -1,3 +1,4 @@
+import RepublishAction from "../RepublishAction";
 import { useContext } from "react";
 import { Row, Tag } from "antd";
 import { useTranslation } from "react-i18next";
@@ -130,6 +131,9 @@ const PackagesAgency = () => {
           render: (v: Package) => formatMoney(v.price, v.currency),
         },
       ]}
+      rowAction={(product, reload) => (
+        <RepublishAction product={product} disabled={!!blockedReason} save={packageOffer().republish} onSuccess={reload} />
+      )}
       Form={PackageForm}
       toFormValues={(v) => ({
         name: v.name,

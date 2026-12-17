@@ -1,3 +1,4 @@
+import RepublishAction from "../../RepublishAction";
 import { useContext } from "react";
 import { Row, Tag } from "antd";
 import { useTranslation } from "react-i18next";
@@ -105,6 +106,9 @@ const FlightOfferAgency = () => {
           ),
         },
       ]}
+      rowAction={(product, reload) => (
+        <RepublishAction product={product} disabled={!!blockedReason} save={flightOffer().republish} onSuccess={reload} />
+      )}
       Form={FlightOfferForm}
       toFormValues={(v) => ({
         name: v.name,

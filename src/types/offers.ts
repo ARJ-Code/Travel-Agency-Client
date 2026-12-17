@@ -109,3 +109,10 @@ export interface ExcursionOfferType extends Offer {
   excursionId: string;
   image: Image;
 }
+
+export interface RepublishRequest {
+  startDate: string;
+  endDate?: string;
+  availability?: number;
+  price?: number;
+}
