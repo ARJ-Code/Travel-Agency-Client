@@ -15,6 +15,7 @@ import {
   HotelOfferType,
   Reaction,
   ReactionForm,
+  RepublishRequest,
 } from "../types/offers";
 import { Package, PackageFormType } from "../types/packages";
 
@@ -40,17 +41,23 @@ export const offerController = <T1, T2>(controller: string) => {
   return { get, getById, create, edit, remove, getManaged, setActive };
 };
 
+const productController = <T, F>(controller: string) => ({
+  ...offerController<T, F>(controller),
+  republish: (id: string, form: RepublishRequest) =>
+    apiWithToken(`${controller}/${id}/republish`, form, HttpMethods.POST),
+});
+
 export const flightOffer = () =>
-  offerController<FlightOfferType, FlightOfferFormType>("flightOffer");
+  productController<FlightOfferType, FlightOfferFormType>("flightOffer");
 
 export const hotelOffer = () =>
-  offerController<HotelOfferType, HotelOfferFormType>("hotelOffer");
+  productController<HotelOfferType, HotelOfferFormType>("hotelOffer");
 
 export const excursionOffer = () =>
-  offerController<ExcursionOfferType, ExcursionOfferFormType>("excursionOffer");
+  productController<ExcursionOfferType, ExcursionOfferFormType>("excursionOffer");
 
 export const reaction = () =>
   offerController<Reaction, ReactionForm>("reaction");
 
 export const packageOffer = () =>
-  offerController<Package, PackageFormType>("package");
+  productController<Package, PackageFormType>("package");

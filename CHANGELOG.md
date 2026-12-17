@@ -5,6 +5,8 @@ on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Agency managers can republish dated offers and preview each offer’s new dates before republishing a package.
+
 ### Added
 
 - Countries and nationalities are chosen from the countries of the API

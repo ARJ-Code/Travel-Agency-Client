@@ -1,4 +1,6 @@
 {
+  "republish": "Volver a publicar",
+  "republishPreview": "Nuevas fechas de las ofertas",
   "form": {
     "saveChanges": "Guardar cambios"
   },
