@@ -10,7 +10,9 @@ import { UserContext } from "../../../context/UserContext";
 import { UserAgencyContext } from "../../../types/auth";
 import FormModal from "../../../common/FormModal";
 import { EntityFormProps } from "../../../common/CrudPage";
-import { onSaleFilter } from "../../../common/offers/functions";
+import { Offer } from "../../../types/offers";
+import { dateFormat } from "../offers/offerRules";
+import { offerDateLabels, onSaleFilter } from "../../../common/offers/functions";
 
 export interface PackageFormData {
   name: string;
@@ -45,22 +47,19 @@ export const PackageForm: FC<PackageFormProps> = ({
         and: [{ agencyId: { eq: { type: "guid", value: agencyId } } }, onSaleFilter()],
       };
 
+      const options = {
+        select: ["id", "name", "startDate", "endDate", "saleUntil"],
+        label: (offer: Offer) => {
+          const dates = offerDateLabels(offer, dateFormat);
+          return `${offer.name} · ${dates.start} – ${dates.end}`;
+        },
+        filter,
+      };
+
       return {
-        hotelOfferOptions: odataOptions(hotelOffer().get, {
-          select: ["id", "name"],
-          label: (x) => x.name,
-          filter,
-        }),
-        excursionOfferOptions: odataOptions(excursionOffer().get, {
-          select: ["id", "name"],
-          label: (x) => x.name,
-          filter,
-        }),
-        flightOfferOptions: odataOptions(flightOffer().get, {
-          select: ["id", "name"],
-          label: (x) => x.name,
-          filter,
-        }),
+        hotelOfferOptions: odataOptions(hotelOffer().get, options),
+        excursionOfferOptions: odataOptions(excursionOffer().get, options),
+        flightOfferOptions: odataOptions(flightOffer().get, options),
       };
     }, [agencyId]);
 
