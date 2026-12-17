@@ -121,6 +121,10 @@ the payment says that online payments are not configured.
 The API only accepts the origins it is configured with
 (`Cors__Origins__0`); `http://localhost:3000` is allowed by default.
 
+## Developing with Claude Code and Codex
+
+See the [shared project guide](AGENTS.md#working-with-claude-code-and-codex) for task handoffs, review, local checks and project skills.
+
 ## Tests and CI
 
 Unit tests for the API layer, pagination, availability and prices; component
