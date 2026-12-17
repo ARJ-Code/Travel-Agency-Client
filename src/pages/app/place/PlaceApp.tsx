@@ -14,6 +14,7 @@ const PlaceApp = () => {
       title={t("place.title")}
       entity={t("place.entity")}
       controller={touristPlace()}
+      exportResource="TouristPlace"
       query={(search) => ({
         select: ["id", "description", "name", "address"],
         expand: {

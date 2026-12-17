@@ -12,6 +12,7 @@ import TableEntities, { TableEntitiesRef } from "./TableEntities";
 import ActiveSwitch from "./ActiveSwitch";
 import { FilterItem } from "./FilterSearch";
 import { ApiResponse, PageQuery } from "../types/api";
+import { apiExport } from "../api/fetch";
 import { useTranslation } from "react-i18next";
 
 export interface CrudController<T, F> {
@@ -61,6 +62,9 @@ export interface CrudPageProps<T extends { id: string; isActive?: boolean }, F, 
   // why the user cannot create, edit, delete or switch now (an agency not
   // approved yet): those actions are disabled with it as their tooltip
   lockedReason?: string;
+  // the resource of GET <resource>/export: with it, the table exports the rows
+  // of its current search and filters as CSV or Excel
+  exportResource?: string;
 }
 
 // The screens of the panels that list, create, edit and delete one kind of
@@ -79,6 +83,7 @@ function CrudPage<T extends { id: string; isActive?: boolean }, F, V>({
   rowAction,
   canCreate = true,
   lockedReason,
+  exportResource,
 }: CrudPageProps<T, F, V>) {
   const locked = !!lockedReason;
   const { t } = useTranslation();
@@ -263,6 +268,18 @@ function CrudPage<T extends { id: string; isActive?: boolean }, F, V>({
           filters={[...(filters ?? []), ...stateFilters]}
           columns={[...columns, ...activationColumns, actionsColumn]}
           load={load}
+          exportFile={
+            exportResource
+              ? (filterValues, search, format, page) => {
+                  const { [STATE_FILTER]: state, ...pageFilters } = filterValues;
+                  return apiExport(
+                    exportResource,
+                    { ...withState(query(search, pageFilters), state), ...page },
+                    format
+                  );
+                }
+              : undefined
+          }
         />
       </div>
 

@@ -92,6 +92,7 @@ const ReservesAgency: FC<ReservesAgencyProps> = ({ kind }) => {
         {kind === "counter" ? (
           <ReservesTable<ReserveTicket>
             title={t("reserves.ticketsSold")}
+            exportResource="ReserveTicket"
             get={reserveTicket().get}
             expand={{
               user: { select: ["name", "email"] },
@@ -119,6 +120,7 @@ const ReservesAgency: FC<ReservesAgencyProps> = ({ kind }) => {
         ) : (
           <ReservesTable<ReserveOnline>
             title={t("reserves.online")}
+            exportResource="ReserveTourist"
             get={reserveOnline().get}
             expand={{
               user: { select: ["name", "email"] },

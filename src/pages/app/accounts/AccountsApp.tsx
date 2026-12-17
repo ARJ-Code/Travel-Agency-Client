@@ -1,3 +1,5 @@
+import { QueryOptions } from "odata-query";
+import { apiExport } from "../../../api/fetch";
 import { FC, useContext, useRef, useState } from "react";
 import { Button, message, Popconfirm, Space, Tag, Tooltip, Typography } from "antd";
 import { DeleteOutlined, EditOutlined, KeyOutlined, PlusOutlined } from "@ant-design/icons";
@@ -38,12 +40,8 @@ const AccountsApp: FC<AccountsAppProps> = ({ employees = false }) => {
   const [creating, setCreating] = useState(false);
   const tableRef = useRef<TableEntitiesRef>({ reload: () => {}, reset: () => {} });
 
-  const load = async (
-    filters: Record<string, string>,
-    search: string,
-    page: PageQuery,
-    setDataValue: (data: AdminUser[], total?: number) => void
-  ) => {
+  // the query of the table, for its pages and its export
+  const query = (filters: Record<string, string>, search: string): Partial<QueryOptions<AdminUser>> => {
     const conditions: Filter[] = [];
     if (search)
       conditions.push({ or: [{ name: { contains: search } }, { email: { contains: search } }] });
@@ -53,12 +51,20 @@ const AccountsApp: FC<AccountsAppProps> = ({ employees = false }) => {
     if (filters.agencyId)
       conditions.push({ agencyId: { eq: { type: "guid", value: filters.agencyId } } });
 
-    setLoading(true);
-    const response = await adminUser().get({
-      ...page,
+    return {
       orderBy: [["createdAt", "desc"]],
       filter: { and: conditions },
-    });
+    };
+  };
+
+  const load = async (
+    filters: Record<string, string>,
+    search: string,
+    page: PageQuery,
+    setDataValue: (data: AdminUser[], total?: number) => void
+  ) => {
+    setLoading(true);
+    const response = await adminUser().get({ ...page, ...query(filters, search) });
 
     if (response.ok) setDataValue(response.value ?? [], response.total);
     else message.error(response.message);
@@ -114,6 +120,8 @@ const AccountsApp: FC<AccountsAppProps> = ({ employees = false }) => {
       </div>
       <div className="m-10">
         <TableEntities<AdminUser>
+          exportFile={(filters, search, format, page) =>
+            apiExport("AdminUser", { ...query(filters, search), ...page }, format)}
           ref={tableRef}
           title={title}
           loading={loading}

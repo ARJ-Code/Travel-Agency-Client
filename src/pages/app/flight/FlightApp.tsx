@@ -15,6 +15,7 @@ const FlightApp = () => {
       title={t("flight.title")}
       entity={t("flight.entity")}
       controller={flight()}
+      exportResource="Flight"
       filters={[anyOfferPackage]}
       query={(search, filters) => ({
         select: ["id", "duration", "company", "originId", "destinationId"],

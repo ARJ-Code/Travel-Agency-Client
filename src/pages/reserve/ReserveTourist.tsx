@@ -104,6 +104,7 @@ const ReservesTourist = () => {
       </div>
       <div className="m-10">
         <ReservesTable<ReserveOnline>
+          exportResource="ReserveTourist"
           title={t("tourist.title")}
           get={reserveOnline().get}
           expand={{

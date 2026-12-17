@@ -13,6 +13,7 @@ const ActivityApp = () => {
       title={t("activity.title")}
       entity={t("activity.entity")}
       controller={touristActivity()}
+      exportResource="TouristActivity"
       query={(search) => ({
         select: ["id", "description", "name"],
         expand: { image: { select: ["id", "url", "name"] } },

@@ -1,3 +1,5 @@
+import { QueryOptions } from "odata-query";
+import { apiExport } from "../../api/fetch";
 import { ReactNode, useRef, useState } from "react";
 import { Space, Typography, message } from "antd";
 import { ColumnsType } from "antd/es/table";
@@ -40,22 +42,22 @@ const SettlementsTable = ({
   const [loading, setLoading] = useState(false);
   const tableRef = useRef<TableEntitiesRef>({ reload: () => {}, reset: () => {} });
 
+  // the query of the table, for its pages and its export
+  const query = (filters: Record<string, string>, search: string): Partial<QueryOptions<Settlement>> => {
+    const conditions: Filter[] = [];
+    if (filters.status) conditions.push({ status: { eq: filters.status } });
+    if (search) conditions.push({ transferReference: { contains: search } });
+    return { orderBy: [["createdAt", "desc"]], filter: { and: conditions } };
+  };
+
   const load = async (
     filters: Record<string, string>,
     search: string,
     page: PageQuery,
     setDataValue: (data: Settlement[], total?: number) => void
   ) => {
-    const conditions: Filter[] = [];
-    if (filters.status) conditions.push({ status: { eq: filters.status } });
-    if (search) conditions.push({ transferReference: { contains: search } });
-
     setLoading(true);
-    const response = await settlement().get({
-      ...page,
-      orderBy: [["createdAt", "desc"]],
-      filter: { and: conditions },
-    });
+    const response = await settlement().get({ ...page, ...query(filters, search) });
     if (response.ok) {
       setDataValue(response.value ?? [], response.total);
       onLoaded?.(response.value ?? []);
@@ -65,6 +67,8 @@ const SettlementsTable = ({
 
   return (
     <TableEntities<Settlement>
+      exportFile={(filters, search, format, page) =>
+            apiExport("Settlement", { ...query(filters, search), ...page }, format)}
       key={version}
       ref={tableRef}
       title={title}

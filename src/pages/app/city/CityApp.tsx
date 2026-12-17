@@ -14,6 +14,7 @@ const CityApp = () => {
       title={t("city.title")}
       entity={t("city.entity")}
       controller={city()}
+      exportResource="City"
       query={(search) => ({
         select: ["id", "name", "countryCode"],
         expand: { image: { select: ["id", "url", "name"] } },

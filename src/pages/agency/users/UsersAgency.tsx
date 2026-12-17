@@ -1,3 +1,5 @@
+import { QueryOptions } from "odata-query";
+import { apiExport } from "../../../api/fetch";
 import { useRef, useState } from "react";
 import { Button, message, Popconfirm, Space, Tag, Tooltip, Typography } from "antd";
 import { DeleteOutlined, EditOutlined, KeyOutlined, PlusOutlined } from "@ant-design/icons";
@@ -28,25 +30,29 @@ const UsersAgency = () => {
 
   const locked = !!blockedReason;
 
-  const load = async (
-    filters: Record<string, string>,
-    search: string,
-    page: PageQuery,
-    setDataValue: (data: UserAgency[], total?: number) => void
-  ) => {
+  // the query of the table, for its pages and its export
+  const query = (filters: Record<string, string>, search: string): Partial<QueryOptions<UserAgency>> => {
     const conditions: Filter[] = [];
     if (search)
       conditions.push({ or: [{ name: { contains: search } }, { email: { contains: search } }] });
     if (filters.role) conditions.push({ role: { eq: filters.role } });
     if (filters.isActive) conditions.push({ isActive: { eq: filters.isActive === "true" } });
 
-    setLoading(true);
-    const response = await userAgency().get({
-      ...page,
+    return {
       select: ["id", "name", "email", "role", "isActive", "createdAt"],
       orderBy: [["createdAt", "desc"]],
       filter: { and: conditions },
-    });
+    };
+  };
+
+  const load = async (
+    filters: Record<string, string>,
+    search: string,
+    page: PageQuery,
+    setDataValue: (data: UserAgency[], total?: number) => void
+  ) => {
+    setLoading(true);
+    const response = await userAgency().get({ ...page, ...query(filters, search) });
 
     if (response.ok) setDataValue(response.value ?? [], response.total);
     else message.error(response.message);
@@ -90,6 +96,8 @@ const UsersAgency = () => {
       </div>
       <div className="m-10">
         <TableEntities<UserAgency>
+          exportFile={(filters, search, format, page) =>
+            apiExport("UserAgency", { ...query(filters, search), ...page }, format)}
           ref={tableRef}
           title={t("users.title")}
           loading={loading}
