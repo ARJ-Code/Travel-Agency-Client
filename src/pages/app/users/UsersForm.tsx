@@ -3,6 +3,7 @@ import { Form, Input } from "antd";
 import { UserSystemFormType } from "../../../types/auth";
 import FormModal from "../../../common/FormModal";
 import { EntityFormProps } from "../../../common/CrudPage";
+import { useTranslation } from "react-i18next";
 
 export interface UserSystemFormData {
   name: string;
@@ -17,6 +18,7 @@ export type UserSystemFormProps = EntityFormProps<
 >;
 
 const UserForm: FC<UserSystemFormProps> = ({ onOk, onCancel, open }) => {
+  const { t } = useTranslation("app");
   const [form] = Form.useForm<UserSystemFormData>();
 
   useEffect(() => {
@@ -26,10 +28,10 @@ const UserForm: FC<UserSystemFormProps> = ({ onOk, onCancel, open }) => {
   return (
     <FormModal
       open={open}
-      title="New user"
+      title={t("usersForm.new")}
       form={form}
       onCancel={onCancel}
-      okText="Create user"
+      okText={t("usersForm.create")}
       onFinish={(values) =>
         onOk({
           name: values.name,
@@ -40,18 +42,18 @@ const UserForm: FC<UserSystemFormProps> = ({ onOk, onCancel, open }) => {
     >
       <Form.Item
         name="name"
-        label="Name"
-        rules={[{ required: true, message: "Introduce the name" }]}
+        label={t("shared.name")}
+        rules={[{ required: true, message: t("shared.introduceName") }]}
       >
         <Input placeholder="Jane Doe" />
       </Form.Item>
       <Form.Item
         name="email"
-        label="Email"
+        label={t("usersForm.email")}
         rules={[
           {
             required: true,
-            message: "Introduce the email",
+            message: t("usersForm.introduceEmail"),
             type: "email",
           },
         ]}
@@ -60,22 +62,22 @@ const UserForm: FC<UserSystemFormProps> = ({ onOk, onCancel, open }) => {
       </Form.Item>
       <Form.Item
         name="password"
-        label="Password"
+        label={t("usersForm.password")}
         className="span-2"
         rules={[
-          { required: true, message: "Introduce the password" },
+          { required: true, message: t("usersForm.introducePassword") },
           {
             validator(_, value: string) {
               if (value && value.length < 6)
                 return Promise.reject(
-                  new Error("The password must have at least 6 characters")
+                  new Error(t("usersForm.passwordLength"))
                 );
               return Promise.resolve();
             },
           },
         ]}
       >
-        <Input.Password placeholder="At least 6 characters" />
+        <Input.Password placeholder={t("usersForm.passwordPlaceholder")} />
       </Form.Item>
     </FormModal>
   );

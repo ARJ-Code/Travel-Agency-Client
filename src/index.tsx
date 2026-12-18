@@ -1,4 +1,5 @@
 import ReactDOM from "react-dom/client";
+import "./i18n";
 import "./styles/styles.scss";
 import TravelAgency from "./TravelAgency";
 

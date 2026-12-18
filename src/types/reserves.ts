@@ -1,6 +1,7 @@
 import { Tourist, UserAgency, UserIdentity, UserIdentityForm } from "./auth";
 import { Offer } from "./offers";
 import { Package } from "./packages";
+import { PaymentProvider, PaymentStatus, ReserveStatus } from "./payments";
 
 export interface Reserve {
   id: string;
@@ -9,23 +10,35 @@ export interface Reserve {
   package: Package;
   userIdentities: UserIdentity[];
   quantity: number;
+  // the date of the trip chosen for a package without dates (ISO), or null
+  travelDate: string | null;
   offers: Offer[];
+  status: ReserveStatus;
+  // ISO 8601 instants: until when a reserve pending payment holds its places,
+  // and the start of its trip
+  expiresAt: string | null;
+  startsAt: string | null;
+  // what was given back when it was cancelled
+  refundAmount: number | null;
+  createdAt: string;
 }
 
 export interface Payment {
   price: number;
+  currency: string;
+  status: PaymentStatus;
+  refundedAmount: number;
+  provider: PaymentProvider;
   userIdentityId: string;
   userIdentity: UserIdentity;
 }
 
-export interface PaymentOnline extends Payment {
-  creditCard: string;
-}
+// paid with Stripe: the API never sees nor keeps the card
+export type PaymentOnline = Payment;
 
 export type PaymentTicket = Payment;
 
 export interface ReserveOnline extends Reserve {
-  creditCard: string;
   payment: PaymentOnline;
   user: Tourist;
 }
@@ -40,10 +53,8 @@ export interface ReserveFormType {
   isSingleOffer: boolean;
   userIdentities: UserIdentityForm[];
   userIdentity: UserIdentityForm;
+  travelDate?: string;
 }
 
-export interface ReserveOnlineForm extends ReserveFormType {
-  creditCard: string;
-}
 
 export type ReserveTicketForm = ReserveFormType;

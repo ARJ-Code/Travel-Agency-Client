@@ -1,18 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { offerAvailability } from "./functions";
+import { offerAvailability, offerDateLabels, onSaleFilter } from "./functions";
 import {
   availablePackageFilter,
   getPackageAvailability,
-  getPackagePrice,
+  packageDates,
 } from "../packages/functions";
 import { offer, pack } from "../../test/builders";
-import {
-  ExcursionOfferType,
-  FlightOfferType,
-  HotelOfferType,
-} from "../../types/offers";
+import { FlightOfferType, HotelOfferType } from "../../types/offers";
 
-describe("availability and price", () => {
+describe("availability and dates", () => {
   it("leaves the places that are not reserved", () => {
     expect(offerAvailability(offer({ availability: 10, reserved: 4 }))).toBe(6);
   });
@@ -26,14 +22,65 @@ describe("availability and price", () => {
     expect(getPackageAvailability(p)).toBe(1);
   });
 
-  it("applies the discount to the sum of the offers", () => {
+
+  it("gives a package the dates of its first and last offers", () => {
     const p = pack({
-      discount: 10,
-      hotelOffers: [offer({ price: 300 }) as HotelOfferType],
-      excursionOffers: [offer({ price: 100 }) as ExcursionOfferType],
+      hotelOffers: [
+        offer({ startDate: "2027-02-01T00:00:00+00:00", endDate: "2027-02-05T00:00:00+00:00" }) as HotelOfferType,
+      ],
+      flightOffers: [
+        offer({ startDate: "2027-01-31T20:00:00+00:00", endDate: "2027-02-01T02:00:00+00:00" }) as FlightOfferType,
+        offer({ startDate: "2027-02-05T08:00:00+00:00", endDate: "2027-02-05T14:00:00+00:00" }) as FlightOfferType,
+      ],
     });
 
-    expect(getPackagePrice(p)).toBe(360);
+    expect(packageDates(p)).toEqual({
+      startDate: "2027-01-31T20:00:00+00:00",
+      endDate: "2027-02-05T14:00:00+00:00",
+      saleUntil: null,
+    });
+  });
+
+  it("gives a package of offers without dates the first end of their sale", () => {
+    const p = pack({
+      hotelOffers: [
+        offer({ startDate: null, endDate: null, saleUntil: "2027-06-01T00:00:00+00:00" }) as HotelOfferType,
+        offer({ startDate: null, endDate: null, saleUntil: null }) as HotelOfferType,
+      ],
+    });
+
+    expect(packageDates(p)).toEqual({
+      startDate: null,
+      endDate: null,
+      saleUntil: "2027-06-01T00:00:00+00:00",
+    });
+  });
+
+  it("writes the dates of an offer, or how long it is sold", () => {
+    const format = "YYYY-MM-DD";
+
+    expect(
+      offerDateLabels(
+        { startDate: "2027-01-10T10:00:00Z", endDate: "2027-01-15T10:00:00Z", saleUntil: null },
+        format
+      )
+    ).toEqual({ start: "2027-01-10", end: "2027-01-15" });
+    expect(
+      offerDateLabels({ startDate: null, endDate: null, saleUntil: "2027-06-01T10:00:00Z" }, format)
+    ).toEqual({ start: "Any day", end: "On sale until 2027-06-01" });
+    expect(offerDateLabels({ startDate: null, endDate: null, saleUntil: null }, format)).toEqual({
+      start: "Any day",
+      end: "Always on sale",
+    });
+  });
+
+  it("keeps on sale the offers that have not started and the ones without dates", () => {
+    const filter = JSON.stringify(onSaleFilter());
+
+    expect(filter).toContain('"startDate":{"ge"');
+    expect(filter).toContain('"startDate":{"eq":null}');
+    expect(filter).toContain('"saleUntil":{"eq":null}');
+    expect(filter).toContain('"saleUntil":{"ge"');
   });
 
   it("asks the server for packages whose offers all have places", () => {

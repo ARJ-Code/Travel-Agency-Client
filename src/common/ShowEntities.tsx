@@ -3,6 +3,7 @@ import { Empty, List, Pagination, Typography } from "antd";
 import { Image as ApiImage } from "../types/api";
 import { useIsMobile } from "./responsive";
 import { PAGE_SIZE_OPTIONS } from "./pagination";
+import { useTranslation } from "react-i18next";
 
 export interface ShowEntitiesPagination {
   current: number;
@@ -39,6 +40,7 @@ function ShowEntities<T>({
   loading,
   pagination,
 }: ShowEntitiesProps<T>) {
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
 
   return (
@@ -49,7 +51,7 @@ function ShowEntities<T>({
         split={false}
         locale={{
           emptyText: (
-            <Empty description="Nothing matches these filters. Try others or clear them." />
+            <Empty description={t("showEntities.empty")} />
           ),
         }}
         renderItem={(item, idx) => {

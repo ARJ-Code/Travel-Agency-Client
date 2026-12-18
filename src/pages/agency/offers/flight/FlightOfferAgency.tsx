@@ -1,6 +1,7 @@
+import RepublishAction from "../../RepublishAction";
 import { useContext } from "react";
 import { Row, Tag } from "antd";
-import dayjs from "dayjs";
+import { useTranslation } from "react-i18next";
 import FlightOfferForm from "./FlightOfferForm";
 import { flightLabel } from "../../../../common/format";
 import { FlightOfferType } from "../../../../types/offers";
@@ -9,16 +10,24 @@ import { flightOffer } from "../../../../api/offers";
 import { UserContext } from "../../../../context/UserContext";
 import { UserAgencyContext } from "../../../../types/auth";
 import CrudPage from "../../../../common/CrudPage";
+import { useAgencyApproval } from "../../../../common/agency/approval";
 import { dateFormat } from "../offerRules";
+import { formatMoney } from "../../../../common/format";
+import { offerDateLabels } from "../../../../common/offers/functions";
+import { offerDatesForm } from "../offerRules";
 
 const FlightOfferAgency = () => {
+  const { t } = useTranslation("agency");
+  const { blockedReason } = useAgencyApproval();
   const { user } = useContext(UserContext);
   const agencyId = (user as UserAgencyContext).agencyId;
 
   return (
     <CrudPage
-      title="Flight Offers"
-      entity="Flight offer"
+      lockedReason={blockedReason}
+      exportResource="FlightOffer"
+      title={t("flightOffer.title")}
+      entity={t("flightOffer.entity")}
       controller={flightOffer()}
       query={(search) => ({
         select: [
@@ -27,8 +36,10 @@ const FlightOfferAgency = () => {
           "availability",
           "description",
           "price",
+          "currency",
           "startDate",
           "endDate",
+          "saleUntil",
           "flightId",
           "agencyId",
         ],
@@ -37,8 +48,8 @@ const FlightOfferAgency = () => {
           flight: {
             select: ["company"],
             expand: {
-              origin: { select: ["id", "name", "country"] },
-              destination: { select: ["id", "name", "country"] },
+              origin: { select: ["id", "name", "countryCode"] },
+              destination: { select: ["id", "name", "countryCode"] },
             },
           },
           facilities: { select: ["id", "name"] },
@@ -51,39 +62,39 @@ const FlightOfferAgency = () => {
         },
       })}
       columns={[
-        { title: "Name", key: "name", render: (v: FlightOfferType) => v.name },
+        { title: t("offerColumns.name"), key: "name", render: (v: FlightOfferType) => v.name },
         {
-          title: "Flight",
+          title: t("offerColumns.flight"),
           key: "flight",
           render: (v: FlightOfferType) => flightLabel(v.flight),
         },
         {
-          title: "Cant",
+          title: t("offerColumns.cant"),
           key: "availability",
           render: (v: FlightOfferType) => v.availability,
         },
         {
-          title: "Description",
+          title: t("offerColumns.description"),
           key: "description",
           render: (v: FlightOfferType) => v.description,
         },
         {
-          title: "Price",
+          title: t("offerColumns.price"),
           key: "price",
-          render: (v: FlightOfferType) => `$ ${v.price.toFixed(2)}`,
+          render: (v: FlightOfferType) => formatMoney(v.price, v.currency),
         },
         {
-          title: "Initial Date",
+          title: t("offerColumns.initialDate"),
           key: "startDate",
-          render: (v: FlightOfferType) => dayjs(v.startDate).format(dateFormat),
+          render: (v: FlightOfferType) => offerDateLabels(v, dateFormat).start,
         },
         {
-          title: "Final Date",
+          title: t("offerColumns.finalDate"),
           key: "endDate",
-          render: (v: FlightOfferType) => dayjs(v.endDate).format(dateFormat),
+          render: (v: FlightOfferType) => offerDateLabels(v, dateFormat).end,
         },
         {
-          title: "Facilities",
+          title: t("offerColumns.facilities"),
           key: "facilities",
           render: (v: FlightOfferType) => (
             <Row>
@@ -96,6 +107,9 @@ const FlightOfferAgency = () => {
           ),
         },
       ]}
+      rowAction={(product, reload) => (
+        <RepublishAction product={product} disabled={!!blockedReason} save={flightOffer().republish} onSuccess={reload} />
+      )}
       Form={FlightOfferForm}
       toFormValues={(v) => ({
         name: v.name,
@@ -103,8 +117,7 @@ const FlightOfferAgency = () => {
         availability: v.availability,
         description: v.description,
         price: v.price,
-        startDate: dayjs(v.startDate),
-        endDate: dayjs(v.endDate),
+        ...offerDatesForm(v),
         facilities: v.facilities.map((f) => f.id),
         image: v.image,
       })}

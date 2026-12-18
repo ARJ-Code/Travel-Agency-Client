@@ -1,4 +1,6 @@
+import { flightOfferQuery } from "../../../common/offers/queries";
 import { Col, Row } from "antd";
+import { useTranslation } from "react-i18next";
 import ShowEntities from "../../../common/ShowEntities";
 import CardAction from "../../../common/CardAction";
 import { useState } from "react";
@@ -17,16 +19,20 @@ import { selectedReaction } from "../../../common/offers/reactions";
 import {
   availableOfferFilter,
   offerAvailability,
+  onSaleFilter,
 } from "../../../common/offers/functions";
-import ReserveOnline from "../../../common/ReserveOnline";
+import AddToCart from "../../../common/AddToCart";
+import { offerCartItem } from "../../../common/cart";
 import OfferFooterImage from "../../../common/OfferFooterImage";
 import {
+  agencyParamFilter,
   idParamFilter,
   searchParamsFilters,
   useCatalog,
   useReactions,
 } from "../../../common/catalog";
 import { odataOptions } from "../../../common/odataOptions";
+import i18n from "../../../i18n";
 
 const flightOptions = odataOptions(flight().get, {
   select: ["id", "company"],
@@ -38,12 +44,19 @@ const flightOptions = odataOptions(flight().get, {
       select: ["name"],
     },
   },
+  // translated when the options are fetched, in the language of that moment
   label: (x) =>
-    `Company ${x.company}, From ${x.origin.name} to ${x.destination.name}`,
+    i18n.t("flightOffers.flightOption", {
+      ns: "catalog",
+      company: x.company,
+      origin: x.origin.name,
+      destination: x.destination.name,
+    }),
   searchField: "company",
 });
 
 const FlightOffer = () => {
+  const { t } = useTranslation("catalog");
   const { get } = flightOffer();
 
   const { user } = useContext(UserContext);
@@ -51,43 +64,17 @@ const FlightOffer = () => {
   const [selectedFlight, setSelectedFlight] = useState<Flight>();
 
   // the offers that have not started and still have places
-  const { data, setData, loading, setLoading, reload, pagination } =
+  const { data, setData, loading, pagination } =
     useCatalog<FlightOfferType>((params, page) =>
       get({
         ...page,
-        select: [
-          "id",
-          "availability",
-          "reserved",
-          "name",
-          "description",
-          "startDate",
-          "endDate",
-          "price",
-        ],
-        expand: {
-          image: { select: ["id", "name", "url"] },
-          flight: {
-            select: ["id", "company", "duration"],
-            expand: {
-              origin: {
-                select: ["name", "country"],
-                expand: { image: { select: ["id", "name", "url"] } },
-              },
-              destination: {
-                select: ["name", "country"],
-                expand: { image: { select: ["id", "name", "url"] } },
-              },
-            },
-          },
-          reactions: { select: ["reactionState", "touristId", "id"] },
-          facilities: { select: ["id", "name"] },
-        },
+        ...flightOfferQuery,
         filter: {
           and: [
             ...idParamFilter(params, "flight", "flight"),
+            ...agencyParamFilter(params),
             ...searchParamsFilters(params, { dates: true, price: true }),
-            { startDate: { ge: Date.now() } },
+            onSaleFilter(),
             availableOfferFilter,
           ],
         },
@@ -97,7 +84,8 @@ const FlightOffer = () => {
 
   const filterFlight: FilterItem = {
     fetchOptions: flightOptions,
-    name: "Flight",
+    name: t("flightOffers.filters.flight"),
+    key: "flight",
     search: true,
     styles: { width: "200px" },
   };
@@ -134,11 +122,11 @@ const FlightOffer = () => {
             actions={(value: FlightOfferType) => [
               <CardAction
                 icon={<EyeOutlined />}
-                label="Details"
+                label={t("card.details")}
                 onClick={() => setSelected(value)}
                 primary
               />,
-              <CardAction icon={<TagFilled />} label={`${offerAvailability(value)} left`} />,
+              <CardAction icon={<TagFilled />} label={t("card.left", { count: offerAvailability(value) })} />,
               <>
                 <LikeFilled
                   style={
@@ -177,18 +165,11 @@ const FlightOffer = () => {
               footerImage: (
                 <OfferFooterImage
                   reserveBtn={
-                    <ReserveOnline
-                      reload={() => reload()}
-                      isSingleOffer={true}
-                      loading={loading}
-                      setLoading={setLoading}
-                      id={value.id}
-                      availability={offerAvailability(value)}
-                    />
+                    <AddToCart item={offerCartItem(value)} />
                   }
                   price={value.price}
-                  startDate={value.startDate}
-                  endDate={value.endDate}
+                  currency={value.currency}
+                  dates={value}
                 />
               ),
             })}

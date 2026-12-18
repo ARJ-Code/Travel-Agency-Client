@@ -5,15 +5,21 @@ import {
   CreditCardOutlined,
   GlobalOutlined,
   LogoutOutlined,
+  TeamOutlined,
+  UserOutlined,
+  WalletOutlined,
 } from "@ant-design/icons";
 import { useLocation, useNavigate } from "react-router";
 import { UserContext } from "../context/UserContext";
 import { Roles } from "../types/auth";
 import { isPanelPath, panelOf } from "../common/roles";
+import { useTranslation } from "react-i18next";
 
-// the right of both bars: Log in, or the user with their reserves, their
+// the right of both bars: Log in, or the user with their reserves and profile
+// (tourists), their
 // panel (agencies and admins) and Log out
 const UserMenu: FC<{ compact?: boolean }> = ({ compact = false }) => {
+  const { t } = useTranslation();
   const { user, logout } = useContext(UserContext);
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -21,7 +27,7 @@ const UserMenu: FC<{ compact?: boolean }> = ({ compact = false }) => {
   if (!user)
     return (
       <Button type="primary" onClick={() => navigate("/auth/login")}>
-        Log in
+        {t("userMenu.login")}
       </Button>
     );
 
@@ -34,7 +40,22 @@ const UserMenu: FC<{ compact?: boolean }> = ({ compact = false }) => {
           {
             key: "/reserve",
             icon: <CreditCardOutlined />,
-            label: "My reserves",
+            label: t("userMenu.myReserves"),
+          },
+          {
+            key: "/profile",
+            icon: <UserOutlined />,
+            label: t("userMenu.myProfile"),
+          },
+          {
+            key: "/profile/travelers",
+            icon: <TeamOutlined />,
+            label: t("userMenu.myTravelers"),
+          },
+          {
+            key: "/profile/payment-methods",
+            icon: <WalletOutlined />,
+            label: t("userMenu.myPaymentMethods"),
           },
         ]
       : []),
@@ -42,10 +63,10 @@ const UserMenu: FC<{ compact?: boolean }> = ({ compact = false }) => {
       ? [{ key: panel.home, icon: <AppstoreOutlined />, label: panel.name }]
       : []),
     ...(inPanel
-      ? [{ key: "/", icon: <GlobalOutlined />, label: "Go to the site" }]
+      ? [{ key: "/", icon: <GlobalOutlined />, label: t("userMenu.goToSite") }]
       : []),
     { type: "divider" as const },
-    { key: "logout", icon: <LogoutOutlined />, label: "Log out", danger: true },
+    { key: "logout", icon: <LogoutOutlined />, label: t("userMenu.logout"), danger: true },
   ];
 
   return (
@@ -62,7 +83,7 @@ const UserMenu: FC<{ compact?: boolean }> = ({ compact = false }) => {
         },
       }}
     >
-      <button className="user-menu" aria-label="Account">
+      <button className="user-menu" aria-label={t("userMenu.account")}>
         <Avatar size={32} className="user-menu-avatar">
           {user.name?.charAt(0).toUpperCase()}
         </Avatar>

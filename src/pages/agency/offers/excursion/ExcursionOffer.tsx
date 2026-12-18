@@ -1,6 +1,7 @@
+import RepublishAction from "../../RepublishAction";
 import { useContext } from "react";
 import { Row, Tag } from "antd";
-import dayjs from "dayjs";
+import { useTranslation } from "react-i18next";
 import ExcursionOfferForm from "./ExcursionOfferForm";
 import { ExcursionOfferType } from "../../../../types/offers";
 import ShowExcursionOffer from "../../../show/offers/ShowExcursionOffer";
@@ -8,16 +9,24 @@ import { excursionOffer } from "../../../../api/offers";
 import { UserContext } from "../../../../context/UserContext";
 import { UserAgencyContext } from "../../../../types/auth";
 import CrudPage from "../../../../common/CrudPage";
+import { useAgencyApproval } from "../../../../common/agency/approval";
 import { dateFormat } from "../offerRules";
+import { formatMoney } from "../../../../common/format";
+import { offerDateLabels } from "../../../../common/offers/functions";
+import { offerDatesForm } from "../offerRules";
 
 const ExcursionOffer = () => {
+  const { t } = useTranslation("agency");
+  const { blockedReason } = useAgencyApproval();
   const { user } = useContext(UserContext);
   const agencyId = (user as UserAgencyContext).agencyId;
 
   return (
     <CrudPage
-      title="Excursion Offers"
-      entity="Excursion offer"
+      lockedReason={blockedReason}
+      exportResource="ExcursionOffer"
+      title={t("excursionOffer.title")}
+      entity={t("excursionOffer.entity")}
       controller={excursionOffer()}
       query={(search) => ({
         select: [
@@ -27,8 +36,10 @@ const ExcursionOffer = () => {
           "availability",
           "description",
           "price",
+          "currency",
           "startDate",
           "endDate",
+          "saleUntil",
         ],
         expand: {
           facilities: { select: ["id", "name"] },
@@ -52,53 +63,52 @@ const ExcursionOffer = () => {
       })}
       columns={[
         {
-          title: "Name",
+          title: t("offerColumns.name"),
           key: "name",
           render: (v: ExcursionOfferType) => v.name,
         },
         {
-          title: "Excursion",
+          title: t("offerColumns.excursion"),
           key: "excursion",
           render: (v: ExcursionOfferType) => v.excursion.name,
         },
         {
-          title: "Type",
+          title: t("offerColumns.type"),
           key: "type",
           render: (v: ExcursionOfferType) =>
             v.excursion.hotels.length !== 0 ? (
-              <Tag color="cyan">Over Night Excursion</Tag>
+              <Tag color="cyan">{t("excursionOffer.overNight")}</Tag>
             ) : (
-              <Tag color="green">Excursion</Tag>
+              <Tag color="green">{t("excursionOffer.excursion")}</Tag>
             ),
         },
         {
-          title: "Cant",
+          title: t("offerColumns.cant"),
           key: "availability",
           render: (v: ExcursionOfferType) => v.availability,
         },
         {
-          title: "Description",
+          title: t("offerColumns.description"),
           key: "description",
           render: (v: ExcursionOfferType) => v.description,
         },
         {
-          title: "Price",
+          title: t("offerColumns.price"),
           key: "price",
-          render: (v: ExcursionOfferType) => `$ ${v.price.toFixed(2)}`,
+          render: (v: ExcursionOfferType) => formatMoney(v.price, v.currency),
         },
         {
-          title: "Initial Date",
+          title: t("offerColumns.initialDate"),
           key: "startDate",
-          render: (v: ExcursionOfferType) =>
-            dayjs(v.startDate).format(dateFormat),
+          render: (v: ExcursionOfferType) => offerDateLabels(v, dateFormat).start,
         },
         {
-          title: "Final Date",
+          title: t("offerColumns.finalDate"),
           key: "endDate",
-          render: (v: ExcursionOfferType) => dayjs(v.endDate).format(dateFormat),
+          render: (v: ExcursionOfferType) => offerDateLabels(v, dateFormat).end,
         },
         {
-          title: "Facilities",
+          title: t("offerColumns.facilities"),
           key: "facilities",
           render: (v: ExcursionOfferType) => (
             <Row>
@@ -111,6 +121,9 @@ const ExcursionOffer = () => {
           ),
         },
       ]}
+      rowAction={(product, reload) => (
+        <RepublishAction product={product} disabled={!!blockedReason} save={excursionOffer().republish} onSuccess={reload} />
+      )}
       Form={ExcursionOfferForm}
       toFormValues={(v) => ({
         name: v.name,
@@ -118,8 +131,7 @@ const ExcursionOffer = () => {
         availability: v.availability,
         description: v.description,
         price: v.price,
-        startDate: dayjs(v.startDate),
-        endDate: dayjs(v.endDate),
+        ...offerDatesForm(v),
         facilities: v.facilities.map((f) => f.id),
         image: v.image,
       })}

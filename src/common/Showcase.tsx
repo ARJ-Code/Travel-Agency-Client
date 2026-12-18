@@ -2,6 +2,7 @@ import { Button, Drawer, Typography } from "antd";
 import { CloseOutlined } from "@ant-design/icons";
 import { FC, ReactNode } from "react";
 import { useIsMobile } from "./responsive";
+import { useTranslation } from "react-i18next";
 
 // The pieces of the detail views: a sheet with the image on top, sections
 // with an icon, facts (price, dates...) and compact chips for the related
@@ -74,6 +75,7 @@ export const DetailModal: FC<DetailModalProps> = ({
   subtitle,
   children,
 }) => {
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
 
   return (
@@ -91,7 +93,7 @@ export const DetailModal: FC<DetailModalProps> = ({
         className="detail-close"
         shape="circle"
         icon={<CloseOutlined />}
-        aria-label="Close"
+        aria-label={t("actions.close")}
         onClick={onClose}
       />
       {image && <img className="detail-hero" src={image} alt="" />}

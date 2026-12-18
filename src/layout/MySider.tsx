@@ -1,26 +1,16 @@
 import { useLocation, useNavigate } from "react-router";
 import logo from "../assets/logo.jpg";
-import {
-  ApartmentOutlined,
-  BankOutlined,
-  CompassOutlined,
-  CreditCardOutlined,
-  EnvironmentOutlined,
-  GiftOutlined,
-  SendOutlined,
-  TagOutlined,
-  TagsOutlined,
-  TeamOutlined,
-  ToolOutlined,
-  TrophyOutlined,
-} from "@ant-design/icons";
 
-import React, { FC, useContext } from "react";
+import React, { FC, useContext, useState } from "react";
 import type { MenuProps } from "antd";
 import { Menu } from "antd";
 import { UserContext } from "../context/UserContext";
-import { Roles } from "../types/auth";
 import { isAgencyRole, isAppRole, panelOf } from "../common/roles";
+import { useTranslation } from "react-i18next";
+import { agencySections } from "../common/agencySections";
+import { appSections } from "../common/appSections";
+import { PanelSection } from "../common/SectionLayout";
+import { useAgencyApproval } from "../common/agency/approval";
 
 type MenuItem = Required<MenuProps>["items"][number];
 
@@ -43,56 +33,37 @@ interface MySiderProps {
 }
 
 const MySider: FC<MySiderProps> = ({ collapsed, onNavigate }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { user } = useContext(UserContext);
+  const { approved } = useAgencyApproval();
 
-  const agencyMenu = (): MenuItem[] => {
-    const manager =
-      user?.role === Roles.AdminAgency || user?.role === Roles.ManagerAgency;
-
-    return [
-      // every agency role sells tickets and sees the reserves of its agency
-      getItem("Sell tickets", "/agency/ticket", <TagsOutlined />),
-      getItem("Reserves", "/agency/reserve", <CreditCardOutlined />),
-      ...(manager
-        ? [
-            getItem("Offers", "sub:agency-offers", <TagOutlined />, [
-              getItem("Hotels", "/agency/offer/hotel", <ApartmentOutlined />),
-              getItem(
-                "Excursions",
-                "/agency/offer/excursion",
-                <CompassOutlined />
-              ),
-              getItem("Flights", "/agency/offer/flight", <SendOutlined />),
-            ]),
-            getItem("Packages", "/agency/package", <GiftOutlined />),
-          ]
-        : []),
-      ...(user?.role === Roles.AdminAgency
-        ? [getItem("Users", "/agency/users", <TeamOutlined />)]
-        : []),
-    ];
-  };
-
-  const appMenu = (): MenuItem[] => [
-    getItem("Hotels", "/app/hotel", <ApartmentOutlined />),
-    getItem("Excursions", "/app/excursion", <CompassOutlined />),
-    getItem("Flights", "/app/flight", <SendOutlined />),
-    getItem("Places", "/app/place", <EnvironmentOutlined />),
-    getItem("Activities", "/app/activity", <TrophyOutlined />),
-    getItem("Facilities", "/app/facility", <ToolOutlined />),
-    getItem("Cities", "/app/city", <BankOutlined />),
-    ...(user?.role === Roles.AdminApp
-      ? [getItem("Users", "/app/users", <TeamOutlined />)]
-      : []),
-  ];
-
-  const items: MenuItem[] = isAgencyRole(user?.role)
-    ? agencyMenu()
+  // the sections of the panel of the role, as submenus that fold
+  const sections: PanelSection[] = isAgencyRole(user?.role)
+    ? agencySections(t, user?.role, approved)
     : isAppRole(user?.role)
-    ? appMenu()
-    : [];
+      ? appSections(t, user?.role)
+      : [];
+  const items: MenuItem[] = sections.map((section) =>
+    getItem(
+      section.title,
+      `sub:${section.key}`,
+      section.icon,
+      section.links.map((link) => getItem(link.label, link.to, link.icon))
+    )
+  );
+
+  // the section of the current page opens (also when reached by a link
+  // elsewhere); the others stay as the user left them
+  const current = sections.find((x) => x.links.some((l) => pathname.startsWith(l.to)));
+  const currentKey = current && `sub:${current.key}`;
+  const [openKeys, setOpenKeys] = useState<string[]>(currentKey ? [currentKey] : []);
+  const [openedFor, setOpenedFor] = useState(currentKey);
+  if (currentKey !== openedFor) {
+    setOpenedFor(currentKey);
+    if (currentKey && !openKeys.includes(currentKey)) setOpenKeys([...openKeys, currentKey]);
+  }
 
   const panel = panelOf(user?.role);
 
@@ -117,8 +88,8 @@ const MySider: FC<MySiderProps> = ({ collapsed, onNavigate }) => {
         theme="dark"
         mode="inline"
         items={items}
-        defaultOpenKeys={["sub:agency-offers"]}
         selectedKeys={[pathname]}
+        {...(collapsed ? {} : { openKeys, onOpenChange: setOpenKeys })}
         onClick={({ key }) => {
           navigate(key);
           onNavigate?.();

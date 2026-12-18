@@ -1,20 +1,26 @@
 import { Image } from "./api";
 
 export interface City {
+  // in the lists of the panel (the public ones only bring the active ones)
+  isActive?: boolean;
   name: string;
   id: string;
-  country: string;
+  // ISO 3166-1 alpha-2 (CU): its name with countryName
+  countryCode: string;
   imageId: string;
   image: Image;
 }
 
 export interface CityFormType {
   name: string;
-  country: string;
+  // ISO 3166-1 alpha-2 (CU): its name with countryName
+  countryCode: string;
   imageId: string;
 }
 
 export interface TouristPlace {
+  // in the lists of the panel (the public ones only bring the active ones)
+  isActive?: boolean;
   id: string;
   name: string;
   description: string;
@@ -33,6 +39,8 @@ export interface TouristPlaceFormType {
 }
 
 export interface TouristActivity {
+  // in the lists of the panel (the public ones only bring the active ones)
+  isActive?: boolean;
   id: string;
   name: string;
   description: string;
@@ -46,6 +54,8 @@ export interface TouristActivityFormType {
 }
 
 export interface Excursion {
+  // in the lists of the panel (the public ones only bring the active ones)
+  isActive?: boolean;
   id: string;
   name: string;
   places: TouristPlace[];
@@ -70,6 +80,8 @@ export enum HotelCategory {
   FiveStars = 4,
 }
 export interface Hotel {
+  // in the lists of the panel (the public ones only bring the active ones)
+  isActive?: boolean;
   id: string;
   name: string;
   category: number;
@@ -86,6 +98,8 @@ export interface HotelFormType {
 }
 
 export interface Flight {
+  // in the lists of the panel (the public ones only bring the active ones)
+  isActive?: boolean;
   id: string;
   company: string;
   origin: City;
@@ -103,6 +117,8 @@ export interface FlightFormType {
 }
 
 export interface Facility {
+  // in the lists of the panel (the public ones only bring the active ones)
+  isActive?: boolean;
   id: string;
   name: string;
   type: FacilityType;

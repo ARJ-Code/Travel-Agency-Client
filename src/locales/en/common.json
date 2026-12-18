@@ -1,0 +1,216 @@
+{
+  "language": {
+    "switch": "Español"
+  },
+  "actions": {
+    "search": "Search",
+    "resetFilters": "Reset filters",
+    "close": "Close",
+    "save": "Save"
+  },
+  "table": {
+    "items_one": "{{count}} items",
+    "items_other": "{{count}} items"
+  },
+  "crudPage": {
+    "actions": "Actions",
+    "show": "Show",
+    "edit": "Edit",
+    "delete": "Delete",
+    "showEntity": "Show {{entity}}",
+    "editEntity": "Edit {{entity}}",
+    "deleteEntity": "Delete {{entity}}",
+    "deleteConfirm": "Delete this {{entity}}?",
+    "cannotUndo": "It cannot be undone.",
+    "new": "New {{entity}}",
+    "created": "{{entity}} created",
+    "edited": "{{entity}} edited",
+    "deleted": "{{entity}} deleted"
+  },
+  "filters": {
+    "title": "Filters",
+    "offer": "Offer",
+    "package": "Package",
+    "offerOrPackage": "Offer or package"
+  },
+  "offers": {
+    "anyDay": "Any day",
+    "onSaleUntil": "On sale until {{date}}",
+    "alwaysOnSale": "Always on sale",
+    "flightOffer": "Flight Offer",
+    "hotelOffer": "Hotel Offer",
+    "excursionOffer": "Excursion Offer",
+    "onlyTouristsReact": "Only tourists can react to offers"
+  },
+  "format": {
+    "hours_one": "{{count}} hours",
+    "hours_other": "{{count}} hours",
+    "hoursAndMinutes_one": "{{hours}} and {{count}} minutes",
+    "hoursAndMinutes_other": "{{hours}} and {{count}} minutes",
+    "flight": "Company {{company}}, From {{origin}} to {{destination}}"
+  },
+  "offerStub": {
+    "from": "From",
+    "to": "To",
+    "available": "Available",
+    "anyDay": "Any day",
+    "until": "until {{date}}",
+    "alwaysOnSale": "always on sale"
+  },
+  "showEntities": {
+    "empty": "Nothing matches these filters. Try others or clear them."
+  },
+  "uploadImage": {
+    "upload": "Upload Image",
+    "uploaded": "{{name}} file uploaded successfully",
+    "failed": "Upload failed",
+    "connectionError": "Connection error"
+  },
+  "panel": {
+    "agency": "Agency panel",
+    "admin": "Admin panel"
+  },
+  "nav": {
+    "main": "Main",
+    "openMenu": "Open menu",
+    "book": "Book",
+    "explore": "Explore",
+    "hotels": "Hotels",
+    "excursions": "Excursions",
+    "flights": "Flights",
+    "packages": "Packages",
+    "allHotels": "All hotels",
+    "allExcursions": "All excursions",
+    "allFlights": "All flights"
+  },
+  "userMenu": {
+    "login": "Log in",
+    "account": "Account",
+    "myReserves": "My reserves",
+    "goToSite": "Go to the site",
+    "logout": "Log out",
+    "myTravelers": "My travelers",
+    "myPaymentMethods": "My payment methods",
+    "myProfile": "My profile"
+  },
+  "theme": {
+    "light": "Light mode",
+    "dark": "Dark mode"
+  },
+  "sider": {
+    "sellTickets": "Sell tickets",
+    "reserves": "Reserves",
+    "hotels": "Hotels",
+    "excursions": "Excursions",
+    "flights": "Flights",
+    "packages": "Packages",
+    "users": "Users",
+    "places": "Places",
+    "activities": "Activities",
+    "facilities": "Facilities",
+    "cities": "Cities",
+    "employees": "Employees",
+    "accounts": "Users",
+    "agencies": "Agencies",
+    "audit": "Audit",
+    "checkTicket": "Check ticket",
+    "balance": "Balance",
+    "settlements": "Settlements",
+    "groups": {
+      "sales": "Sales",
+      "reserves": "Reserves",
+      "catalog": "Catalog",
+      "finance": "Finance",
+      "agency": "Agency",
+      "services": "Services",
+      "accounts": "Accounts",
+      "overview": "Overview"
+    },
+    "counterReserves": "At the counter",
+    "onlineReserves": "Online",
+    "ledger": "Movements",
+    "paymentMethods": "Payment methods",
+    "profile": "Profile",
+    "cancellation": "Cancellation policy",
+    "documents": "Documents",
+    "settlementRequests": "Requests",
+    "registrationFee": "Registration fee",
+    "commissions": "Commissions",
+    "dashboard": "Dashboard"
+  },
+  "authVisual": {
+    "title": "Your next trip starts here",
+    "text": "Book hotels, excursions and flights from travel agencies, or publish your own offers."
+  },
+  "session": {
+    "expired": "Your session expired, log in again"
+  },
+  "activation": {
+    "state": "State",
+    "active": "Active",
+    "inactive": "Inactive",
+    "activated": "{{label}} activated",
+    "deactivated": "{{label}} deactivated",
+    "switch": "Active: {{label}}"
+  },
+  "roles": {
+    "User": "User",
+    "Tourist": "Tourist",
+    "AdminAgency": "Agency admin",
+    "ManagerAgency": "Agency manager",
+    "EmployeeAgency": "Agency employee",
+    "AdminApp": "App admin",
+    "EmployeeApp": "App employee"
+  },
+  "agencyStatus": {
+    "Pending": "Pending",
+    "Approved": "Approved",
+    "Rejected": "Rejected"
+  },
+  "agencyFields": {
+    "name": "Name of the agency",
+    "legalName": "Legal name",
+    "taxId": "Tax id",
+    "country": "Country",
+    "address": "Address",
+    "phone": "Phone",
+    "contactEmail": "Contact email",
+    "website": "Website",
+    "faxNumber": "Fax number",
+    "description": "Description",
+    "logo": "Logo",
+    "introduceName": "Introduce the name of the agency",
+    "introduceLegalName": "Introduce the legal name",
+    "introduceTaxId": "Introduce the tax id",
+    "introduceCountry": "Choose the country",
+    "introduceAddress": "Introduce the address",
+    "introducePhone": "Introduce the phone",
+    "introduceContactEmail": "Introduce the contact email",
+    "invalidPhone": "Digits, spaces, parentheses and dashes, from 6 to 30, with an optional + at the start",
+    "invalidEmail": "That is not a valid email",
+    "invalidWebsite": "A full address that starts with http:// or https://",
+    "faxNumberMin": "The fax number must be greater than 0",
+    "tooLong": "Up to {{max}} characters",
+    "lockedNote": "The name, legal name, tax id and country cannot be changed here: contact the platform to change them."
+  },
+  "agencyDocuments": {
+    "type": "Kind of document",
+    "types": {
+      "License": "License",
+      "RegistrationCertificate": "Registration certificate",
+      "TaxCertificate": "Tax certificate",
+      "Other": "Other"
+    },
+    "upload": "Upload a document",
+    "uploaded": "{{name}} uploaded",
+    "invalidType": "Only PDF, JPG and PNG files",
+    "tooLarge": "The file can have up to 10 MB",
+    "remove": "Remove {{name}}",
+    "none": "No documents"
+  },
+  "export": {
+    "title": "Export",
+    "csv": "CSV",
+    "xlsx": "Excel"
+  }
+}

@@ -1,17 +1,18 @@
 import { FC, useState, useEffect } from "react";
-import { DatePicker, Form, Input, InputNumber, message } from "antd";
+import { Form, Input, InputNumber, message } from "antd";
+import { useTranslation } from "react-i18next";
 import { Image } from "../../../../types/api";
 import { FacilityType } from "../../../../types/services";
 import { hotel } from "../../../../api/services";
 import UploadImage from "../../../../common/UploadImage";
-import dayjs from "dayjs";
 import { HotelOfferFormType } from "../../../../types/offers";
 import { facility } from "../../../../api/services";
 import RemoteSelect from "../../../../common/RemoteSelect";
 import { odataOptions } from "../../../../common/odataOptions";
 import FormModal from "../../../../common/FormModal";
 import { EntityFormProps } from "../../../../common/CrudPage";
-import { dateFormat, disabledPast, endDateRule } from "../offerRules";
+import OfferDates from "../OfferDates";
+import { OfferDatesData, offerDatesRequest } from "../offerRules";
 
 // catalogs searched in the server while typing
 const hotelOptions = odataOptions(hotel().get, {
@@ -25,12 +26,10 @@ const hotelFacilityOptions = odataOptions(facility().get, {
   filter: { type: FacilityType[FacilityType.Hotel] },
 });
 
-export interface HotelOfferFormData {
+export interface HotelOfferFormData extends OfferDatesData {
   name: string;
   description: string;
   availability: number;
-  startDate: dayjs.Dayjs;
-  endDate: dayjs.Dayjs;
   image: Image;
   hotelId: string;
   price: number;
@@ -48,6 +47,7 @@ const HotelOfferForm: FC<HotelFormProps> = ({
   values,
   open,
 }) => {
+  const { t } = useTranslation("agency");
   const [form] = Form.useForm<HotelOfferFormData>();
   const [image, setImage] = useState<Image>();
 
@@ -58,22 +58,17 @@ const HotelOfferForm: FC<HotelFormProps> = ({
     setImage(values?.image);
   }, [open, form, values]);
 
-  const disableEndDate = (current: dayjs.Dayjs) => {
-    const startDate = form.getFieldValue("startDate");
-    return current && current < startDate;
-  };
-
   return (
     <FormModal
       open={open}
-      title={values ? "Edit hotel offer" : "New hotel offer"}
+      title={values ? t("hotelOfferForm.editTitle") : t("hotelOfferForm.newTitle")}
       form={form}
       onCancel={onCancel}
-      okText={values ? "Save changes" : "Create hotel offer"}
+      okText={values ? t("form.saveChanges") : t("hotelOfferForm.create")}
       size="lg"
       onFinish={async (values) => {
         if (!image) {
-          message.error("Upload an image of the offer");
+          message.error(t("offerForm.imageRequired"));
           return;
         }
         return onOk({
@@ -81,8 +76,7 @@ const HotelOfferForm: FC<HotelFormProps> = ({
           hotelId: values.hotelId,
           price: values.price,
           availability: values.availability,
-          startDate: values.startDate.valueOf(),
-          endDate: values.endDate.valueOf(),
+          ...offerDatesRequest(values),
           description: values.description,
           imageId: image.id,
           facilities: values.facilities ?? [],
@@ -91,102 +85,74 @@ const HotelOfferForm: FC<HotelFormProps> = ({
     >
       <Form.Item
         name="name"
-        label="Name"
-        rules={[{ required: true, message: "Introduce the name" }]}
+        label={t("offerForm.name")}
+        rules={[{ required: true, message: t("offerForm.nameRequired") }]}
       >
-        <Input placeholder="Weekend in Varadero" />
+        <Input placeholder={t("hotelOfferForm.namePlaceholder")} />
       </Form.Item>
 
       <Form.Item
         name="hotelId"
-        label="Hotel"
-        rules={[{ required: true, message: "Select the hotel" }]}
+        label={t("hotelOfferForm.hotel")}
+        rules={[{ required: true, message: t("hotelOfferForm.hotelRequired") }]}
       >
         <RemoteSelect
           fetchOptions={hotelOptions}
           allowClear
-          placeholder="Search a hotel"
+          placeholder={t("hotelOfferForm.hotelPlaceholder")}
         />
       </Form.Item>
 
       <Form.Item
         name="price"
-        label="Price"
-        rules={[{ required: true, message: "Introduce the price" }]}
+        label={t("offerForm.price")}
+        rules={[{ required: true, message: t("offerForm.priceRequired") }]}
       >
         <InputNumber<string>
           min="0.01"
           step="0.01"
           stringMode
-          prefix="$"
+          precision={2}
           placeholder="120.00"
         />
       </Form.Item>
 
       <Form.Item
         name="availability"
-        label="Availability"
-        rules={[{ required: true, message: "Introduce the availability" }]}
+        label={t("offerForm.availability")}
+        rules={[{ required: true, message: t("offerForm.availabilityRequired") }]}
       >
         <InputNumber
-          placeholder="Places, 1 to 999"
+          placeholder={t("hotelOfferForm.availabilityPlaceholder")}
           min={1}
           max={999}
         />
       </Form.Item>
 
-      <Form.Item
-        name="startDate"
-        label="Start date"
-        rules={[{ required: true, message: "Select the start date" }]}
-      >
-        <DatePicker
-          showTime
-          disabledDate={disabledPast}
-          allowClear={false}
-          format={dateFormat}
-        />
-      </Form.Item>
-
-      <Form.Item
-        name="endDate"
-        label="End date"
-        dependencies={["startDate"]}
-        rules={[
-          { required: true, message: "Select the end date" },
-          endDateRule,
-        ]}
-      >
-        <DatePicker
-          showTime
-          disabledDate={disableEndDate}
-          allowClear={false}
-          format={dateFormat}
-        />
-      </Form.Item>
+      <OfferDates />
 
       <Form.Item
         name="description"
-        label="Description"
+        label={t("offerForm.description")}
         className="span-2"
-        rules={[{ required: true, message: "Introduce the description" }]}
+        rules={[{ required: true, message: t("offerForm.descriptionRequired") }]}
       >
         <Input.TextArea
           rows={3}
-          placeholder="What the offer includes, the rooms, the meals..."
+          placeholder={t("hotelOfferForm.descriptionPlaceholder")}
         />
       </Form.Item>
 
-      <Form.Item name="facilities" label="Facilities" className="span-2">
+      <Form.Item name="facilities" label={t("offerForm.facilities")} className="span-2">
         <RemoteSelect
           fetchOptions={hotelFacilityOptions}
           mode="multiple"
           allowClear
-          placeholder="Pool, Wi-Fi..."
+          placeholder={t("hotelOfferForm.facilitiesPlaceholder")}
         />
       </Form.Item>
 
-      <Form.Item label="Image" required className="span-2">
+      <Form.Item label={t("offerForm.image")} required className="span-2">
         <UploadImage setImage={setImage} image={image} />
       </Form.Item>
     </FormModal>

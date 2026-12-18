@@ -1,0 +1,56 @@
+{
+  "identity": {
+    "fullName": "Full name",
+    "nameRequired": "Introduce the name",
+    "namePlaceholder": "Ana Pérez",
+    "identityDocument": "Identity document",
+    "identityDocumentRequired": "Introduce the identity document",
+    "identityDocumentPlaceholder": "Passport or ID number",
+    "nationality": "Nationality",
+    "nationalityRequired": "Introduce the nationality",
+    "nationalityPlaceholder": "Country of the document"
+  },
+  "reserveForm": {
+    "title": "New reserve",
+    "ok": "Reserve",
+    "personRequired": "Select at least one person",
+    "repeated": "There are repeated identities",
+    "reserver": "Reserver",
+    "includeReserver": "Include reserver",
+    "person": "Person {{number}}",
+    "removePerson": "Remove person {{number}}",
+    "addPerson": "Add a person",
+    "travelDate": "Travel date",
+    "travelDateRequired": "Select the date of the trip"
+  },
+  "reservesTable": {
+    "onePerson": "One person",
+    "group": "Group",
+    "reservationType": "Reservation type",
+    "city": "City",
+    "count_one": "{{count}} reserve",
+    "count_other": "{{count}} reserves",
+    "thisPage": "This page: {{total}}",
+    "package": "Package",
+    "price": "Price",
+    "type": "Type",
+    "offerTag": "Offer",
+    "packageTag": "Package",
+    "travelDate": "Travel date",
+    "packageDates": "Package dates",
+    "people": "People",
+    "actions": "Actions",
+    "showPeople": "Show people"
+  },
+  "tourist": {
+    "title": "My reserves",
+    "from": "From",
+    "to": "To"
+  },
+  "showUsers": {
+    "title": "Tourists",
+    "name": "Name",
+    "identityDocument": "Identity document",
+    "nationality": "Nationality"
+  }
+}

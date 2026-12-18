@@ -34,11 +34,16 @@ export interface Offer {
   id: string;
   name: string;
   availability: number;
-  agencyId: number;
+  agencyId: string;
   description: string;
   price: number;
-  startDate: number;
-  endDate: number;
+  // ISO 4217 code of the price
+  currency: string;
+  // ISO 8601 instants (UTC); none for an offer without fixed dates, sold
+  // until saleUntil (always without it)
+  startDate: string | null;
+  endDate: string | null;
+  saleUntil: string | null;
   image: Image;
   reactions: Reaction[];
   imageId: string;
@@ -46,6 +51,8 @@ export interface Offer {
   facilities: Facility[];
   // places already reserved: the available ones are availability - reserved
   reserved: number;
+  // in the lists of the panel (the public ones only bring what can be sold)
+  isActive?: boolean;
 }
 
 export interface FlightOfferType extends Offer {
@@ -59,8 +66,9 @@ export interface FlightOfferFormType {
   availability: number;
   description: string;
   price: number;
-  startDate: number;
-  endDate: number;
+  startDate: string | null;
+  endDate: string | null;
+  saleUntil: string | null;
   facilities: string[];
   imageId: string;
 }
@@ -74,8 +82,9 @@ export interface HotelOfferFormType {
   name: string;
   description: string;
   availability: number;
-  startDate: number | undefined;
-  endDate: number | undefined;
+  startDate: string | null;
+  endDate: string | null;
+  saleUntil: string | null;
   imageId: string;
   hotelId: string;
   price: number;
@@ -88,8 +97,9 @@ export interface ExcursionOfferFormType {
   availability: number;
   description: string;
   price: number;
-  startDate: number;
-  endDate: number;
+  startDate: string | null;
+  endDate: string | null;
+  saleUntil: string | null;
   facilities: string[];
   imageId: string;
 }
@@ -98,4 +108,11 @@ export interface ExcursionOfferType extends Offer {
   excursion: Excursion;
   excursionId: string;
   image: Image;
+}
+
+export interface RepublishRequest {
+  startDate: string;
+  endDate?: string;
+  availability?: number;
+  price?: number;
 }

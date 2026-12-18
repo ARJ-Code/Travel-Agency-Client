@@ -1,8 +1,9 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useState, useId } from "react";
 import { Form, FormInstance, Modal } from "antd";
 import { ApiResponse } from "../types/api";
 import { useIsMobile } from "./responsive";
 import { showApiErrors } from "./apiErrors";
+import { useTranslation } from "react-i18next";
 
 export interface FormModalProps<V> {
   open: boolean;
@@ -27,12 +28,16 @@ function FormModal<V>({
   form,
   onCancel,
   onFinish,
-  okText = "Save",
+  okText,
   size = "md",
   children,
 }: FormModalProps<V>) {
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
   const [saving, setSaving] = useState(false);
+  // the modals are rendered closed too (forceRender): a name of its own
+  // prefixes the ids of the fields, so two forms never share them
+  const name = useId();
 
   const submit = async (values: V) => {
     setSaving(true);
@@ -58,11 +63,12 @@ function FormModal<V>({
       className={`form-modal ${isMobile ? "form-modal-mobile" : ""}`}
       onCancel={onCancel}
       onOk={form.submit}
-      okText={okText}
+      okText={okText ?? t("actions.save")}
       okButtonProps={{ loading: saving }}
       forceRender
     >
       <Form
+        name={name}
         layout="vertical"
         form={form}
         onFinish={submit}

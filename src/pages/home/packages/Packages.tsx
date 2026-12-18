@@ -1,4 +1,6 @@
+import { packageQuery } from "../../../common/offers/queries";
 import { Col, Row } from "antd";
+import { useTranslation } from "react-i18next";
 import ShowEntities from "../../../common/ShowEntities";
 import CardAction from "../../../common/CardAction";
 import { useState } from "react";
@@ -16,12 +18,10 @@ import {
   packageOffer,
 } from "../../../api/offers";
 import ShowExcursionOffer from "../../show/offers/ShowExcursionOffer";
-import { useSearchParams } from "react-router";
 import { QueryOptions } from "odata-query";
 import { Filter } from "../../../types/odata";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
 import { isGuid } from "../../../common/functions";
-import dayjs from "dayjs";
 import { Package } from "../../../types/packages";
 import ShowMiniOffer from "../../show/offers/ShowMiniOffer";
 import ShowPackage from "../../show/offers/ShowPackage";
@@ -29,17 +29,17 @@ import ShowHotelOffer from "../../show/offers/ShowHotelOffer";
 import ShowFlightOffer from "../../show/offers/ShowFlightOffer";
 import {
   availablePackageFilter,
-  endDate,
   getPackageAvailability,
-  getPackagePrice,
-  startDate,
+  packageDates,
 } from "../../../common/packages/functions";
 import OfferFooterImage from "../../../common/OfferFooterImage";
-import ReserveOnline from "../../../common/ReserveOnline";
-import { searchParamsFilters, useCatalog } from "../../../common/catalog";
+import AddToCart from "../../../common/AddToCart";
+import { packageCartItem } from "../../../common/cart";
+import { dateParam, searchParamsFilters, useCatalog } from "../../../common/catalog";
 import { FetchOptions } from "../../../common/RemoteSelect";
 import { odataOptions } from "../../../common/odataOptions";
 import { ApiResponse } from "../../../types/api";
+import { onSaleFilter } from "../../../common/offers/functions";
 
 // the offers that have not started yet, searched in the server; the date is
 // taken in every search and not when the module loads
@@ -51,7 +51,7 @@ const upcomingOfferOptions =
     odataOptions(get, {
       select: ["id", "name"],
       label: (x) => x.name,
-      filter: { startDate: { ge: dayjs().toDate().valueOf() } },
+      filter: onSaleFilter(),
     })(search, ids);
 
 const excursionOfferOptions = upcomingOfferOptions(excursionOffer().get);
@@ -72,19 +72,20 @@ const containsOfferFilter = (
 
 // the packages whose offers are all between the dates of the url
 const packageDatesFilter = (params: URLSearchParams): Filter[] => {
-  const start = Number(params.get("start"));
-  const end = Number(params.get("end"));
-  if (!(start && end && dayjs(start).isValid() && dayjs(end).isValid()))
-    return [];
+  const start = dateParam(params, "start");
+  const end = dateParam(params, "end");
+  if (!(start && end)) return [];
 
-  const q = { all: { startDate: { ge: start }, endDate: { lt: end } } };
+  // the offers without dates can be booked any day
+  const q = {
+    all: { or: [{ and: [{ startDate: { ge: start } }, { endDate: { lt: end } }] }, { startDate: { eq: null } }] },
+  };
   return [{ hotelOffers: q, excursionOffers: q, flightOffers: q }];
 };
 
 const PackageOffer = () => {
+  const { t } = useTranslation("catalog");
   const { get } = packageOffer();
-
-  const [searchParams] = useSearchParams();
 
   const [selected, setSelected] = useState<Package>();
 
@@ -95,103 +96,21 @@ const PackageOffer = () => {
   const [selectedFlightOffer, setSelectedFlightOffer] =
     useState<FlightOfferType>();
 
-  // the price (the sum of the offers minus the discount) cannot be filtered in
-  // the server, so a page may show fewer packages than its size
-  const minPrice = Number(searchParams.get("minPrice"));
-  const maxPrice = Number(searchParams.get("maxPrice"));
-  const inPriceRange = (x: Package) => {
-    if (!(minPrice > 0 && maxPrice > 0)) return true;
-    const price = getPackagePrice(x);
-    return price >= minPrice && price <= maxPrice;
-  };
-
   // the packages of several offers whose offers have not started and that
   // still have places
-  const { data, loading, setLoading, reload, pagination } = useCatalog<Package>(
+  const { data, loading, pagination } = useCatalog<Package>(
     (params, page) => {
-      const upcoming = { all: { startDate: { ge: Date.now() } } };
+      const upcoming = { all: onSaleFilter() };
 
       return get({
         ...page,
-        select: ["id", "description", "name", "discount"],
-        expand: {
-          flightOffers: {
-            select: [
-              "name",
-              "price",
-              "startDate",
-              "description",
-              "endDate",
-              "type",
-              "availability",
-              "reserved",
-            ],
-            expand: {
-              image: { select: ["id", "name", "url"] },
-              flight: {
-                select: ["company", "duration"],
-                expand: {
-                  origin: {
-                    select: ["name", "country"],
-                  },
-                  destination: {
-                    select: ["name", "country"],
-                  },
-                },
-              },
-              facilities: { select: ["name"] },
-            },
-          },
-          hotelOffers: {
-            select: [
-              "name",
-              "price",
-              "startDate",
-              "description",
-              "endDate",
-              "type",
-              "availability",
-              "reserved",
-            ],
-            expand: {
-              image: { select: ["id", "name", "url"] },
-              hotel: {
-                select: ["name", "category"],
-                expand: { image: { select: ["id", "name", "url"] } },
-              },
-              facilities: { select: ["name"] },
-            },
-          },
-          excursionOffers: {
-            select: [
-              "name",
-              "price",
-              "startDate",
-              "description",
-              "endDate",
-              "type",
-              "availability",
-              "reserved",
-            ],
-            expand: {
-              image: { select: ["id", "name", "url"] },
-              excursion: {
-                select: ["name"],
-                expand: {
-                  hotels: { select: ["id"] },
-                  image: { select: ["id", "name", "url"] },
-                },
-              },
-              facilities: { select: ["name"] },
-            },
-          },
-        },
+        ...packageQuery,
         filter: {
           and: [
             ...containsOfferFilter(params, "excursionOffer", "excursionOffers"),
             ...containsOfferFilter(params, "hotelOffer", "hotelOffers"),
             ...containsOfferFilter(params, "flightOffer", "flightOffers"),
-            ...searchParamsFilters(params),
+            ...searchParamsFilters(params, { price: true }),
             ...packageDatesFilter(params),
             availablePackageFilter,
             { isSingleOffer: { eq: false } },
@@ -203,13 +122,12 @@ const PackageOffer = () => {
           ],
         },
       });
-    },
-    inPriceRange
+    }
   );
 
   const filterExcursionOffer: FilterItem = {
     fetchOptions: excursionOfferOptions,
-    name: "Excursion Offer",
+    name: t("packages.filters.excursionOffer"),
     key: "excursionOffer",
     search: true,
     styles: { width: "150px" },
@@ -217,7 +135,7 @@ const PackageOffer = () => {
 
   const filterHotelOffer: FilterItem = {
     fetchOptions: hotelOfferOptions,
-    name: "Hotel Offer",
+    name: t("packages.filters.hotelOffer"),
     key: "hotelOffer",
     search: true,
     styles: { width: "150px" },
@@ -225,7 +143,7 @@ const PackageOffer = () => {
 
   const filterFlightOffer: FilterItem = {
     fetchOptions: flightOfferOptions,
-    name: "Flight Offer",
+    name: t("packages.filters.flightOffer"),
     key: "flightOffer",
     search: true,
     styles: { width: "150px" },
@@ -285,15 +203,15 @@ const PackageOffer = () => {
             actions={(value: Package) => [
               <CardAction
                 icon={<EyeOutlined />}
-                label="Details"
+                label={t("card.details")}
                 onClick={() => setSelected(value)}
                 primary
               />,
-              <CardAction icon={<TagFilled />} label={`${getPackageAvailability(value)} left`} />,
+              <CardAction icon={<TagFilled />} label={t("card.left", { count: getPackageAvailability(value) })} />,
 
               <CardAction
                 icon={<PercentageOutlined />}
-                label={`${value.discount} % off`}
+                label={t("card.off", { discount: value.discount })}
               />,
             ]}
             convert={(value: Package) => ({
@@ -303,18 +221,11 @@ const PackageOffer = () => {
               footerImage: (
                 <OfferFooterImage
                   reserveBtn={
-                    <ReserveOnline
-                      reload={() => reload()}
-                      isSingleOffer={false}
-                      loading={loading}
-                      setLoading={setLoading}
-                      id={value.id}
-                      availability={getPackageAvailability(value)}
-                    />
+                    <AddToCart item={packageCartItem(value)} />
                   }
-                  price={getPackagePrice(value)}
-                  startDate={startDate(value)}
-                  endDate={endDate(value)}
+                  price={value.price}
+                  currency={value.currency}
+                  dates={packageDates(value)}
                 />
               ),
             })}

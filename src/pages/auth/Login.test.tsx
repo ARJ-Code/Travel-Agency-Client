@@ -5,9 +5,9 @@ import Login from "./Login";
 import { UserProvider } from "../../context/UserProvider";
 import { fakeApi } from "../../test/api";
 
-const renderLogin = () =>
+const renderLogin = (reason?: string) =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[{ pathname: "/auth/login", state: reason ? { reason } : null }]}>
       <UserProvider>
         <Login />
       </UserProvider>
@@ -60,6 +60,57 @@ describe("login", () => {
     renderLogin();
 
     await fill("ana@mail.com", "secret12");
+
+    await vi.waitFor(() => expect(localStorage.getItem("token")).toBe("jwt"));
+  });
+
+  it("shows why a disabled account cannot log in", async () => {
+    vi.stubGlobal(
+      "fetch",
+      fakeApi({
+        "auth/login": {
+          status: 403,
+          body: { title: "Forbidden", detail: "The account is disabled" },
+        },
+      })
+    );
+    renderLogin();
+
+    await fill("ana@mail.com", "secret12");
+
+    // in the form, not in a toast that goes away
+    expect((await screen.findByText("The account is disabled")).closest(".auth-alert")).not.toBeNull();
+    expect(localStorage.getItem("token")).toBeNull();
+  });
+
+  it("shows why the session was closed", () => {
+    renderLogin("The agency is disabled");
+
+    expect(screen.getByText("The agency is disabled").closest(".auth-alert")).not.toBeNull();
+  });
+
+  it("logs in the users of an agency pending approval", async () => {
+    vi.stubGlobal(
+      "fetch",
+      fakeApi({
+        "auth/login": {
+          body: {
+            id: "u1",
+            name: "Ana",
+            token: "jwt",
+            role: "AdminAgency",
+            agencyId: "a1",
+            agencyName: "Sol Travel",
+            faxNumber: null,
+            agencyStatus: "Pending",
+            rejectionReason: null,
+          },
+        },
+      })
+    );
+    renderLogin();
+
+    await fill("ana@sol.com", "secret12");
 
     await vi.waitFor(() => expect(localStorage.getItem("token")).toBe("jwt"));
   });

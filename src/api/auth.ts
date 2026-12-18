@@ -14,7 +14,7 @@ import {
   apiOdataWithToken,
 } from "./fetch";
 import { QueryOptions } from "odata-query";
-import { UserAgency, UserAgencyFormType } from "../types/auth";
+import { UserAgency, UserAgencyEditForm, UserAgencyFormType } from "../types/auth";
 
 export const authService = () => {
   function method<T>(data: T, endpoint: string) {
@@ -22,6 +22,8 @@ export const authService = () => {
   }
 
   const login = (data: LoginForm) => method<LoginForm>(data, "login");
+  // the agency waits for the approval of the app, but its admin is logged in
+  // right away (its session is the one of the login of an agency user)
   const registerAgency = (data: AgencyRegisterForm) =>
     method<AgencyRegisterForm>(data, "register/agency");
   const registerTourist = (data: TouristRegisterForm) =>
@@ -45,8 +47,17 @@ export const usersController = <T1, T2>(controller: string) => {
   return { get, getById, create, remove };
 };
 
-export const userAgency = () =>
-  usersController<UserAgency, UserAgencyFormType>("userAgency");
+// the admin of an agency also switches, edits and sets the password of its
+// managers and employees: a new email, role or password ends their sessions
+export const userAgency = () => ({
+  ...usersController<UserAgency, UserAgencyFormType>("userAgency"),
+  setActive: (id: string, isActive: boolean) =>
+    apiWithToken(`userAgency/${id}/activation`, { isActive }, HttpMethods.PATCH),
+  update: (id: string, form: UserAgencyEditForm) =>
+    apiWithToken(`userAgency/${id}`, form, HttpMethods.PUT),
+  setPassword: (id: string, password: string) =>
+    apiWithToken(`userAgency/${id}/password`, { password }, HttpMethods.POST),
+});
 
 export const userSystem = () =>
   usersController<UserSystem, UserSystemFormType>("userApp");

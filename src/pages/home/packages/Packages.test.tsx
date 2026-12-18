@@ -12,8 +12,9 @@ const hotelOffer = (price: number) => ({
   availability: 10,
   reserved: 3,
   price,
-  startDate: Date.now() + 86400000,
-  endDate: Date.now() + 8 * 86400000,
+  currency: "USD",
+  startDate: new Date(Date.now() + 86400000).toISOString(),
+  endDate: new Date(Date.now() + 8 * 86400000).toISOString(),
   image,
   hotel: { name: "The Ritz", category: 4, image },
   facilities: [{ name: "Breakfast" }],
@@ -24,6 +25,8 @@ const pack = (id: string, name: string, price: number) => ({
   name,
   description: "A week away",
   discount: 0,
+  price,
+  currency: "USD",
   hotelOffers: [hotelOffer(price)],
   excursionOffers: [],
   flightOffers: [],
@@ -65,9 +68,9 @@ describe("the catalog of packages", () => {
     expect(url).toContain("hotelOffers/all(o: o/availability sub o/reserved gt 0)");
   });
 
-  it("searches on the name and never asks the server for the price", async () => {
+  it("asks the server for the name and the price of the package", async () => {
     render(
-      <MemoryRouter initialEntries={["/?search=week"]}>
+      <MemoryRouter initialEntries={["/?search=week&minPrice=500&maxPrice=2000"]}>
         <Packages />
       </MemoryRouter>
     );
@@ -76,6 +79,8 @@ describe("the catalog of packages", () => {
 
     const url = packagesUrl();
     expect(url).toContain("contains(name,'week')");
-    expect(url).not.toMatch(/price (ge|le)/);
+    expect(url).toContain("price ge 500");
+    expect(url).toContain("price le 2000");
+    expect(screen.getByText("1,000.00")).toBeInTheDocument();
   });
 });

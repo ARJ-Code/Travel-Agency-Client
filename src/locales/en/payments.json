@@ -1,0 +1,273 @@
+{
+  "modal": {
+    "pay": "Pay {{amount}}",
+    "failed": "The payment failed",
+    "notConfigured": "Online payments are not configured",
+    "secure": "Payments are processed by Stripe: the card never reaches Jara Travel",
+    "newCard": "Add a new card",
+    "saveCard": "Save this card for future payments",
+    "retryNewCard": "Your reserves are made and wait for this payment: try again with a new card"
+  },
+  "hold": {
+    "left": "Places held for {{time}}",
+    "expired": "The hold expired and the places were released"
+  },
+  "reserve": {
+    "title": "Pay your reserve",
+    "description": "Your places are held while you pay. The reserve is confirmed as soon as the payment goes through.",
+    "paid": "Reserve paid and confirmed",
+    "payLater": "The reserve waits for its payment: pay it from My reserves before the hold expires"
+  },
+  "reserveStatus": {
+    "PendingPayment": "Pending payment",
+    "Confirmed": "Confirmed",
+    "Cancelled": "Cancelled",
+    "Expired": "Expired"
+  },
+  "paymentStatus": {
+    "Pending": "Pending",
+    "Completed": "Paid",
+    "Failed": "Failed",
+    "Cancelled": "Cancelled",
+    "Refunded": "Refunded",
+    "PartiallyRefunded": "Partially refunded"
+  },
+  "reserves": {
+    "status": "State",
+    "payment": "Payment",
+    "refunded": "{{amount}} back"
+  },
+  "actions": {
+    "pay": "Pay",
+    "payReserve": "Pay the reserve of {{name}}",
+    "cancel": "Cancel",
+    "cancelReserve": "Cancel the reserve of {{name}}",
+    "refund": "Cancel and refund",
+    "refundReserve": "Cancel and refund the reserve of {{name}}",
+    "receipt": "Receipt",
+    "ticket": "Ticket"
+  },
+  "policy": {
+    "title": "Cancellation policy",
+    "hint": "What a tourist gets back when cancelling a reserve. New reserves take it; the ones already made keep theirs.",
+    "tier_one": "Until {{count}} day before the trip: {{percent}}% back",
+    "tier_other": "Until {{count}} days before the trip: {{percent}}% back",
+    "after": "Later: no refund",
+    "noRefund": "No refund once reserved",
+    "platformDefault": "The default policy of the platform",
+    "daysBefore": "Days before the trip",
+    "daysBeforeRequired": "Introduce the days",
+    "refundPercent": "Refund",
+    "refundPercentRequired": "Introduce the percent",
+    "addTier": "Add a step",
+    "removeTier": "Remove step {{number}}",
+    "save": "Save policy",
+    "saved": "Cancellation policy saved",
+    "useDefault": "Use the platform default",
+    "useDefaultConfirm": "Use the default policy of the platform for the new reserves?"
+  },
+  "cancel": {
+    "title": "Cancel the reserve",
+    "refund": "Cancelling now gives back {{amount}} ({{percent}}%)",
+    "cannot": "This reserve cannot be cancelled",
+    "startsAt": "The trip starts",
+    "policy": "Policy",
+    "confirm": "Cancel the reserve",
+    "keep": "Keep it",
+    "cancelled": "Reserve cancelled: {{amount}} back"
+  },
+  "refund": {
+    "title": "Cancel and refund: {{name}}",
+    "online": "The refund goes back to the card of the tourist through Stripe and the places return to the offers.",
+    "counter": "Record the refund paid at the counter; the places return to the offers.",
+    "amount": "Amount to refund",
+    "amountHelp": "Up to {{max}}; empty refunds everything",
+    "amountRange": "Between 0.01 and {{max}}",
+    "ok": "Cancel and refund",
+    "done": "Reserve cancelled: {{amount}} refunded"
+  },
+  "methods": {
+    "title": "Payment methods",
+    "hint": "The cards you saved when paying a reserve. The default one is offered first.",
+    "empty": "No saved payment methods. Check \"Save this card for future payments\" when you pay a reserve.",
+    "default": "Default",
+    "savedAt": "Saved on {{date}}",
+    "setDefault": "Make default",
+    "setDefaultOf": "Make {{label}} the default",
+    "defaultSet": "Default payment method changed",
+    "delete": "Delete",
+    "deleteOf": "Delete {{label}}",
+    "deleteConfirm": "Delete {{label}}?",
+    "deleted": "Payment method deleted",
+    "agencyHint": "The cards the agency saved when paying its registration fee or a settlement. The default one is offered first.",
+    "agencyEmpty": "No saved payment methods. Check \"Save this card for future payments\" when the agency pays."
+  },
+  "fee": {
+    "title": "{{name}} is approved: pay its registration fee",
+    "text": "The agency only reads until its registration fee is paid.",
+    "textAmount": "The agency only reads until its registration fee of {{fee}} is paid.",
+    "member": "The admin of the agency pays it.",
+    "pay": "Pay registration fee",
+    "payTitle": "Registration fee",
+    "payDescription": "Once paid, the agency sells at once.",
+    "paid": "Registration fee paid: the agency is active",
+    "pendingTag": "Fee pending",
+    "paidAt": "Paid on {{date}}",
+    "receipt": "Fee receipt"
+  },
+  "overdue": {
+    "title": "A settlement with the platform is overdue",
+    "text": "The agency only reads until it pays it. Pay it from the balance.",
+    "textMember": "The agency only reads until its admin pays it.",
+    "toBalance": "Go to the settlements"
+  },
+  "blocked": {
+    "feePending": "The registration fee of the agency is pending",
+    "overdue": "A settlement of the agency is overdue"
+  },
+  "balance": {
+    "title": "Balance",
+    "summary": "Not settled yet",
+    "empty": "No movements yet",
+    "owedToYou": "the platform owes the agency",
+    "youOwe": "the agency owes the platform",
+    "payoutPending": "Payouts to receive",
+    "chargePending": "Charges to pay",
+    "rates": "Commissions of the platform: {{online}}% online, {{counter}}% at the counter",
+    "request": "Request settlement",
+    "requestConfirm": "Ask the platform to settle the balance now?",
+    "requested": "Settlement requested",
+    "requestedAt": "Settlement requested on {{date}}"
+  },
+  "payout": {
+    "title": "Payout account",
+    "none": "No payout account: the platform cannot pay the agency",
+    "set": "Set account",
+    "change": "Change",
+    "holder": "Holder",
+    "holderRequired": "Introduce the holder",
+    "bank": "Bank",
+    "bankRequired": "Introduce the bank",
+    "accountNumber": "Account number",
+    "accountNumberRequired": "Introduce the account number",
+    "currency": "Currency",
+    "currencyRequired": "Introduce the currency",
+    "currencyInvalid": "Three letters, e.g. USD",
+    "password": "Your password",
+    "passwordRequired": "Introduce your password",
+    "passwordHelp": "Your password confirms the change",
+    "state": "State",
+    "verified": "Verified",
+    "unverified": "Not verified",
+    "unverifiedHint": "The holder is not the legal name of the agency: the platform verifies it",
+    "formTitle": "Payout account",
+    "formHint": "Where the platform transfers what it owes the agency. A holder that is the legal name of the agency is verified at once.",
+    "saved": "Payout account saved; the platform verifies it",
+    "savedVerified": "Payout account saved and verified"
+  },
+  "settlements": {
+    "title": "Settlements",
+    "createdAt": "Date",
+    "amount": "Amount",
+    "status": "State",
+    "until": "Until",
+    "dueAt": "Due",
+    "paidAt": "Paid",
+    "reference": "Transfer",
+    "actions": "Actions",
+    "pay": "Pay",
+    "payAmount": "Pay {{amount}}",
+    "payTitle": "Pay the settlement",
+    "paid": "Settlement paid"
+  },
+  "settlementStatus": {
+    "PayoutPending": "To be paid to the agency",
+    "ChargePending": "To be paid by the agency",
+    "Paid": "Paid",
+    "Closed": "Closed"
+  },
+  "ledger": {
+    "title": "Movements",
+    "createdAt": "Date",
+    "type": "Type",
+    "amount": "Amount",
+    "commission": "Commission",
+    "net": "Net",
+    "settled": "Settled",
+    "settledYes": "Settled",
+    "settledNo": "Not settled"
+  },
+  "ledgerType": {
+    "OnlineSale": "Online sale",
+    "CounterSale": "Counter sale",
+    "Refund": "Refund"
+  },
+  "check": {
+    "title": "Check ticket",
+    "hint": "Read the QR code of the ticket with the camera or paste its code.",
+    "scan": "Scan QR",
+    "stopScan": "Stop the camera",
+    "cameraError": "The camera is not available: paste the code of the ticket",
+    "token": "Code of the ticket",
+    "tokenRequired": "Paste the code of the ticket",
+    "tokenPlaceholder": "The text of the QR code",
+    "check": "Check",
+    "valid": "Valid",
+    "invalid": "Not valid",
+    "status": "Reserve",
+    "startsAt": "The trip starts",
+    "people": "People",
+    "checkedInAt": "Checked in",
+    "notYet": "Not yet",
+    "checkIn": "Check in",
+    "checkedIn": "Checked in"
+  },
+  "rates": {
+    "title": "Commissions",
+    "hint": "What the platform keeps of every sale: online sales (it collects them) and counter sales (the agency collects them), the counter one lower. They apply to the sales from now on.",
+    "onlineLabel": "online",
+    "counterLabel": "at the counter",
+    "online": "Online sales",
+    "counter": "Counter sales",
+    "required": "Introduce the percent",
+    "counterLower": "The counter commission is lower than the online one",
+    "save": "Save commissions",
+    "saved": "Commissions saved"
+  },
+  "settlementsApp": {
+    "title": "Settlements",
+    "agency": "Agency",
+    "markPaid": "Mark paid",
+    "markPaidOf": "Mark paid the payout of {{amount}}",
+    "markPaidTitle": "Payout of {{amount}} to {{name}}",
+    "noAccount": "The agency has no payout account",
+    "reference": "Reference of the transfer",
+    "referenceRequired": "Introduce the reference",
+    "marked": "Payout recorded",
+    "requests_one": "{{count}} agency asked to be settled",
+    "requests_other": "{{count}} agencies asked to be settled",
+    "requestedAt": "asked on {{date}}",
+    "requestsTitle": "Settlement requests",
+    "noRequests": "No agency asked to be settled"
+  },
+  "agencies": {
+    "settle": "Settle now",
+    "settleAgency": "Settle {{name}} now",
+    "settleConfirm": "Settle the balance of {{name}} now?",
+    "settled_one": "{{name}}: {{count}} settlement made",
+    "settled_other": "{{name}}: {{count}} settlements made",
+    "nothingToSettle": "{{name}} has nothing to settle",
+    "verify": "Verify payout account",
+    "verifyAgency": "Verify the payout account of {{name}}",
+    "verifyConfirm": "Accept the payout account of {{name}}?",
+    "verified": "Payout account of {{name}} verified",
+    "payoutAccount": "Payout account",
+    "payoutStatus": {
+      "None": "None",
+      "Unverified": "Not verified",
+      "Verified": "Verified"
+    },
+    "settlementRequested": "Settlement requested",
+    "requestedOnly": "Requested"
+  }
+}

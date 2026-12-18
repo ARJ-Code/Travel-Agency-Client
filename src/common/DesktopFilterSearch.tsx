@@ -15,6 +15,7 @@ import { UndoOutlined, FilterFilled } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { FilterItem, FilterSearchFormProps } from "./FilterSearch";
 import RemoteSelect from "./RemoteSelect";
+import { useTranslation } from "react-i18next";
 
 export interface DesktopFilterSearchProps {
   filters: FilterItem[];
@@ -29,6 +30,7 @@ const DesktopFilterSearch: FC<DesktopFilterSearchProps> = ({
   packageOrOffer = false,
   formProps,
 }) => {
+  const { t } = useTranslation();
   const {
     form,
     searchParams,
@@ -44,7 +46,7 @@ const DesktopFilterSearch: FC<DesktopFilterSearchProps> = ({
   const onFilterChange = (f: FilterItem, value?: string) => {
     const params = Object.fromEntries(searchParams);
 
-    const key = f.key ?? f.name.toLowerCase();
+    const key = f.key;
     if (value) params[key] = value;
     else delete params[key];
 
@@ -103,7 +105,7 @@ const DesktopFilterSearch: FC<DesktopFilterSearchProps> = ({
 
                     setSearchParams(params);
                   }}
-                  placeholder="Search"
+                  placeholder={t("actions.search")}
                 />
               </Form.Item>
             </Col>
@@ -127,8 +129,8 @@ const DesktopFilterSearch: FC<DesktopFilterSearchProps> = ({
                   const params = Object.fromEntries(searchParams);
 
                   if (v) {
-                    params["start"] = dayjs(v[0]).valueOf().toString();
-                    params["end"] = dayjs(v[1]).valueOf().toString();
+                    params["start"] = dayjs(v[0]).toISOString();
+                    params["end"] = dayjs(v[1]).toISOString();
                   } else {
                     delete params["start"];
                     delete params["end"];

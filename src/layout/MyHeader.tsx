@@ -5,6 +5,8 @@ import { UserContext } from "../context/UserContext";
 import { panelOf } from "../common/roles";
 import UserMenu from "./UserMenu";
 import ThemeToggle from "./ThemeToggle";
+import LanguageToggle from "./LanguageToggle";
+import { useTranslation } from "react-i18next";
 
 interface MyHeaderProps {
   isMobile: boolean;
@@ -13,6 +15,7 @@ interface MyHeaderProps {
 
 // the bar of the agency and admin panels
 const MyHeader: FC<MyHeaderProps> = ({ isMobile, openMenu }) => {
+  const { t } = useTranslation();
   const { user } = useContext(UserContext);
   const panel = panelOf(user?.role);
 
@@ -22,7 +25,7 @@ const MyHeader: FC<MyHeaderProps> = ({ isMobile, openMenu }) => {
         {isMobile && (
           <Button
             type="text"
-            aria-label="Open menu"
+            aria-label={t("nav.openMenu")}
             icon={<MenuOutlined />}
             onClick={openMenu}
           />
@@ -30,6 +33,7 @@ const MyHeader: FC<MyHeaderProps> = ({ isMobile, openMenu }) => {
         <Typography.Text strong>{panel?.name}</Typography.Text>
       </div>
       <div className="site-header-end">
+        <LanguageToggle />
         <ThemeToggle />
         <UserMenu compact={isMobile} />
       </div>

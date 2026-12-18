@@ -1,4 +1,6 @@
+import { hotelOfferQuery } from "../../../common/offers/queries";
 import { Col, Row } from "antd";
+import { useTranslation } from "react-i18next";
 import { useContext, useState } from "react";
 import { hotelOffer } from "../../../api/offers";
 import { hotel } from "../../../api/services";
@@ -17,10 +19,13 @@ import { selectedReaction } from "../../../common/offers/reactions";
 import {
   availableOfferFilter,
   offerAvailability,
+  onSaleFilter,
 } from "../../../common/offers/functions";
-import ReserveOnline from "../../../common/ReserveOnline";
+import AddToCart from "../../../common/AddToCart";
+import { offerCartItem } from "../../../common/cart";
 import OfferFooterImage from "../../../common/OfferFooterImage";
 import {
+  agencyParamFilter,
   idParamFilter,
   searchParamsFilters,
   useCatalog,
@@ -34,6 +39,7 @@ const hotelOptions = odataOptions(hotel().get, {
 });
 
 const HotelOffer = () => {
+  const { t } = useTranslation("catalog");
   const { get } = hotelOffer();
 
   const { user } = useContext(UserContext);
@@ -41,41 +47,17 @@ const HotelOffer = () => {
   const [selectedHotel, setSelectedHotel] = useState<Hotel>();
 
   // the offers that have not started and still have places
-  const { data, setData, loading, setLoading, reload, pagination } =
+  const { data, setData, loading, pagination } =
     useCatalog<HotelOfferType>((params, page) =>
       get({
         ...page,
-        select: [
-          "id",
-          "availability",
-          "reserved",
-          "name",
-          "description",
-          "startDate",
-          "endDate",
-          "price",
-        ],
-        expand: {
-          image: { select: ["id", "name", "url"] },
-          hotel: {
-            select: ["id", "name", "category"],
-            expand: {
-              image: { select: ["id", "name", "url"] },
-
-              touristPlace: {
-                select: ["name", "description"],
-                expand: { image: { select: ["id", "name", "url"] } },
-              },
-            },
-          },
-          reactions: { select: ["reactionState", "touristId", "id"] },
-          facilities: { select: ["id", "name"] },
-        },
+        ...hotelOfferQuery,
         filter: {
           and: [
             ...idParamFilter(params, "hotel", "hotel"),
+            ...agencyParamFilter(params),
             ...searchParamsFilters(params, { dates: true, price: true }),
-            { startDate: { ge: Date.now() } },
+            onSaleFilter(),
             availableOfferFilter,
           ],
         },
@@ -85,7 +67,8 @@ const HotelOffer = () => {
 
   const filterHotel: FilterItem = {
     fetchOptions: hotelOptions,
-    name: "Hotel",
+    name: t("hotelOffers.filters.hotel"),
+    key: "hotel",
     search: true,
     styles: { width: "200px" },
   };
@@ -122,11 +105,11 @@ const HotelOffer = () => {
             actions={(value: HotelOfferType) => [
               <CardAction
                 icon={<EyeOutlined />}
-                label="Details"
+                label={t("card.details")}
                 onClick={() => setSelected(value)}
                 primary
               />,
-              <CardAction icon={<TagFilled />} label={`${offerAvailability(value)} left`} />,
+              <CardAction icon={<TagFilled />} label={t("card.left", { count: offerAvailability(value) })} />,
 
               <>
                 <LikeFilled
@@ -166,18 +149,11 @@ const HotelOffer = () => {
               footerImage: (
                 <OfferFooterImage
                   reserveBtn={
-                    <ReserveOnline
-                      reload={() => reload()}
-                      isSingleOffer={true}
-                      loading={loading}
-                      setLoading={setLoading}
-                      id={value.id}
-                      availability={offerAvailability(value)}
-                    />
+                    <AddToCart item={offerCartItem(value)} />
                   }
                   price={value.price}
-                  startDate={value.startDate}
-                  endDate={value.endDate}
+                  currency={value.currency}
+                  dates={value}
                 />
               ),
             })}

@@ -1,30 +1,34 @@
+import RepublishAction from "../RepublishAction";
 import { useContext } from "react";
 import { Row, Tag } from "antd";
-import dayjs from "dayjs";
+import { useTranslation } from "react-i18next";
 import { packageOffer } from "../../../api/offers";
 import { UserContext } from "../../../context/UserContext";
 import { UserAgencyContext } from "../../../types/auth";
 import { Package } from "../../../types/packages";
 import { PackageForm } from "./PackagesForm";
 import ShowPackage from "../../show/offers/ShowPackage";
-import {
-  endDate,
-  getPackagePrice,
-  startDate,
-} from "../../../common/packages/functions";
+import { packageDates } from "../../../common/packages/functions";
+import { offerDateLabels } from "../../../common/offers/functions";
+import { formatMoney } from "../../../common/format";
 import CrudPage from "../../../common/CrudPage";
+import { useAgencyApproval } from "../../../common/agency/approval";
 
 const offerSelect = [
   "id",
   "name",
   "description",
   "price",
+  "currency",
   "type",
   "startDate",
   "endDate",
+  "saleUntil",
 ];
 
 const PackagesAgency = () => {
+  const { t } = useTranslation("agency");
+  const { blockedReason } = useAgencyApproval();
   const { user } = useContext(UserContext);
   const agencyId = (user as UserAgencyContext).agencyId;
   // every offer of the package is of the agency of the user
@@ -34,8 +38,10 @@ const PackagesAgency = () => {
 
   return (
     <CrudPage
-      title="Packages"
-      entity="Package"
+      lockedReason={blockedReason}
+      exportResource="Package"
+      title={t("packages.title")}
+      entity={t("packages.entity")}
       controller={packageOffer()}
       query={(search) => ({
         expand: {
@@ -63,25 +69,26 @@ const PackagesAgency = () => {
         },
       })}
       columns={[
-        { title: "Name", key: "name", render: (v: Package) => v.name },
+        { title: t("packages.name"), key: "name", render: (v: Package) => v.name },
         {
-          title: "Discount",
+          title: t("packages.discount"),
           key: "discount",
           render: (v: Package) => `${v.discount}%`,
         },
         {
           key: "start",
-          title: "Initial Date",
+          title: t("packages.initialDate"),
           render: (v: Package) =>
-            dayjs(startDate(v)).format("YYYY-MM-DD HH:mm"),
+            offerDateLabels(packageDates(v), "YYYY-MM-DD HH:mm").start,
         },
         {
           key: "end",
-          title: "Final Date",
-          render: (v: Package) => dayjs(endDate(v)).format("YYYY-MM-DD HH:mm"),
+          title: t("packages.finalDate"),
+          render: (v: Package) =>
+            offerDateLabels(packageDates(v), "YYYY-MM-DD HH:mm").end,
         },
         {
-          title: "Hotel Offers",
+          title: t("packages.hotelOffers"),
           key: "hotelOffers",
           render: (v: Package) => (
             <Row>
@@ -94,7 +101,7 @@ const PackagesAgency = () => {
           ),
         },
         {
-          title: "Flight Offers",
+          title: t("packages.flightOffers"),
           key: "flightOffers",
           render: (v: Package) => (
             <Row>
@@ -107,7 +114,7 @@ const PackagesAgency = () => {
           ),
         },
         {
-          title: "Excursion Offers",
+          title: t("packages.excursionOffers"),
           key: "excursionOffers",
           render: (v: Package) => (
             <Row>
@@ -120,11 +127,14 @@ const PackagesAgency = () => {
           ),
         },
         {
-          title: "Price",
+          title: t("packages.price"),
           key: "price",
-          render: (v: Package) => `$ ${getPackagePrice(v).toFixed(2)}`,
+          render: (v: Package) => formatMoney(v.price, v.currency),
         },
       ]}
+      rowAction={(product, reload) => (
+        <RepublishAction product={product} disabled={!!blockedReason} save={packageOffer().republish} onSuccess={reload} />
+      )}
       Form={PackageForm}
       toFormValues={(v) => ({
         name: v.name,

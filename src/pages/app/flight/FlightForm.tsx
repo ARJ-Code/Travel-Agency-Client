@@ -8,13 +8,15 @@ import RemoteSelect from "../../../common/RemoteSelect";
 import { odataOptions } from "../../../common/odataOptions";
 import FormModal from "../../../common/FormModal";
 import { EntityFormProps } from "../../../common/CrudPage";
+import { useTranslation } from "react-i18next";
+import { countryName } from "../../../common/countries";
 
 dayjs.extend(duration);
 
 // catalog searched in the server while typing
 const cityOptions = odataOptions(city().get, {
-  select: ["id", "name", "country"],
-  label: (x) => `${x.name}, ${x.country}`,
+  select: ["id", "name", "countryCode"],
+  label: (x) => `${x.name}, ${countryName(x.countryCode)}`,
 });
 
 export interface FlightFormData {
@@ -27,6 +29,7 @@ export interface FlightFormData {
 export type FlightFormProps = EntityFormProps<FlightFormType, FlightFormData>;
 
 const FlightForm: FC<FlightFormProps> = ({ onOk, onCancel, values, open }) => {
+  const { t } = useTranslation("app");
   const [form] = Form.useForm<FlightFormData>();
   const [hours, setHours] = useState<number>(0);
   const [minutes, setMinutes] = useState<number>(0);
@@ -43,20 +46,20 @@ const FlightForm: FC<FlightFormProps> = ({ onOk, onCancel, values, open }) => {
   return (
     <FormModal
       open={open}
-      title={values ? "Edit flight" : "New flight"}
+      title={values ? t("flightForm.edit") : t("flightForm.new")}
       form={form}
       onCancel={onCancel}
-      okText={values ? "Save changes" : "Create flight"}
+      okText={values ? t("shared.saveChanges") : t("flightForm.create")}
       onFinish={async (values) => {
         const duration = dayjs.duration({ hours, minutes });
 
         if (duration.asMilliseconds() === 0) {
-          message.error("You must introduce a duration");
+          message.error(t("flightForm.introduceDuration"));
           return;
         }
 
         if (values.originId === values.destinationId) {
-          message.error("Origin and destination must be different");
+          message.error(t("flightForm.sameCity"));
           return;
         }
 
@@ -70,55 +73,55 @@ const FlightForm: FC<FlightFormProps> = ({ onOk, onCancel, values, open }) => {
     >
       <Form.Item
         name="company"
-        label="Company"
-        rules={[{ required: true, message: "Introduce the company" }]}
+        label={t("flightForm.company")}
+        rules={[{ required: true, message: t("flightForm.introduceCompany") }]}
       >
         <Input placeholder="Cubana de Aviación" />
       </Form.Item>
-      <Form.Item name="duration" label="Duration" required>
+      <Form.Item name="duration" label={t("flightForm.duration")} required>
         <Row gutter={8}>
           <Col>
             <InputNumber
               value={hours}
               min={0}
               max={23}
-              placeholder="Hours"
+              placeholder={t("flightForm.hours")}
               onChange={(v) => setHours(v ?? 0)}
             />{" "}
-            Hours
+            {t("flightForm.hours")}
           </Col>
           <Col>
             <InputNumber
               value={minutes}
               min={0}
               max={59}
-              placeholder="Minutes"
+              placeholder={t("flightForm.minutes")}
               onChange={(v) => setMinutes(v ?? 0)}
             />{" "}
-            Minutes
+            {t("flightForm.minutes")}
           </Col>
         </Row>
       </Form.Item>
       <Form.Item
         name="originId"
-        label="Origin"
-        rules={[{ required: true, message: "Select the origin" }]}
+        label={t("flightForm.origin")}
+        rules={[{ required: true, message: t("flightForm.selectOrigin") }]}
       >
         <RemoteSelect
           fetchOptions={cityOptions}
           allowClear
-          placeholder="Search a city"
+          placeholder={t("shared.searchCity")}
         />
       </Form.Item>
       <Form.Item
         name="destinationId"
-        label="Destination"
-        rules={[{ required: true, message: "Select the destination" }]}
+        label={t("flightForm.destination")}
+        rules={[{ required: true, message: t("flightForm.selectDestination") }]}
       >
         <RemoteSelect
           fetchOptions={cityOptions}
           allowClear
-          placeholder="Search a city"
+          placeholder={t("shared.searchCity")}
         />
       </Form.Item>
     </FormModal>

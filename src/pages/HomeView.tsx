@@ -7,9 +7,11 @@ import {
   SendOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 import { Image } from "../types/api";
 import { getRandomImage } from "../api/image";
 import { UserContext } from "../context/UserContext";
+import SearchForm from "./search/SearchForm";
 import logo from "../assets/logo.jpg";
 
 const initial: Image[] = [
@@ -37,39 +39,41 @@ const initial: Image[] = [
 
 const SLIDE_MS = 6000;
 
-const categories = [
-  {
-    icon: <HomeOutlined />,
-    title: "Hotels",
-    text: "Stays with the facilities each agency includes",
-    to: "/offer/hotel",
-  },
-  {
-    icon: <CompassOutlined />,
-    title: "Excursions",
-    text: "Places and activities, some with a night away",
-    to: "/offer/excursion",
-  },
-  {
-    icon: <SendOutlined />,
-    title: "Flights",
-    text: "Seats on the routes agencies sell",
-    to: "/offer/flight",
-  },
-  {
-    icon: <GiftOutlined />,
-    title: "Packages",
-    text: "Hotel, excursion and flight together, with a discount",
-    to: "/package",
-  },
-];
-
 const HomeView: React.FC = () => {
+  const { t } = useTranslation("catalog");
   const navigate = useNavigate();
   const { user } = useContext(UserContext);
 
   const [images, setImages] = useState<Image[]>(initial);
   const [current, setCurrent] = useState(0);
+
+  // built in the render so that the texts follow the language
+  const categories = [
+    {
+      icon: <HomeOutlined />,
+      title: t("landing.categories.hotels.title"),
+      text: t("landing.categories.hotels.text"),
+      to: "/offer/hotel",
+    },
+    {
+      icon: <CompassOutlined />,
+      title: t("landing.categories.excursions.title"),
+      text: t("landing.categories.excursions.text"),
+      to: "/offer/excursion",
+    },
+    {
+      icon: <SendOutlined />,
+      title: t("landing.categories.flights.title"),
+      text: t("landing.categories.flights.text"),
+      to: "/offer/flight",
+    },
+    {
+      icon: <GiftOutlined />,
+      title: t("landing.categories.packages.title"),
+      text: t("landing.categories.packages.text"),
+      to: "/package",
+    },
+  ];
 
   useEffect(() => {
     getRandomImage().then((response) => {
@@ -103,31 +107,15 @@ const HomeView: React.FC = () => {
           />
         ))}
         <div className="landing-hero-content">
-          <h1 className="landing-title">Travel with us</h1>
-          <p className="landing-lead">
-            Hotels, excursions and flights from travel agencies, in one place.
-            Pick an offer, reserve it, and the agency takes care of the rest.
-          </p>
-          <div className="landing-ctas">
-            <Button
-              size="large"
-              className="landing-cta-primary"
-              onClick={() => navigate("/offer/hotel")}
-            >
-              See offers
-            </Button>
-            <Button
-              size="large"
-              ghost
-              onClick={() => navigate("/package")}
-            >
-              See packages
-            </Button>
+          <h1 className="landing-title">{t("landing.title")}</h1>
+          <p className="landing-lead">{t("landing.lead")}</p>
+          <div className="landing-search">
+            <SearchForm />
           </div>
         </div>
       </section>
 
-      <nav className="landing-categories" aria-label="What you can book">
+      <nav className="landing-categories" aria-label={t("landing.categoriesLabel")}>
         {categories.map((c) => (
           <button
             key={c.to}
@@ -144,17 +132,14 @@ const HomeView: React.FC = () => {
       {!user && (
         <section className="landing-agencies">
           <div>
-            <h2>Do you run a travel agency?</h2>
-            <p>
-              Publish your hotel, excursion and flight offers, put them
-              together in packages and sell tickets from the same place.
-            </p>
+            <h2>{t("landing.agencies.title")}</h2>
+            <p>{t("landing.agencies.text")}</p>
           </div>
           <Button
             size="large"
             onClick={() => navigate("/auth/register/agency")}
           >
-            Register your agency
+            {t("landing.agencies.register")}
           </Button>
         </section>
       )}
@@ -162,7 +147,7 @@ const HomeView: React.FC = () => {
       <footer className="landing-footer">
         <img src={logo} alt="" />
         <span>Jara Travel</span>
-        <a href="https://github.com/Jara-Devs">Made by Jara Devs</a>
+        <a href="https://github.com/Jara-Devs">{t("landing.madeBy")}</a>
       </footer>
     </div>
   );

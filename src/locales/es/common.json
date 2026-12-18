@@ -1,0 +1,216 @@
+{
+  "language": {
+    "switch": "English"
+  },
+  "actions": {
+    "search": "Buscar",
+    "resetFilters": "Restablecer filtros",
+    "close": "Cerrar",
+    "save": "Guardar"
+  },
+  "table": {
+    "items_one": "{{count}} elemento",
+    "items_other": "{{count}} elementos"
+  },
+  "crudPage": {
+    "actions": "Acciones",
+    "show": "Ver",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "showEntity": "Ver {{entity}}",
+    "editEntity": "Editar {{entity}}",
+    "deleteEntity": "Eliminar {{entity}}",
+    "deleteConfirm": "¿Eliminar {{entity}}?",
+    "cannotUndo": "No se puede deshacer.",
+    "new": "Crear {{entity}}",
+    "created": "{{entity}}: se creó con éxito",
+    "edited": "{{entity}}: se editó con éxito",
+    "deleted": "{{entity}}: se eliminó con éxito"
+  },
+  "filters": {
+    "title": "Filtros",
+    "offer": "Oferta",
+    "package": "Paquete",
+    "offerOrPackage": "Oferta o paquete"
+  },
+  "offers": {
+    "anyDay": "Cualquier día",
+    "onSaleUntil": "En venta hasta el {{date}}",
+    "alwaysOnSale": "Siempre en venta",
+    "flightOffer": "Oferta de vuelo",
+    "hotelOffer": "Oferta de hotel",
+    "excursionOffer": "Oferta de excursión",
+    "onlyTouristsReact": "Solo los turistas pueden reaccionar a las ofertas"
+  },
+  "format": {
+    "hours_one": "{{count}} hora",
+    "hours_other": "{{count}} horas",
+    "hoursAndMinutes_one": "{{hours}} y {{count}} minuto",
+    "hoursAndMinutes_other": "{{hours}} y {{count}} minutos",
+    "flight": "Aerolínea {{company}}, de {{origin}} a {{destination}}"
+  },
+  "offerStub": {
+    "from": "Desde",
+    "to": "Hasta",
+    "available": "Disponible",
+    "anyDay": "Cualquier día",
+    "until": "hasta el {{date}}",
+    "alwaysOnSale": "siempre en venta"
+  },
+  "showEntities": {
+    "empty": "Nada coincide con estos filtros. Prueba otros o quítalos."
+  },
+  "uploadImage": {
+    "upload": "Subir imagen",
+    "uploaded": "{{name}} se subió correctamente",
+    "failed": "No se pudo subir la imagen",
+    "connectionError": "Error de conexión"
+  },
+  "panel": {
+    "agency": "Panel de agencia",
+    "admin": "Panel de administración"
+  },
+  "nav": {
+    "main": "Principal",
+    "openMenu": "Abrir menú",
+    "book": "Reservar",
+    "explore": "Explorar",
+    "hotels": "Hoteles",
+    "excursions": "Excursiones",
+    "flights": "Vuelos",
+    "packages": "Paquetes",
+    "allHotels": "Todos los hoteles",
+    "allExcursions": "Todas las excursiones",
+    "allFlights": "Todos los vuelos"
+  },
+  "userMenu": {
+    "login": "Iniciar sesión",
+    "account": "Cuenta",
+    "myReserves": "Mis reservas",
+    "goToSite": "Ir al sitio",
+    "logout": "Cerrar sesión",
+    "myTravelers": "Mis viajeros",
+    "myPaymentMethods": "Mis métodos de pago",
+    "myProfile": "Mi perfil"
+  },
+  "theme": {
+    "light": "Modo claro",
+    "dark": "Modo oscuro"
+  },
+  "sider": {
+    "sellTickets": "Vender boletos",
+    "reserves": "Reservas",
+    "hotels": "Hoteles",
+    "excursions": "Excursiones",
+    "flights": "Vuelos",
+    "packages": "Paquetes",
+    "users": "Usuarios",
+    "places": "Lugares",
+    "activities": "Actividades",
+    "facilities": "Servicios",
+    "cities": "Ciudades",
+    "employees": "Empleados",
+    "accounts": "Usuarios",
+    "agencies": "Agencias",
+    "audit": "Auditoría",
+    "checkTicket": "Comprobar billete",
+    "balance": "Balance",
+    "settlements": "Liquidaciones",
+    "groups": {
+      "sales": "Ventas",
+      "reserves": "Reservas",
+      "catalog": "Catálogo",
+      "finance": "Finanzas",
+      "agency": "Agencia",
+      "services": "Servicios",
+      "accounts": "Cuentas",
+      "overview": "Resumen"
+    },
+    "counterReserves": "En mostrador",
+    "onlineReserves": "En línea",
+    "ledger": "Movimientos",
+    "paymentMethods": "Métodos de pago",
+    "profile": "Perfil",
+    "cancellation": "Política de cancelación",
+    "documents": "Documentos",
+    "settlementRequests": "Solicitudes",
+    "registrationFee": "Cuota de registro",
+    "commissions": "Comisiones",
+    "dashboard": "Panel"
+  },
+  "authVisual": {
+    "title": "Tu próximo viaje empieza aquí",
+    "text": "Reserva hoteles, excursiones y vuelos de agencias de viajes, o publica tus propias ofertas."
+  },
+  "session": {
+    "expired": "Tu sesión expiró, inicia sesión de nuevo"
+  },
+  "activation": {
+    "state": "Estado",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "activated": "Activado: {{label}}",
+    "deactivated": "Desactivado: {{label}}",
+    "switch": "Activo: {{label}}"
+  },
+  "roles": {
+    "User": "Usuario",
+    "Tourist": "Turista",
+    "AdminAgency": "Admin de agencia",
+    "ManagerAgency": "Gerente de agencia",
+    "EmployeeAgency": "Empleado de agencia",
+    "AdminApp": "Admin de la app",
+    "EmployeeApp": "Empleado de la app"
+  },
+  "agencyStatus": {
+    "Pending": "Pendiente",
+    "Approved": "Aprobada",
+    "Rejected": "Rechazada"
+  },
+  "agencyFields": {
+    "name": "Nombre de la agencia",
+    "legalName": "Razón social",
+    "taxId": "Identificación fiscal",
+    "country": "País",
+    "address": "Dirección",
+    "phone": "Teléfono",
+    "contactEmail": "Correo de contacto",
+    "website": "Sitio web",
+    "faxNumber": "Número de fax",
+    "description": "Descripción",
+    "logo": "Logo",
+    "introduceName": "Escribe el nombre de la agencia",
+    "introduceLegalName": "Escribe la razón social",
+    "introduceTaxId": "Escribe la identificación fiscal",
+    "introduceCountry": "Elige el país",
+    "introduceAddress": "Escribe la dirección",
+    "introducePhone": "Escribe el teléfono",
+    "introduceContactEmail": "Escribe el correo de contacto",
+    "invalidPhone": "Dígitos, espacios, paréntesis y guiones, de 6 a 30, con un + opcional al inicio",
+    "invalidEmail": "Ese correo no es válido",
+    "invalidWebsite": "Una dirección completa que empiece por http:// o https://",
+    "faxNumberMin": "El número de fax debe ser mayor que 0",
+    "tooLong": "Hasta {{max}} caracteres",
+    "lockedNote": "El nombre, la razón social, la identificación fiscal y el país no se cambian aquí: contacta a la plataforma para cambiarlos."
+  },
+  "agencyDocuments": {
+    "type": "Tipo de documento",
+    "types": {
+      "License": "Licencia",
+      "RegistrationCertificate": "Certificado de registro",
+      "TaxCertificate": "Certificado fiscal",
+      "Other": "Otro"
+    },
+    "upload": "Subir un documento",
+    "uploaded": "{{name}} subido",
+    "invalidType": "Solo archivos PDF, JPG y PNG",
+    "tooLarge": "El archivo puede tener hasta 10 MB",
+    "remove": "Quitar {{name}}",
+    "none": "Sin documentos"
+  },
+  "export": {
+    "title": "Exportar",
+    "csv": "CSV",
+    "xlsx": "Excel"
+  }
+}

@@ -19,6 +19,7 @@ import ShowHotel, { ShowMiniHotel } from "../../show/services/ShowHotel";
 import SlideCard from "../../../common/SlideCard";
 import FilterSearch, { FilterItem } from "../../../common/FilterSearch";
 import { useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 import { Filter } from "../../../types/odata";
 import { searchParamsFilters, useCatalog } from "../../../common/catalog";
 
@@ -31,6 +32,7 @@ const typeFilter = (params: URLSearchParams): Filter[] => {
 };
 
 const Excursions = () => {
+  const { t } = useTranslation("catalog");
   const { get } = excursion();
 
   const navigate = useNavigate();
@@ -49,7 +51,7 @@ const Excursions = () => {
           select: ["name", "description", "address"],
           expand: {
             image: { select: ["id", "name", "url"] },
-            city: { select: ["name", "country"] },
+            city: { select: ["name", "countryCode"] },
           },
         },
         activities: {
@@ -68,7 +70,7 @@ const Excursions = () => {
                 image: {
                   select: ["id", "name", "url"],
                 },
-                city: { select: ["name", "country"] },
+                city: { select: ["name", "countryCode"] },
               },
             },
           },
@@ -81,10 +83,11 @@ const Excursions = () => {
 
   const filterItem: FilterItem = {
     options: [
-      { key: 1, label: "Simple", value: "simple" },
-      { key: 2, label: "Over Night", value: "overNight" },
+      { key: 1, label: t("excursions.filters.simple"), value: "simple" },
+      { key: 2, label: t("excursions.filters.overNight"), value: "overNight" },
     ],
-    name: "Type",
+    name: t("excursions.filters.type"),
+    key: "type",
     styles: { width: "120px" },
   };
 
@@ -130,13 +133,13 @@ const Excursions = () => {
             actions={(value: Excursion) => [
               <CardAction
                 icon={<EyeOutlined />}
-                label="Details"
+                label={t("card.details")}
                 onClick={() => setSelected(value)}
                 primary
               />,
               <CardAction
                 icon={<TagFilled />}
-                label="See offers"
+                label={t("card.seeOffers")}
                 onClick={() => navigate(`/offer/excursion?excursion=${value.id}`) }
               />,
             ]}

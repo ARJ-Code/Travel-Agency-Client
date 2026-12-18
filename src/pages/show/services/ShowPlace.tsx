@@ -1,4 +1,5 @@
 import { FC } from "react";
+import { useTranslation } from "react-i18next";
 import { EnvironmentOutlined, FileTextOutlined } from "@ant-design/icons";
 import { TouristPlace } from "../../../types/services";
 import { DetailModal, DetailSection, MiniEntity } from "../../../common/Showcase";
@@ -15,33 +16,41 @@ export interface ShowMiniPlaceProps {
   ribbon?: string;
 }
 
-export const ShowMiniPlace: FC<ShowMiniPlaceProps> = ({ place, ribbon }) => (
-  <MiniEntity
-    kind={ribbon ?? "Place"}
-    title={place.name}
-    subtitle={place.description}
-    image={place.image.url}
-  />
-);
+export const ShowMiniPlace: FC<ShowMiniPlaceProps> = ({ place, ribbon }) => {
+  const { t } = useTranslation("catalog");
+
+  return (
+    <MiniEntity
+      kind={ribbon ?? t("placeSheet.kind")}
+      title={place.name}
+      subtitle={place.description}
+      image={place.image.url}
+    />
+  );
+};
 
 
-const ShowPlace: FC<ShowPlaceProps> = ({ open, onOk, place }) => (
-  <DetailModal
-    open={open}
-    onClose={onOk}
-    kind="Place"
-    title={place.name}
-    image={place.image.url}
-  >
-    <DetailSection title="About" icon={<FileTextOutlined />}>
-      {place.description}
-    </DetailSection>
-    {place.city && (
-      <DetailSection title="Address" icon={<EnvironmentOutlined />}>
-        {placeAddress(place)}
+const ShowPlace: FC<ShowPlaceProps> = ({ open, onOk, place }) => {
+  const { t } = useTranslation("catalog");
+
+  return (
+    <DetailModal
+      open={open}
+      onClose={onOk}
+      kind={t("placeSheet.kind")}
+      title={place.name}
+      image={place.image.url}
+    >
+      <DetailSection title={t("placeSheet.about")} icon={<FileTextOutlined />}>
+        {place.description}
       </DetailSection>
-    )}
-  </DetailModal>
-);
+      {place.city && (
+        <DetailSection title={t("placeSheet.address")} icon={<EnvironmentOutlined />}>
+          {placeAddress(place)}
+        </DetailSection>
+      )}
+    </DetailModal>
+  );
+};
 
 export default ShowPlace;

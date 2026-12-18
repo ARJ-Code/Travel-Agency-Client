@@ -1,0 +1,306 @@
+// the public search: the bar (landing and results), the filters and the results
+
+// where, when, how many and the button, in one bordered strip
+.search-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.6fr) minmax(0, 0.6fr) auto;
+  align-items: stretch;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 6px;
+
+  .search-bar-field {
+    margin: 0;
+    padding: 8px 6px 4px;
+    border-right: 1px solid var(--line);
+    min-width: 0;
+
+    .ant-form-item-label {
+      padding: 0 11px 2px;
+
+      > label {
+        height: auto;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--slate);
+      }
+    }
+
+    // the inputs keep their padding; the label lines up with their text
+    .ant-picker,
+    .ant-input-number,
+    .ant-select {
+      width: 100%;
+      min-height: 40px;
+    }
+  }
+
+  .search-bar-who {
+    border-right: none;
+  }
+
+  .search-bar-submit.ant-btn {
+    height: auto;
+    min-height: 56px;
+    margin-left: 6px;
+    padding-inline: 28px;
+    border-radius: 12px;
+    background: var(--sun);
+    border-color: var(--sun);
+    color: var(--midnight);
+    font-weight: 600;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--sun) !important;
+      border-color: var(--sun) !important;
+      color: var(--midnight) !important;
+      filter: brightness(1.06);
+    }
+  }
+}
+
+// on the landing, under the lead of the hero
+.landing-search {
+  margin-top: 28px;
+  color: var(--ink);
+}
+
+// the page of results
+.search-page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px 24px 56px;
+}
+
+.search-page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  .ant-btn {
+    color: var(--slate);
+  }
+}
+
+.search-page-title {
+  font-family: var(--display);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--heading);
+}
+
+.search-page-body {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 24px;
+}
+
+.search-filters {
+  position: sticky;
+  top: 84px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+
+  .ant-form-item {
+    margin-bottom: 16px;
+  }
+
+  .ant-form-item-label > label {
+    font-weight: 600;
+    color: var(--heading);
+  }
+}
+
+.search-filters-title {
+  margin-bottom: 16px;
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.search-filters-types.ant-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.search-filters-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  .anticon {
+    color: var(--gold-text);
+  }
+}
+
+.search-filters-label {
+  display: block;
+  padding-bottom: 8px;
+  font-weight: 600;
+  color: var(--heading);
+}
+
+.search-filters-price {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 6px;
+
+  > span {
+    line-height: 32px;
+    color: var(--slate);
+  }
+}
+
+.search-filters-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.search-results-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.search-results-count {
+  margin-right: auto;
+  font-weight: 600;
+  color: var(--slate);
+}
+
+.search-filters-toggle.ant-btn {
+  display: none;
+}
+
+// the label beside the select
+.search-page .search-results-sort.ant-form-item {
+  margin: 0;
+
+  .ant-form-item-row {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ant-form-item-label {
+    flex: none;
+    padding: 0;
+
+    > label {
+      height: auto;
+      color: var(--slate);
+    }
+  }
+
+  .ant-form-item-control {
+    flex: none;
+    width: auto;
+  }
+
+  .ant-select {
+    min-width: 150px;
+  }
+}
+
+// the passes take the column, without the margins of the catalog pages
+.search-page-results .show-entities {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (max-width: 992px) {
+  .search-page-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .search-filters {
+    display: none;
+    position: static;
+    order: 1;
+
+    &.is-open {
+      display: block;
+    }
+  }
+
+  .search-page-results {
+    order: 2;
+  }
+
+  .search-filters-toggle.ant-btn {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 768px) {
+  .search-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 4px;
+
+    .search-bar-field {
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+      padding: 8px 4px 4px;
+    }
+
+    .search-bar-where,
+    .search-bar-when {
+      grid-column: 1 / -1;
+    }
+
+    .search-bar-who {
+      border-bottom: none;
+    }
+
+    .search-bar-submit.ant-btn {
+      min-height: 48px;
+      margin: 4px;
+    }
+  }
+
+  .landing-search {
+    margin-top: 20px;
+  }
+
+  .search-page {
+    padding: 20px 12px 40px;
+  }
+
+  .search-page-title {
+    font-size: 26px;
+  }
+
+  .search-results-toolbar {
+    flex-wrap: wrap;
+
+    .search-results-count {
+      flex-basis: 100%;
+    }
+  }
+
+  .search-page .search-results-sort.ant-form-item {
+    margin-left: auto;
+
+    .ant-form-item-label {
+      display: none;
+    }
+  }
+}

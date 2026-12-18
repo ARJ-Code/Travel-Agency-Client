@@ -10,6 +10,15 @@ import { reactionLogic } from "./offers/reactions";
 import { UserContext } from "../context/UserContext";
 import { Offer, ReactionState } from "../types/offers";
 
+// a date of the url: an ISO instant, or the milliseconds of older links
+export const dateParam = (params: URLSearchParams, key: string) => {
+  const value = params.get(key);
+  if (!value) return undefined;
+
+  const date = dayjs(/^\d+$/.test(value) ? Number(value) : value);
+  return date.isValid() ? date.toDate() : undefined;
+};
+
 // The filters of FilterSearch, read from the url: the search on the name, the
 // dates (start, end) and the price (minPrice, maxPrice) of offers.
 export const searchParamsFilters = (
@@ -21,10 +30,16 @@ export const searchParamsFilters = (
   const search = params.get("search");
   if (search) filters.push({ name: { contains: search } });
 
-  const start = Number(params.get("start"));
-  const end = Number(params.get("end"));
-  if (dates && start && end && dayjs(start).isValid() && dayjs(end).isValid())
-    filters.push({ and: [{ startDate: { ge: start } }, { endDate: { le: end } }] });
+  const start = dateParam(params, "start");
+  const end = dateParam(params, "end");
+  if (dates && start && end)
+    // the offers without dates can be booked any day
+    filters.push({
+      or: [
+        { and: [{ startDate: { ge: start } }, { endDate: { le: end } }] },
+        { startDate: { eq: null } },
+      ],
+    });
 
   const minPrice = Number(params.get("minPrice"));
   const maxPrice = Number(params.get("maxPrice"));
@@ -46,12 +61,17 @@ export const idParamFilter = (
     : [];
 };
 
+// the offers of an agency (?agency=..., from its public page)
+export const agencyParamFilter = (params: URLSearchParams): Filter[] => {
+  const id = params.get("agency");
+  return id && isGuid(id) ? [{ agencyId: { eq: { type: "guid", value: id } } }] : [];
+};
+
 // The state of a page of the public catalog: the filters are in the url and
 // changing them goes back to the first page. fetchPage asks the API for a page
-// with the current params; keep (optional) drops what the server cannot filter.
+// with the current params.
 export function useCatalog<T>(
-  fetchPage: (params: URLSearchParams, page: PageQuery) => Promise<ApiResponse<T[]>>,
-  keep?: (value: T) => boolean
+  fetchPage: (params: URLSearchParams, page: PageQuery) => Promise<ApiResponse<T[]>>
 ) {
   const [searchParams] = useSearchParams();
   const pagination = usePagination(10, searchParams.toString());
@@ -64,7 +84,7 @@ export function useCatalog<T>(
 
     if (response.ok) {
       const page = response.value ?? [];
-      setData(keep ? page.filter(keep) : page);
+      setData(page);
       pagination.onLoaded(page.length, response.total ?? page.length);
     } else message.error(response.message);
 

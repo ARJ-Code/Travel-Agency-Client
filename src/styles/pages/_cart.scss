@@ -1,0 +1,232 @@
+// the cart of the tourist and its checkout
+
+.cart-page {
+  max-width: 1120px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+// the items, and the summary that stays in sight on wide screens
+.cart-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+.cart-items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.cart-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+
+  & + & {
+    border-top: 1px solid var(--line);
+  }
+}
+
+.cart-item-image {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.cart-item-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cart-item-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cart-item-left {
+  font-size: 12px;
+}
+
+.cart-item-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cart-item-price {
+  font-family: var(--display);
+  font-weight: 600;
+  color: var(--heading);
+  white-space: nowrap;
+}
+
+.cart-summary {
+  position: sticky;
+  top: 88px;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.cart-summary-label {
+  font-size: 13px;
+  color: var(--slate);
+}
+
+.cart-summary-total {
+  margin-bottom: 8px;
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.cart-summary-lines {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink);
+  }
+}
+
+.cart-empty {
+  padding: 48px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-top: 16px !important;
+}
+
+.cart-empty-icon {
+  font-size: 64px;
+  color: var(--line-strong);
+}
+
+.cart-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+// the cart in the top bar of the site
+.site-cart .ant-badge-count {
+  box-shadow: none;
+}
+
+// the checkout: who travels, each item and the payment
+.checkout-section {
+  margin-bottom: 16px;
+}
+
+.checkout-self {
+  display: flex;
+  margin-bottom: 16px;
+}
+
+.checkout-save-travelers {
+  margin-top: 12px;
+}
+
+.checkout-item + .checkout-item {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.checkout-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.checkout-item-travelers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+
+.checkout-item-policy {
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: var(--mist);
+  border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+  .cart-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .cart-summary {
+    position: static;
+  }
+
+  .cart-item {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .cart-item-image {
+    width: 56px;
+    height: 56px;
+  }
+
+  .cart-item-end {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+.checkout-item-error {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.checkout-item-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 8px 0;
+}
+
+.checkout-back {
+  padding-left: 0;
+}
+
+.checkout-errors {
+  margin: 0;
+  padding-left: 16px;
+}

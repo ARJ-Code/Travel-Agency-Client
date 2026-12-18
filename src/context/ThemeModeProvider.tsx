@@ -1,5 +1,8 @@
 import { FC, ReactNode, useEffect, useState } from "react";
 import { ConfigProvider } from "antd";
+import enUS from "antd/locale/en_US";
+import esES from "antd/locale/es_ES";
+import { useTranslation } from "react-i18next";
 import theme, { darkTheme } from "../theme";
 import { ThemeMode, ThemeModeContext } from "./ThemeModeContext";
 
@@ -19,11 +22,13 @@ const initialMode = (): ThemeMode => {
 };
 
 // Light or dark: antd's theme and data-theme on <html>, which switches the
-// custom properties of the styles.
+// custom properties of the styles. Also the language of antd's components
+// (date pickers, tables, pagination), the one of the app.
 export const ThemeModeProvider: FC<{ children: ReactNode }> = ({
   children,
 }) => {
   const [mode, setMode] = useState<ThemeMode>(initialMode);
+  const { i18n } = useTranslation();
 
   useEffect(() => {
     document.documentElement.dataset.theme = mode;
@@ -38,7 +43,10 @@ export const ThemeModeProvider: FC<{ children: ReactNode }> = ({
 
   return (
     <ThemeModeContext.Provider value={{ mode, toggle }}>
-      <ConfigProvider theme={mode === "dark" ? darkTheme : theme}>
+      <ConfigProvider
+        theme={mode === "dark" ? darkTheme : theme}
+        locale={i18n.resolvedLanguage === "es" ? esES : enUS}
+      >
         {children}
       </ConfigProvider>
     </ThemeModeContext.Provider>

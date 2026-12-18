@@ -1,0 +1,32 @@
+{
+  "account": {
+    "title": "Mi cuenta",
+    "profile": "Perfil",
+    "travelers": "Viajeros",
+    "paymentMethods": "Métodos de pago"
+  },
+  "profile": {
+    "title": "Mi perfil",
+    "name": "Nombre",
+    "nameRequired": "Escribe tu nombre",
+    "email": "Correo",
+    "emailRequired": "Escribe un correo válido",
+    "identity": "Tu identidad",
+    "currentPassword": "Contraseña actual",
+    "currentPasswordRequired": "Escribe tu contraseña actual",
+    "newEmailHelp": "Un correo nuevo pide tu contraseña y cierra tus otras sesiones",
+    "save": "Guardar cambios",
+    "saved": "Perfil guardado",
+    "account": "Cuenta",
+    "identityHint": "Son los datos que ponemos en tus reservas y boletos."
+  },
+  "travelers": {
+    "title": "Viajeros guardados",
+    "entity": "Viajero",
+    "new": "Nuevo viajero",
+    "edit": "Editar viajero",
+    "name": "Nombre",
+    "identityDocument": "Documento de identidad",
+    "nationality": "Nacionalidad"
+  }
+}

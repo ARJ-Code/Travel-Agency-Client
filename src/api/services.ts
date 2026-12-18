@@ -15,7 +15,12 @@ import {
   City,
   CityFormType,
 } from "../types/services";
-import { apiOdataNoToken, apiSingleOdataNoToken, apiWithToken } from "./fetch";
+import {
+  apiOdataNoToken,
+  apiOdataWithToken,
+  apiSingleOdataNoToken,
+  apiWithToken,
+} from "./fetch";
 import { HttpMethods } from "../types/api";
 
 export const serviceController = <T1, T2>(controller: string) => {
@@ -30,7 +35,14 @@ export const serviceController = <T1, T2>(controller: string) => {
   const remove = (id: string) =>
     apiWithToken(`${controller}/${id}`, {}, HttpMethods.DELETE);
 
-  return { get, getById, create, edit, remove };
+  // the panels read with the token: who manages the entity also sees the
+  // inactive ones, which the public lists hide
+  const getManaged = (odataQuery: Partial<QueryOptions<T1>>) =>
+    apiOdataWithToken<T1>(controller, odataQuery);
+  const setActive = (id: string, isActive: boolean) =>
+    apiWithToken(`${controller}/${id}/activation`, { isActive }, HttpMethods.PATCH);
+
+  return { get, getById, create, edit, remove, getManaged, setActive };
 };
 
 export const touristPlace = () =>

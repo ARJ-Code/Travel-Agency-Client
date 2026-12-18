@@ -5,8 +5,10 @@ import { useContext, useState } from "react";
 import { UserContext } from "../../context/UserContext";
 import { authService } from "../../api/auth";
 import { Link, useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 import { showApiErrors } from "../../common/apiErrors";
 import { UserIdentityForm } from "../../types/auth";
+import CountrySelect from "../../common/CountrySelect";
 
 // the identity is nested as the API names it, so its errors land on the fields
 interface TouristRegisterData {
@@ -18,6 +20,7 @@ interface TouristRegisterData {
 }
 
 const TouristRegister = () => {
+  const { t } = useTranslation("auth");
   const { login } = useContext(UserContext);
   const { registerTourist } = authService();
   const navigate = useNavigate();
@@ -56,23 +59,23 @@ const TouristRegister = () => {
         scrollToFirstError
       >
         <fieldset className="auth-section">
-          <legend>Your account</legend>
+          <legend>{t("touristRegister.account")}</legend>
           <Form.Item
             name="name"
-            label="Full name"
-            rules={[{ required: true, message: "Introduce your name" }]}
+            label={t("touristRegister.fullName")}
+            rules={[{ required: true, message: t("fields.introduceName") }]}
           >
             <Input autoComplete="name" placeholder="Ana García" />
           </Form.Item>
           <Form.Item
             name="email"
-            label="Email"
+            label={t("fields.email")}
             rules={[
-              { required: true, message: "Introduce your email" },
-              { type: "email", message: "That is not a valid email" },
+              { required: true, message: t("fields.introduceEmail") },
+              { type: "email", message: t("fields.invalidEmail") },
             ]}
           >
-            <Input autoComplete="email" placeholder="you@mail.com" />
+            <Input autoComplete="email" placeholder={t("fields.emailPlaceholder")} />
           </Form.Item>
           <div className="auth-pair">
             <PasswordFields />
@@ -80,27 +83,26 @@ const TouristRegister = () => {
         </fieldset>
 
         <fieldset className="auth-section">
-          <legend>Your document</legend>
+          <legend>{t("touristRegister.document")}</legend>
           <Typography.Paragraph type="secondary" className="auth-hint">
-            Agencies need it for your reserves. You can reserve for other
-            people later.
+            {t("touristRegister.documentHint")}
           </Typography.Paragraph>
           <div className="auth-pair">
             <Form.Item
               name={["userIdentity", "identityDocument"]}
-              label="Identity document or passport"
-              rules={[{ required: true, message: "Introduce your document" }]}
+              label={t("touristRegister.identityDocument")}
+              rules={[{ required: true, message: t("touristRegister.introduceDocument") }]}
             >
               <Input placeholder="85010112345" />
             </Form.Item>
             <Form.Item
-              name={["userIdentity", "nationality"]}
-              label="Nationality"
+              name={["userIdentity", "nationalityCode"]}
+              label={t("touristRegister.nationality")}
               rules={[
-                { required: true, message: "Introduce your nationality" },
+                { required: true, message: t("touristRegister.introduceNationality") },
               ]}
             >
-              <Input autoComplete="country-name" placeholder="Cuban" />
+              <CountrySelect placeholder={t("touristRegister.nationalityPlaceholder")} />
             </Form.Item>
           </div>
         </fieldset>
@@ -112,16 +114,16 @@ const TouristRegister = () => {
           block
           loading={loading}
         >
-          Create account
+          {t("touristRegister.submit")}
         </Button>
       </Form>
 
       <div className="auth-links">
         <span>
           <Typography.Text type="secondary">
-            Already have an account?
+            {t("fields.haveAccount")}
           </Typography.Text>{" "}
-          <Link to="/auth/login">Log in</Link>
+          <Link to="/auth/login">{t("fields.logIn")}</Link>
         </span>
       </div>
     </div>

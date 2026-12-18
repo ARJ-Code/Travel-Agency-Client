@@ -1,0 +1,128 @@
+// the dashboards of the agency and of the app: KPI cards, charts and rankings
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dashboard-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.kpi-grid-compact {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+
+.kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.kpi-label {
+  color: var(--slate);
+  font-size: 13px;
+}
+
+.kpi-value {
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--heading);
+  overflow-wrap: anywhere;
+}
+
+.kpi-change {
+  font-size: 12px;
+  color: var(--slate);
+
+  &.is-up {
+    color: #2e8b6f;
+  }
+
+  &.is-down {
+    color: #c0392b;
+  }
+}
+
+.kpi-hint {
+  font-size: 12px;
+  color: var(--slate);
+}
+
+.dashboard-card {
+  min-width: 0;
+
+  .ant-card-extra {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+}
+
+.dashboard-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dashboard-chart {
+  width: 100%;
+  min-height: 280px;
+}
+
+.state-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.catalog-usage-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.catalog-usage ol {
+  padding-left: 18px;
+  margin-top: 6px;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+}
+
+.catalog-usage-count {
+  color: var(--slate);
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .dashboard-columns,
+  .catalog-usage-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-card .ant-card-head {
+    flex-wrap: wrap;
+  }
+}

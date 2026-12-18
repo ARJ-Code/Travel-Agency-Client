@@ -1,4 +1,5 @@
 import { FC } from "react";
+import { useTranslation } from "react-i18next";
 import {
   EnvironmentOutlined,
   HomeOutlined,
@@ -25,55 +26,71 @@ export interface ShowMiniExcursionProps {
   excursion: Excursion;
 }
 
-const excursionKind = (excursion: Excursion) =>
-  excursion.hotels?.length ? "Overnight excursion" : "Excursion";
+// the excursions with hotels take a night away
+const isOvernight = (excursion: Excursion) => !!excursion.hotels?.length;
 
 export const ShowMiniExcursion: FC<ShowMiniExcursionProps> = ({
   excursion,
-}) => (
-  <MiniEntity
-    kind={excursionKind(excursion)}
-    title={excursion.name}
-    image={excursion.image.url}
-  />
-);
+}) => {
+  const { t } = useTranslation("catalog");
 
-const ShowExcursion: FC<ShowExcursionProps> = ({ open, onOk, excursion }) => (
-  <DetailModal
-    open={open}
-    onClose={onOk}
-    kind={excursionKind(excursion)}
-    title={excursion.name}
-    image={excursion.image.url}
-  >
-    {excursion.places?.length > 0 && (
-      <DetailSection title="Places" icon={<EnvironmentOutlined />}>
-        <MiniEntityList>
-          {excursion.places.map((p) => (
-            <ShowMiniPlace key={p.id} place={p} />
-          ))}
-        </MiniEntityList>
-      </DetailSection>
-    )}
-    {excursion.activities?.length > 0 && (
-      <DetailSection title="Activities" icon={<TrophyOutlined />}>
-        <MiniEntityList>
-          {excursion.activities.map((a) => (
-            <ShowMiniTouristActivity key={a.id} touristActivity={a} />
-          ))}
-        </MiniEntityList>
-      </DetailSection>
-    )}
-    {excursion.hotels?.length > 0 && (
-      <DetailSection title="Where you sleep" icon={<HomeOutlined />}>
-        <MiniEntityList>
-          {excursion.hotels.map((h) => (
-            <ShowMiniHotel key={h.id} hotel={h} />
-          ))}
-        </MiniEntityList>
-      </DetailSection>
-    )}
-  </DetailModal>
-);
+  return (
+    <MiniEntity
+      kind={
+        isOvernight(excursion)
+          ? t("excursionSheet.overnightKind")
+          : t("excursionSheet.kind")
+      }
+      title={excursion.name}
+      image={excursion.image.url}
+    />
+  );
+};
+
+const ShowExcursion: FC<ShowExcursionProps> = ({ open, onOk, excursion }) => {
+  const { t } = useTranslation("catalog");
+
+  return (
+    <DetailModal
+      open={open}
+      onClose={onOk}
+      kind={
+        isOvernight(excursion)
+          ? t("excursionSheet.overnightKind")
+          : t("excursionSheet.kind")
+      }
+      title={excursion.name}
+      image={excursion.image.url}
+    >
+      {excursion.places?.length > 0 && (
+        <DetailSection title={t("excursionSheet.places")} icon={<EnvironmentOutlined />}>
+          <MiniEntityList>
+            {excursion.places.map((p) => (
+              <ShowMiniPlace key={p.id} place={p} />
+            ))}
+          </MiniEntityList>
+        </DetailSection>
+      )}
+      {excursion.activities?.length > 0 && (
+        <DetailSection title={t("excursionSheet.activities")} icon={<TrophyOutlined />}>
+          <MiniEntityList>
+            {excursion.activities.map((a) => (
+              <ShowMiniTouristActivity key={a.id} touristActivity={a} />
+            ))}
+          </MiniEntityList>
+        </DetailSection>
+      )}
+      {excursion.hotels?.length > 0 && (
+        <DetailSection title={t("excursionSheet.whereYouSleep")} icon={<HomeOutlined />}>
+          <MiniEntityList>
+            {excursion.hotels.map((h) => (
+              <ShowMiniHotel key={h.id} hotel={h} />
+            ))}
+          </MiniEntityList>
+        </DetailSection>
+      )}
+    </DetailModal>
+  );
+};
 
 export default ShowExcursion;

@@ -8,6 +8,7 @@ import RemoteSelect from "../../../common/RemoteSelect";
 import { odataOptions } from "../../../common/odataOptions";
 import FormModal from "../../../common/FormModal";
 import { EntityFormProps } from "../../../common/CrudPage";
+import { useTranslation } from "react-i18next";
 
 // catalogs searched in the server while typing
 const placeOptions = odataOptions(touristPlace().get, {
@@ -44,6 +45,7 @@ const ExcursionForm: FC<ExcursionFormProps> = ({
   values,
   open,
 }) => {
+  const { t } = useTranslation("app");
   const [form] = Form.useForm<ExcursionFormData>();
   const [image, setImage] = useState<Image>();
 
@@ -57,13 +59,13 @@ const ExcursionForm: FC<ExcursionFormProps> = ({
   return (
     <FormModal
       open={open}
-      title={values ? "Edit excursion" : "New excursion"}
+      title={values ? t("excursionForm.edit") : t("excursionForm.new")}
       form={form}
       onCancel={onCancel}
-      okText={values ? "Save changes" : "Create excursion"}
+      okText={values ? t("shared.saveChanges") : t("excursionForm.create")}
       onFinish={async (values) => {
         if (!image) {
-          message.error("Upload an image of the excursion");
+          message.error(t("excursionForm.uploadImage"));
           return;
         }
         return onOk({
@@ -77,47 +79,47 @@ const ExcursionForm: FC<ExcursionFormProps> = ({
     >
       <Form.Item
         name="name"
-        label="Name"
+        label={t("shared.name")}
         className="span-2"
-        rules={[{ required: true, message: "Introduce the name" }]}
+        rules={[{ required: true, message: t("shared.introduceName") }]}
       >
-        <Input placeholder="Old Havana tour" />
+        <Input placeholder={t("excursionForm.namePlaceholder")} />
       </Form.Item>
       <Form.Item
         name="places"
-        label="Places"
+        label={t("excursionForm.places")}
         className="span-2"
-        rules={[{ required: true, message: "Select the places" }]}
+        rules={[{ required: true, message: t("excursionForm.selectPlaces") }]}
       >
         <RemoteSelect
           fetchOptions={placeOptions}
           mode="multiple"
           allowClear
-          placeholder="Search places by name"
+          placeholder={t("excursionForm.searchPlaces")}
         />
       </Form.Item>
       <Form.Item
         name="activities"
-        label="Activities"
+        label={t("excursionForm.activities")}
         className="span-2"
-        rules={[{ required: true, message: "Select the activities" }]}
+        rules={[{ required: true, message: t("excursionForm.selectActivities") }]}
       >
         <RemoteSelect
           fetchOptions={activityOptions}
           mode="multiple"
           allowClear
-          placeholder="Search activities by name"
+          placeholder={t("excursionForm.searchActivities")}
         />
       </Form.Item>
-      <Form.Item name="hotels" label="Hotels" className="span-2">
+      <Form.Item name="hotels" label={t("excursionForm.hotels")} className="span-2">
         <RemoteSelect
           fetchOptions={hotelOptions}
           mode="multiple"
           allowClear
-          placeholder="Optional, search hotels by name"
+          placeholder={t("excursionForm.searchHotels")}
         />
       </Form.Item>
-      <Form.Item label="Image" required className="span-2">
+      <Form.Item label={t("shared.image")} required className="span-2">
         <UploadImage setImage={setImage} image={image} />
       </Form.Item>
     </FormModal>
